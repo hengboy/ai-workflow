@@ -143,8 +143,9 @@ describe('installed skills and agents', () => {
     expect(await readFile(packagePath('templates', 'agents', 'spec-review.md'), 'utf8')).toMatch(/^tools: \[read\]$/m);
 
     const skills = (await readdir(packagePath('templates', 'skills'))).sort();
-    expect(skills, 'no additional maintenance skill is shipped').toEqual([
+    expect(skills, 'ships the deep-research capability plus exactly the configured maintenance skills').toEqual([
       'coding',
+      'deep-research',
       'git-message',
       'plan-to-tasks',
       'planning',
@@ -160,6 +161,7 @@ describe('installed skills and agents', () => {
 
     expect((await readdir(join(home, skillsRelative))).sort()).toEqual([
       'coding',
+      'deep-research',
       'git-message',
       'plan-to-tasks',
       'planning',
