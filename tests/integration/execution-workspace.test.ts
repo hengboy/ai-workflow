@@ -1,16 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { parse as parseYaml } from 'yaml';
+import { distributeWorkspace } from '../../src/workspace/distribute.js';
 import {
   changedPaths,
+  realWorkspaceFixture,
   snapshotTree,
   temporary,
   workspacePlanFixture,
   type WorkspacePlanFixtureSpec,
   type WorkspaceTaskFixture,
 } from '../helpers.js';
+
+const exec = promisify(execFile);
 
 // CLI boundary: `workspace checkpoint` is the only writer of workspace records, and every successful
 // checkpoint must also create or update exactly one repository-local execution run. These tests drive
@@ -583,5 +588,87 @@ describe('workspace reviewed checkpoint idempotency', () => {
     const repeat = expectSuccess(await checkpoint(fixture.planDirectory, 'app', reviewedEvent));
     expect(repeat.repository).toBe('app');
     expect((await readEvents(fixture.appPlan)).length).toBe(eventCount);
+  }, TIMEOUT);
+});
+
+const LOSSLESS_PLAN_ID = '20261201-execution-lossless';
+const LOSSLESS_ROOT_TASK = 'task-001-root';
+const LOSSLESS_APP_TASK = 'task-002-app';
+const LOSSLESS_ROOT_REPO = { name: 'workspace', path: '.', dependsOn: [] };
+const LOSSLESS_APP_REPO = { name: 'app', path: 'packages/app', dependsOn: [] };
+
+function losslessSpec(): WorkspacePlanFixtureSpec {
+  return {
+    planId: LOSSLESS_PLAN_ID,
+    requirements: ['REQ-001', 'REQ-002'],
+    acceptanceCriteria: ['AC-001', 'AC-002'],
+    workspaceRepos: [LOSSLESS_ROOT_REPO, LOSSLESS_APP_REPO],
+    tasks: [
+      task(LOSSLESS_ROOT_TASK, 'workspace', 'REQ-001', 'AC-001'),
+      task(LOSSLESS_APP_TASK, 'app', 'REQ-002', 'AC-002'),
+    ],
+    phases: [[LOSSLESS_ROOT_TASK, LOSSLESS_APP_TASK]],
+    manifest: {
+      planId: LOSSLESS_PLAN_ID,
+      role: 'workspace',
+      repositories: [
+        { ...LOSSLESS_ROOT_REPO, requirements: ['REQ-001'], acceptanceCriteria: ['AC-001'] },
+        { ...LOSSLESS_APP_REPO, requirements: ['REQ-002'], acceptanceCriteria: ['AC-002'] },
+      ],
+    },
+  };
+}
+
+async function headOf(repository: string): Promise<string> {
+  const { stdout } = await exec('git', ['rev-parse', 'HEAD'], { cwd: repository, maxBuffer: 10 * 1024 * 1024 });
+  return stdout.trim();
+}
+
+describe('workspace execution completion record integrity', () => {
+  it('keeps a delivered root tasks record intact through execution complete so workspace audit passes', async () => {
+    const { root } = await realWorkspaceFixture([{ name: 'app', path: 'packages/app' }]);
+    const planDirectory = await workspacePlanFixture(root, losslessSpec());
+    const distributed = await distributeWorkspace(planDirectory);
+    expect(distributed.valid, JSON.stringify(distributed.errors ?? [])).toBe(true);
+    const head = await headOf(root);
+    const start = startEvent(root, 'workspace', {
+      worktree: join(root, '.worktrees', LOSSLESS_PLAN_ID),
+      branch: `ai-workflow/${LOSSLESS_PLAN_ID}`,
+      base_commit: head,
+    });
+
+    await checkpointOk(planDirectory, 'workspace', start);
+    await checkpointOk(planDirectory, 'workspace', taskEvent(LOSSLESS_ROOT_TASK, 'commit', head));
+    await checkpointOk(planDirectory, 'workspace', { event: 'reviewed', commit: head });
+    await checkpointOk(planDirectory, 'workspace', { event: 'delivered', commit: head });
+
+    const recordPath = join(planDirectory, 'implementation.yaml');
+    const delivered = parseYaml(await readFile(recordPath, 'utf8')) as Json;
+    expect(delivered.status).toBe('in-progress');
+    expect(delivered.root_tasks_commit).toBe(head);
+    expect(delivered.task_checkpoints[LOSSLESS_ROOT_TASK]).toMatchObject({ kind: 'commit', commit: head });
+    expect(delivered.execution).toMatchObject({ purpose: 'tasks', base_commit: head });
+
+    const completedResult = await execution('complete', '--plan', planDirectory, '--commit', head);
+    expect(completedResult.code, outputOf(completedResult)).toBe(0);
+    const completed = parseJson(completedResult);
+    expect(completed.valid).toBe(true);
+    expect(completed.status).toBe('COMPLETED');
+
+    const after = parseYaml(await readFile(recordPath, 'utf8')) as Json;
+    expect(after.status).toBe('completed');
+    expect(after.commit).toBe(head);
+    expect(after.started_at).toBe(delivered.started_at);
+    expect(after.completed_at).toMatch(/\+08:00$/);
+    expect(after.root_tasks_commit).toBe(delivered.root_tasks_commit);
+    expect(after.task_checkpoints).toEqual(delivered.task_checkpoints);
+    expect(after.execution).toEqual(delivered.execution);
+    expect(after.reviewed_commit).toBeUndefined();
+
+    const auditResult = await runCli(['workspace', 'audit', '--plan', planDirectory]);
+    expect(auditResult.code, outputOf(auditResult)).toBe(0);
+    const audit = parseJson(auditResult);
+    expect(audit.valid, outputOf(auditResult)).toBe(true);
+    expect(audit.blockers).toEqual([]);
   }, TIMEOUT);
 });

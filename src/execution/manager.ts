@@ -12,8 +12,7 @@ import { DEFAULT_EXECUTION_CONFIG } from './config.js';
 import { classifyFailure, redactFailureSummary, type FailureGuidance } from './failure.js';
 import type { ExecutionPaths } from './paths.js';
 import { executionPaths } from './paths.js';
-import type { OrdinaryImplementationRecord } from './record.js';
-import { readOrdinaryRecord, writeOrdinaryRecord } from './record.js';
+import { readOrdinaryRecord, updateOrdinaryRecord, writeOrdinaryRecord } from './record.js';
 import {
   acquireLock,
   attemptCountsFromEvents,
@@ -289,12 +288,16 @@ export async function startRun(input: StartRunInput): Promise<StartRunResult> {
 
   const nowIso = nowCst();
   const startedAt = priorRecord?.started_at ?? nowCst();
-  const record: OrdinaryImplementationRecord = {
-    plan_id: meta.planId,
-    status: 'in-progress',
-    started_at: startedAt,
-  };
-  await writeOrdinaryRecord(recordPath, record);
+  if (priorRecord === undefined) {
+    await writeOrdinaryRecord(recordPath, {
+      plan_id: meta.planId,
+      status: 'in-progress',
+      started_at: startedAt,
+    });
+  } else {
+    // A rerun over an existing record owns only these two fields; every other field is preserved.
+    await updateOrdinaryRecord(recordPath, meta.planId, { status: 'in-progress', started_at: startedAt });
+  }
 
   const derived = deriveInitialTasks(schedule, existing?.tasks, existing?.phase);
   const run: ExecutionRun = {
@@ -519,14 +522,22 @@ export async function completeRun(input: CompleteRunInput): Promise<CompleteRunR
 
   const nowIso = nowCst();
   const run: ExecutionRun = { ...existing, status: 'COMPLETED', updated_at: nowIso, completed_at: nowIso };
-  const completed: OrdinaryImplementationRecord = {
-    plan_id: meta.planId,
-    status: 'completed',
-    completed_at: nowCst(),
-    commit: input.commit,
-  };
-  if (record?.started_at !== undefined) completed.started_at = record.started_at;
-  await writeOrdinaryRecord(recordPath, completed);
+  const completedAt = nowCst();
+  if (record === undefined) {
+    await writeOrdinaryRecord(recordPath, {
+      plan_id: meta.planId,
+      status: 'completed',
+      completed_at: completedAt,
+      commit: input.commit,
+    });
+  } else {
+    // An enriched workspace-shaped record keeps its other fields; this transition owns only these.
+    await updateOrdinaryRecord(recordPath, meta.planId, {
+      status: 'completed',
+      completed_at: completedAt,
+      commit: input.commit,
+    });
+  }
   await persistRun(paths, run, warnings);
   let lastEventId = await appendCompletionEvidence(paths, run, config, warnings, input);
   const completedEventId = await appendEventSafe(paths, run, 'workflow.completed', config, warnings);
@@ -534,7 +545,7 @@ export async function completeRun(input: CompleteRunInput): Promise<CompleteRunR
   await persistCheckpoint(paths, run, config, warnings, lastEventId);
   await dropLock(paths, warnings);
 
-  return { recovered: false, run: withAuthoritativeStart(run, completed.started_at), warnings };
+  return { recovered: false, run: withAuthoritativeStart(run, record?.started_at), warnings };
 }
 
 /** Shared input for pause, cancel and failure transitions. */

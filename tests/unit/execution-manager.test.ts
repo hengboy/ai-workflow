@@ -2,13 +2,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { parseMarkdown } from '../../src/utils/frontmatter.js';
 import { readPlan } from '../../src/workflow/parse.js';
 import { DEFAULT_EXECUTION_CONFIG } from '../../src/execution/config.js';
 import { executionPaths } from '../../src/execution/paths.js';
 import { readEvents, readLatestCheckpoint, readLock, readRun, writeRun } from '../../src/execution/store.js';
 import type { ExecutionCheckpoint, ExecutionEvent, ExecutionRun } from '../../src/execution/types.js';
-import { readOrdinaryRecord, writeOrdinaryRecord } from '../../src/execution/record.js';
+import { readOrdinaryRecord, updateOrdinaryRecord, writeOrdinaryRecord } from '../../src/execution/record.js';
 import { cancelRun, completeRun, failRun, pauseRun, recordFailure, recordTask, startRun } from '../../src/execution/manager.js';
 import * as executionManager from '../../src/execution/manager.js';
 import { changedPaths, frozenPlan, snapshotTree, temporary, workspacePlanFixture, writePlanTriplet } from '../helpers.js';
@@ -35,6 +36,44 @@ async function newRoot(): Promise<string> {
 
 function sha(letter: string): string {
   return letter.repeat(40);
+}
+
+const FIXED_RECORD_FIELDS = [
+  'plan_id',
+  'status',
+  'started_at',
+  'completed_at',
+  'commit',
+  'root_tasks_commit',
+  'reviewed_commit',
+  'execution',
+  'task_checkpoints',
+];
+
+/** The four workspace-only fields an ordinary completion must never drop. */
+function workspaceExtras(): {
+  root_tasks_commit: string;
+  reviewed_commit: string;
+  execution: Record<string, string>;
+  task_checkpoints: Record<string, { kind: string; commit?: string; head?: string }>;
+} {
+  return {
+    root_tasks_commit: sha('e'),
+    reviewed_commit: sha('d'),
+    execution: {
+      purpose: 'tasks',
+      source_root: '/workspace',
+      repository: 'app',
+      worktree: '/workspace/.worktrees/plan',
+      branch: 'ai-workflow/plan',
+      target_branch: 'main',
+      base_commit: sha('b'),
+    },
+    task_checkpoints: {
+      'task-001-build': { kind: 'commit', commit: sha('a') },
+      'task-002-verify': { kind: 'no-change', head: sha('9') },
+    },
+  };
 }
 
 async function eventTypes(paths: Paths): Promise<string[]> {
@@ -162,6 +201,55 @@ describe('ordinary implementation record reader and writer', () => {
     await writeOrdinaryRecord(path, { plan_id: '20260831-example', status: 'unknown' } as never);
     await expect(readOrdinaryRecord(path, '20260831-example')).rejects.toThrow();
   });
+
+  it('updates only owned fields, preserves the rest and appends unknown keys alphabetically', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const path = join(planDirectory, 'implementation.yaml');
+    const extras = workspaceExtras();
+    const raw = {
+      task_checkpoints: extras.task_checkpoints,
+      zeta: 'kept-last',
+      execution: extras.execution,
+      reviewed_commit: extras.reviewed_commit,
+      root_tasks_commit: extras.root_tasks_commit,
+      started_at: '2026-09-30T10:00:00+08:00',
+      status: 'in-progress',
+      plan_id: '20260831-example',
+      alpha: { nested: true },
+    };
+    await writeFile(path, stringifyYaml(raw));
+
+    await updateOrdinaryRecord(path, '20260831-example', {
+      status: 'completed',
+      completed_at: '2026-09-30T11:00:00+08:00',
+      commit: sha('f'),
+    });
+
+    const first = await readFile(path, 'utf8');
+    const parsed = parseYaml(first) as Record<string, any>;
+    expect(Object.keys(parsed)).toEqual([...FIXED_RECORD_FIELDS, 'alpha', 'zeta']);
+    expect(parsed).toMatchObject({
+      plan_id: '20260831-example',
+      status: 'completed',
+      started_at: raw.started_at,
+      completed_at: '2026-09-30T11:00:00+08:00',
+      commit: sha('f'),
+      root_tasks_commit: extras.root_tasks_commit,
+      reviewed_commit: extras.reviewed_commit,
+      execution: extras.execution,
+      task_checkpoints: extras.task_checkpoints,
+      alpha: { nested: true },
+      zeta: 'kept-last',
+    });
+
+    await updateOrdinaryRecord(path, '20260831-example', {
+      status: 'completed',
+      completed_at: '2026-09-30T11:00:00+08:00',
+      commit: sha('f'),
+    });
+    expect(await readFile(path, 'utf8')).toBe(first);
+  });
 });
 
 describe('startRun', () => {
@@ -230,6 +318,66 @@ describe('startRun', () => {
     expect(result.run.plan_id).toBe(prior.plan_id);
     expect(result.run.plan_digest).toBe(prior.plan_digest);
     expect(result.run.status).toBe('RUNNING');
+  });
+
+  it('preserves an enriched existing record when it only changes status and started_at', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const recordPath = join(planDirectory, 'implementation.yaml');
+    const extras = workspaceExtras();
+    const startedAt = '2026-09-30T10:00:00+08:00';
+    await writeFile(recordPath, stringifyYaml({
+      plan_id: '20260831-example',
+      status: 'in-progress',
+      started_at: startedAt,
+      ...extras,
+      zeta: 'kept-last',
+    }));
+
+    const result = await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+
+    expect(result.run.status).toBe('RUNNING');
+    const parsed = parseYaml(await readFile(recordPath, 'utf8')) as Record<string, any>;
+    expect(parsed).toMatchObject({
+      plan_id: '20260831-example',
+      status: 'in-progress',
+      started_at: startedAt,
+      root_tasks_commit: extras.root_tasks_commit,
+      reviewed_commit: extras.reviewed_commit,
+      execution: extras.execution,
+      task_checkpoints: extras.task_checkpoints,
+      zeta: 'kept-last',
+    });
+    expect(Object.keys(parsed)).toEqual([
+      'plan_id',
+      'status',
+      'started_at',
+      'root_tasks_commit',
+      'reviewed_commit',
+      'execution',
+      'task_checkpoints',
+      'zeta',
+    ]);
+  });
+
+  it('keeps the ordinary lean record bytes unchanged through start and completion', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const recordPath = join(planDirectory, 'implementation.yaml');
+
+    await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+    const started = parseYaml(await readFile(recordPath, 'utf8')) as Record<string, any>;
+    expect(await readFile(recordPath, 'utf8')).toBe(
+      `plan_id: 20260831-example\nstatus: in-progress\nstarted_at: ${started.started_at}\n`,
+    );
+
+    await completeRun({ planDirectory, commit: sha('c') });
+    const completed = parseYaml(await readFile(recordPath, 'utf8')) as Record<string, any>;
+    expect(Object.keys(completed)).toEqual(['plan_id', 'status', 'started_at', 'completed_at', 'commit']);
+    expect(await readFile(recordPath, 'utf8')).toBe(
+      `plan_id: 20260831-example\nstatus: completed\nstarted_at: ${started.started_at}\n`
+      + `completed_at: ${completed.completed_at}\ncommit: ${sha('c')}\n`,
+    );
   });
 
   it('refuses a second start while a run is active or already completed', async () => {
@@ -348,6 +496,58 @@ describe('completion, pause and terminal transitions', () => {
     expect(repeated.run.status).toBe('COMPLETED');
     expect(await eventTypes(paths)).toEqual(['workflow.started', 'workflow.completed']);
     expect(started.run.status).toBe('RUNNING');
+  });
+
+  it('completes a workspace-shaped record without dropping its extra fields', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const recordPath = join(planDirectory, 'implementation.yaml');
+    await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+    const startedAt = (await readOrdinaryRecord(recordPath, '20260831-example'))?.started_at;
+    expect(startedAt).toBeTruthy();
+    const extras = workspaceExtras();
+    await writeFile(recordPath, stringifyYaml({
+      task_checkpoints: extras.task_checkpoints,
+      execution: extras.execution,
+      reviewed_commit: extras.reviewed_commit,
+      root_tasks_commit: extras.root_tasks_commit,
+      started_at: startedAt,
+      status: 'in-progress',
+      plan_id: '20260831-example',
+    }));
+
+    const done = await completeRun({ planDirectory, commit: sha('f') });
+
+    expect(done.recovered).toBe(false);
+    expect(done.run.status).toBe('COMPLETED');
+    expect(done.run.started_at).toBe(startedAt);
+    const record = await readOrdinaryRecord(recordPath, '20260831-example');
+    expect(record).toEqual({
+      plan_id: '20260831-example',
+      status: 'completed',
+      started_at: startedAt,
+      completed_at: expect.stringMatching(CST_TIMESTAMP),
+      commit: sha('f'),
+    });
+
+    const first = await readFile(recordPath, 'utf8');
+    const parsed = parseYaml(first) as Record<string, any>;
+    expect(Object.keys(parsed)).toEqual(FIXED_RECORD_FIELDS);
+    expect(parsed).toMatchObject({
+      plan_id: '20260831-example',
+      status: 'completed',
+      started_at: startedAt,
+      commit: sha('f'),
+      root_tasks_commit: extras.root_tasks_commit,
+      reviewed_commit: extras.reviewed_commit,
+      execution: extras.execution,
+      task_checkpoints: extras.task_checkpoints,
+    });
+    expect(parsed.completed_at).toMatch(CST_TIMESTAMP);
+
+    const repeated = await completeRun({ planDirectory, commit: sha('f') });
+    expect(repeated.run.status).toBe('COMPLETED');
+    expect(await readFile(recordPath, 'utf8')).toBe(first);
   });
 
   it('refuses a different completion commit and completion of a non-running run', async () => {
