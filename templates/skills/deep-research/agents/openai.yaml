@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deep Research"
+  short_description: "Investigate a broad question with 2-5 researcher tracks."
+  default_prompt: "Use $deep-research to split this broad question into 2-5 researcher tracks and return a cited report in chat."

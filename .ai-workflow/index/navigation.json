@@ -7632,6 +7632,54 @@
         "tests/unit/execution-store.test.ts"
       ],
       "shared_entry": false
+    },
+    {
+      "id": "deep-research-skill",
+      "name": "deep-research-skill",
+      "aliases": [
+        "deep research",
+        "deep-research",
+        "research tracks"
+      ],
+      "module_root": "root",
+      "entries": [
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.md",
+        "templates/skills/deep-research/SKILL.md",
+        "templates/skills/deep-research/agents/openai.yaml"
+      ],
+      "symbols": [],
+      "related_files": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.i18n.yaml",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.md",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/agents/researcher.md",
+        "templates/skills/deep-research/agents/openai.yaml",
+        "templates/skills/deep-research/SKILL.md",
+        "tests/behavior/deep-research-content.test.ts"
+      ],
+      "tests": [
+        "tests/behavior/deep-research-content.test.ts"
+      ],
+      "depends_on": [],
+      "relations": [],
+      "owner_role": "shared",
+      "responsibility": "A primary-executed deep-research skill splits one broad, multi-angle question into 2-5 non-overlapping tracks with per-track sub-question, angle, time frame, source scope and 8-12 step budget and dispatches one fresh read-only researcher session per track, while researchers verify claims against primary sources, quote key numbers, return partial findings and gaps at budget end, and the primary deduplicates, flags conflicts, limits follow-up and verification, and returns a cited chat report with an Unresolved section and no artifact.",
+      "read_scope": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.i18n.yaml",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.md",
+        ".ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/agents/researcher.md",
+        "templates/skills/deep-research/SKILL.md",
+        "templates/skills/deep-research/agents/openai.yaml",
+        "tests/behavior/deep-research-content.test.ts"
+      ],
+      "shared_entry": true
     }
   ]
 }

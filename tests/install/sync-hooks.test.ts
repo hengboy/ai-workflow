@@ -540,7 +540,7 @@ const agAgentsRelative = '.gemini/AGENTS.md';
 const agManifestRelative = '.config/ai-workflow/install-manifest.json';
 const contractBegin = '<!-- ai-workflow:begin -->';
 const contractEnd = '<!-- ai-workflow:end -->';
-const managedIncludeOnly = ['coding', 'git-message', 'plan-to-tasks', 'planning', 'setup-ai-workflow', 'switch-profile', 'sync-ai-workflow'];
+const managedIncludeOnly = ['coding', 'deep-research', 'git-message', 'plan-to-tasks', 'planning', 'setup-ai-workflow', 'switch-profile', 'sync-ai-workflow'];
 
 interface SkillEntry { path?: string; include_only?: string[]; [key: string]: unknown }
 interface SkillsFile { entries: SkillEntry[]; inherits?: unknown; [key: string]: unknown }
