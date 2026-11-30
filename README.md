@@ -201,7 +201,7 @@ A missing global file is created; an existing file is preserved byte-for-byte ou
 
 ### Role-scoped context acquisition
 
-Every participating role explicitly loads its repository's full applicable project contract; every non-Spec role also loads `MEMORY.md`. Navigation is selective, and the contract, the global loading entry, the nine role templates, the five affected skills and the task and workspace references apply the same matrix:
+Every participating role explicitly loads its repository's full applicable project contract; every non-Spec role also loads `MEMORY.md`. Navigation is selective, and the contract, the global loading entry, the nine role templates, the six affected skills and the task and workspace references apply the same matrix:
 
 | Role or activity | Required context |
 | --- | --- |
@@ -220,6 +220,14 @@ Every participating role explicitly loads its repository's full applicable proje
 Skills are installed once and host-neutral from `templates/skills/` under `~/.agents/skills`, rendered recursively and independent of the requested host list. Codex and OpenCode discover that shared directory directly. Claude Code's documented personal entry is `~/.claude/skills`; an existing directory symlink to `~/.agents/skills` loads the same physical files without a second skill copy. Antigravity stays single-sourced too: the installer adds one owned entry with the absolute `<home>/.agents/skills` path and a sorted `include_only` list of the managed skill names to `~/.gemini/config/skills.json`, and copies or symlinks nothing under `~/.gemini/`; Antigravity does not expand `~`, so the entry always carries the absolute path instead of a tilde form. The installer recognizes such a resolved shared link instead of reporting a shadow synchronization skill. Host-native role agents remain in each host's agents directory.
 
 Keep current skill definitions only in the shared tree. A same-named host copy or nested `.backups/` tree can make a recursive loader select stale instructions. An explicitly authorized local cleanup first migrates skills missing from the shared tree, preserves current shared definitions, and removes the independent host copies and backup trees without following the shared-directory alias into deletion. The installer creates no host skill copies or backup trees and never performs this destructive cleanup automatically. Restart OpenCode after changing skill files so the running session's catalog is rebuilt; project template synchronization does not refresh already loaded skills or host role definitions.
+
+### Deep research skill
+
+`$deep-research` investigates one broad, multi-angle question through 2-5 fresh `researcher` sessions and returns one cited report in chat. The primary orchestrator runs the skill and remains the only dispatcher: it splits the question into 2-5 non-overlapping tracks, each with a distinct sub-question, angle, time frame and source scope, the exact `.ai-workflow/AGENTS.md` and `MEMORY.md` paths and an 8-12 step budget, then dispatches one fresh `researcher` session per track. A researcher stays a read-only leaf and never dispatches another agent, and a single-fact question or a narrow lookup does not fan out.
+
+Each researcher verifies claims against primary sources, quotes exact evidence for every key number and returns partial findings plus remaining gaps when its budget ends. The primary deduplicates the reports, flags every surviving conflict, uses at most one targeted follow-up and one fresh verification pass for a material gap, and returns the synthesis in chat with a two-sentence summary, inline citations, observed facts separated from inference and an `Unresolved` section. The skill writes no file and creates no artifact; a durable artifact requires an exact authorized path and a write-capable role. OpenCode, Claude Code and Codex researchers have `webfetch` and `websearch`, Antigravity researchers have `search_web` only, no browser automation is used, and a missing `researcher` role stops with a bounded support request instead of a direct-search fallback.
+
+The skill ships at `templates/skills/deep-research/SKILL.md` with its `agents/openai.yaml` metadata and installs to all four hosts from the shared `~/.agents/skills` tree. It adapts the multi-angle decomposition and primary-source discipline of Google's Gemini CLI DemoLab skill under the Apache License 2.0 and states no other change: it adds no role, permission, contract rule, review axis, gate, runtime artifact or command.
 
 ### Repository discovery
 
