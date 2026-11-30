@@ -323,6 +323,7 @@ describe('REQ-006/AC-007 durable alignment', () => {
       .sort();
     expect(skillDirs, 'the installed skill directory set is unchanged').toEqual([
       'coding',
+      'deep-research',
       'git-message',
       'plan-to-tasks',
       'planning',
