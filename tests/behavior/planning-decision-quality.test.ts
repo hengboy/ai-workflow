@@ -316,12 +316,13 @@ describe('REQ-006/AC-007 durable alignment', () => {
     expect(responsibility, 'the responsibility names maintainability').toMatch(/maintainab/);
   });
 
-  it('AC-007: no new skill or role is installed and the change-class routing and dual-axis review trigger stay unchanged', async () => {
+  it('AC-007: the current shipped skill set and role set are asserted while change-class routing and the dual-axis review trigger stay unchanged', async () => {
     const skillDirs = (await readdir(packagePath('templates', 'skills'), { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
       .sort();
-    expect(skillDirs, 'the installed skill directory set is unchanged').toEqual([
+    expect(skillDirs, 'the installed skill directory set is the current shipped set').toEqual([
+      'architecture-refactor',
       'coding',
       'deep-research',
       'git-message',

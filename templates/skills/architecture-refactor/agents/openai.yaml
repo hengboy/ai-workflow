@@ -1,0 +1,4 @@
+interface:
+  display_name: "Architecture Refactor"
+  short_description: "Refactor a codebase toward one authoritative implementation."
+  default_prompt: "Use $architecture-refactor to survey this codebase, rank candidates by total complexity reduction and deliver closed refactoring increments."
