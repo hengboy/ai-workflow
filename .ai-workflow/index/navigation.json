@@ -3597,6 +3597,8 @@
         "tests/behavior/gates.test.ts",
         "tests/behavior/implementation-record.test.ts",
         "tests/behavior/install-contract.test.ts",
+        "tests/behavior/lint-ignores-workflow-artifacts.test.ts",
+        "tests/behavior/navigation-index-validity.test.ts",
         "tests/behavior/notes-content.test.ts",
         "tests/behavior/opencode-agent-contract.test.ts",
         "tests/behavior/plan-execution-order.test.ts",
@@ -3678,6 +3680,8 @@
         "tests/behavior/gates.test.ts",
         "tests/behavior/implementation-record.test.ts",
         "tests/behavior/install-contract.test.ts",
+        "tests/behavior/lint-ignores-workflow-artifacts.test.ts",
+        "tests/behavior/navigation-index-validity.test.ts",
         "tests/behavior/notes-content.test.ts",
         "tests/behavior/opencode-agent-contract.test.ts",
         "tests/behavior/plan-execution-order.test.ts",
@@ -6135,7 +6139,19 @@
         },
         {
           "file": "src/execution/record.ts",
+          "name": "OrdinaryRecordUpdate",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/record.ts",
           "name": "readOrdinaryRecord",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/record.ts",
+          "name": "updateOrdinaryRecord",
           "kind": "function",
           "visibility": "public"
         },
@@ -6906,12 +6922,12 @@
         {
           "kind": "imports",
           "from": "src/execution/manager.ts#completeRun",
-          "to": "src/execution/record.ts#OrdinaryImplementationRecord"
+          "to": "src/execution/record.ts#readOrdinaryRecord"
         },
         {
           "kind": "imports",
           "from": "src/execution/manager.ts#completeRun",
-          "to": "src/execution/record.ts#readOrdinaryRecord"
+          "to": "src/execution/record.ts#updateOrdinaryRecord"
         },
         {
           "kind": "imports",
@@ -7121,12 +7137,12 @@
         {
           "kind": "imports",
           "from": "src/execution/manager.ts#startRun",
-          "to": "src/execution/record.ts#OrdinaryImplementationRecord"
+          "to": "src/execution/record.ts#readOrdinaryRecord"
         },
         {
           "kind": "imports",
           "from": "src/execution/manager.ts#startRun",
-          "to": "src/execution/record.ts#readOrdinaryRecord"
+          "to": "src/execution/record.ts#updateOrdinaryRecord"
         },
         {
           "kind": "imports",
@@ -7157,6 +7173,11 @@
           "kind": "imports",
           "from": "src/execution/paths.ts#isPlanDirectory",
           "to": "src/utils/fs.ts#exists"
+        },
+        {
+          "kind": "imports",
+          "from": "src/execution/record.ts#updateOrdinaryRecord",
+          "to": "src/utils/fs.ts#atomicWrite"
         },
         {
           "kind": "imports",
