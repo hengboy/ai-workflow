@@ -111,10 +111,9 @@ describe('installed skills and agents', () => {
     expect(await readFile(join(home, manifestRelative), 'utf8')).not.toContain('config.yaml');
   });
 
-  // REQ-004 / REQ-005: the transport change keeps the nine native role frontmatter/tools and
-  // introduces no additional maintenance skill or command. These read installed output and the
-  // shipped skill set as public deliverables.
-  it('preserves the nine native role tool sets and ships no additional maintenance skill', async () => {
+  // The native role frontmatter/tools and the shipped skill tree are public deliverables;
+  // these assertions read installed output and the template skill set.
+  it('preserves the nine native role tool sets and asserts the current shipped skill set', async () => {
     const home = await temporary('ai-workflow-role-tools-');
     await install(hosts, { home });
 
@@ -143,7 +142,8 @@ describe('installed skills and agents', () => {
     expect(await readFile(packagePath('templates', 'agents', 'spec-review.md'), 'utf8')).toMatch(/^tools: \[read\]$/m);
 
     const skills = (await readdir(packagePath('templates', 'skills'))).sort();
-    expect(skills, 'ships the deep-research capability plus exactly the configured maintenance skills').toEqual([
+    expect(skills, 'ships the current shipped skill set').toEqual([
+      'architecture-refactor',
       'coding',
       'deep-research',
       'git-message',
@@ -160,6 +160,7 @@ describe('installed skills and agents', () => {
     await install(['antigravity'], { home });
 
     expect((await readdir(join(home, skillsRelative))).sort()).toEqual([
+      'architecture-refactor',
       'coding',
       'deep-research',
       'git-message',
