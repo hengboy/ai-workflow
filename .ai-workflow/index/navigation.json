@@ -7680,6 +7680,52 @@
         "tests/behavior/deep-research-content.test.ts"
       ],
       "shared_entry": true
+    },
+    {
+      "id": "architecture-refactor-skill",
+      "name": "architecture-refactor-skill",
+      "aliases": [
+        "architecture refactor",
+        "architecture-refactor",
+        "refactoring program"
+      ],
+      "module_root": "root",
+      "entries": [
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.md",
+        "templates/skills/architecture-refactor/SKILL.md",
+        "templates/skills/architecture-refactor/agents/openai.yaml"
+      ],
+      "symbols": [],
+      "related_files": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.i18n.yaml",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.md",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/skills/architecture-refactor/agents/openai.yaml",
+        "templates/skills/architecture-refactor/SKILL.md",
+        "tests/behavior/architecture-refactor-content.test.ts"
+      ],
+      "tests": [
+        "tests/behavior/architecture-refactor-content.test.ts"
+      ],
+      "depends_on": [],
+      "relations": [],
+      "owner_role": "shared",
+      "responsibility": "A primary-executed architecture-refactor skill derives the ideal target state from current requirements, surveys six evidenced inventories over twelve governance domains through the read-only file-explorer, ranks candidates by total complexity reduction with the deletion test, closes each increment inside one worktree and change class with migrated callers and same-increment deletion, delivers through the existing worktree, git-operator commit, class review and enforceable guard, and records progress, decisions and the task pool in existing plans, implementation records, Agent Notes, MEMORY and navigation under a bounded budget with reported stops.",
+      "read_scope": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.i18n.yaml",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.md",
+        ".ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/skills/architecture-refactor/agents/openai.yaml",
+        "templates/skills/architecture-refactor/SKILL.md",
+        "tests/behavior/architecture-refactor-content.test.ts"
+      ],
+      "shared_entry": true
     }
   ]
 }
