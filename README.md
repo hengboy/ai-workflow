@@ -15,7 +15,7 @@ pnpm exec tsx src/cli.ts --help
 
 Node 22 is the supported baseline. Newer Node versions may be used for development but do not replace Node 22 smoke verification.
 
-`pnpm check` includes `check:notes`, which runs `tsx src/cli.ts notes validate --project . --base HEAD`; the local check uses HEAD as its pre-change baseline. A committed range or CI must invoke the CLI with its explicit pre-change base instead of relying on HEAD. It also includes `types:generate`.
+`pnpm check` includes `check:notes`, which runs `tsx src/cli.ts notes validate --project . --base HEAD`; the local check uses HEAD as its pre-change baseline. It also includes `memory:lint`, which runs the advisory `ai-workflow memory lint --project .` and fails the check on any reported finding while still never authorizing or blocking a workflow phase. A committed range or CI must invoke the CLI with its explicit pre-change base instead of relying on HEAD. It also includes `types:generate`.
 
 `pnpm test:affected -- <path>...` is an advisory test suggestion, not a test run: it maps changed repository paths to the union of tests indexed for the owning navigation features in `.ai-workflow/index/navigation.json` and prints those test files with one suggested Vitest command. A path no indexed feature owns, or a feature without tests, prints `No indexed test matched ...` with the fallback to run the declared task or plan checks, and exits nonzero rather than passing silently. A suggestion never replaces a declared task, plan or acceptance check.
 
@@ -62,6 +62,7 @@ ai-workflow doctor [--project <root>] [--host <host>] [--plan <dir>] [--home <pa
 ai-workflow review packet --axis spec|standards --mode initial|recheck [options]
 ai-workflow plan dispatch --plan <directory> [--phase <phase>] [--task <id>] [--verbose]
 ai-workflow plan report --plan <directory>
+ai-workflow memory lint [--project .]
 ai-workflow host smoke --host codex|claude|opencode|antigravity|all [--home <path>] [--live] [--keep]
 ```
 
@@ -312,11 +313,15 @@ The record has only the two status values `in-progress` and `completed`; an inte
 
 ## Read-only operator tooling
 
-The read-only operator commands `ai-workflow doctor`, `ai-workflow review packet`, `ai-workflow plan dispatch`, `ai-workflow plan report`, `ai-workflow host smoke` and the advisory `ai-workflow plan lint` are inspection and reporting aids, not workflow gates. None authorizes a phase or replaces a review, test or acceptance decision, none claims synchronization freshness, and none changes a role, gate, repair budget or mandatory context. They are optional conveniences: the primary keeps its existing context, review inputs and evidence obligations, and the packet generators never decide an axis, finding, verdict, phase or scope.
+The read-only operator commands `ai-workflow doctor`, `ai-workflow review packet`, `ai-workflow plan dispatch`, `ai-workflow plan report`, `ai-workflow host smoke`, the advisory `ai-workflow plan lint` and the advisory `ai-workflow memory lint` are inspection and reporting aids, not workflow gates. None authorizes a phase or replaces a review, test or acceptance decision, none claims synchronization freshness, and none changes a role, gate, repair budget or mandatory context. They are optional conveniences: the primary keeps its existing context, review inputs and evidence obligations, and the packet generators never decide an axis, finding, verdict, phase or scope.
 
 ### Plan lint
 
 `ai-workflow plan lint --plan <dir>` is the read-only advisory form check for a frozen plan: it reports stable warning codes with exact document paths for missing acceptance coverage, a missing Given/When/Then scenario, missing non-goals, boundary or counterexample statements, a missing verification layer, tasks without a test command, an overly wide write scope, an over-fine split, an overly serial schedule and parallel implementation phases without a later cross-task verification task. It writes no file, exits 0 with warnings on a readable plan and nonzero only when the directory is not a valid frozen plan. Warnings never block planning, splitting, coding or review.
+
+### Memory lint
+
+`ai-workflow memory lint [--project <root>]` is the read-only advisory text audit for an adopted project. It reports two mechanically decidable classes with a stable code and an exact document path: `memory-restates-skill` when a `MEMORY.md` bullet repeats a long verbatim run from a shipped skill that the host loads on use, and `note-stale-path` when an active note cites a repository path that no longer exists without recording its removal in the same sentence. It writes no file, applies no size quota, exits 0 and prints `{ "valid": true, "memory": <path>, "warnings": [...] }`; a missing `MEMORY.md` is reported as the single warning `memory-missing` rather than an error. Every warning is a prompt to rewrite the text, never a gate, a check or an acceptance decision, and review still judges everything the two classes cannot decide.
 
 ### Doctor
 

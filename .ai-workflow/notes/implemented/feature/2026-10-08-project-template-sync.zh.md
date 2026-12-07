@@ -12,8 +12,7 @@ Status: implemented
 
 - `ai-workflow sync [project]` 从固定远程来源 `hengboy/ai-workflow` 分支 `main` 更新既有采用；省略 project 时默认为当前实际目录并归一到其采用根。`ai-workflow init <project> --upgrade` 则复用随附的本地模板与空来源提交，因此刷新生成文件但不作上游新鲜度声明。
 - `src/sync/source.ts` 的 `resolveTemplateSnapshot` 以对固定公共地址 `https://github.com/hengboy/ai-workflow.git` 分支 `main` 的浅临时克隆获取模板，钉住唯一的 40 位十六进制不可变提交，在该提交下读取并校验这五个受支持的 `templates/project` 文件的完整无标记结构，移除临时目录，且不读取任何令牌或凭据文件、不使用 GitHub CLI 或 SSH 配置；变更后的获取决策记录在[公共 git 模板来源](../simplification/2026-10-09-public-git-template-source.md)。获取失败或不完整会在任何目标变更之前返回 `unverified`、`verified: false` 与 `proceed: true`。
-- 标记 `<!-- ai-workflow:section <id>:begin -->` 与 `<!-- ai-workflow:section <id>:end -->` 定义了 `src/sync/merge.ts` 中 `mergeOwnedSections` 唯一可替换的段落。begin/end 对必须唯一、不嵌套且格式良好；格式错误、重复、嵌套或未闭合的标记属于结构性冲突，不写入任何内容。
-- `mergeOwnedSections` 只拼接来源中变更、新增或删除的受管段落正文，保留这些段落之外的每个字节（含行尾），保持既有项目自有片段顺序，按来源顺序追加新段落，并对不一致或未知的未标记旧正文给出警告而不是重复它。
+- 本记录最初通过段落所有权辅助模块替换带标记的段落；[生成的本地项目指令](../simplification/2026-10-10-generated-local-instructions.md)随后连同标记格式、段落解析器及其结构性冲突错误一起移除了该模块。因此，begin/end 标记对、其唯一性与嵌套规则以及不写入的冲突处理属于历史而非当前行为；现在五个生成文件作为完整的无标记文件整篇替换。
 - `src/sync/index.ts` 的 `applyTemplateSnapshot` 执行共享事务。它预检每个受管目标、既有归档清单、notes 结构目录与精确的 `.gitignore` 条目，冲突会在任何写入前阻止整个调用。成功时创建缺失目录、按文件原子发布变更并报告 `created`、`updated` 与 `skipped`。发布失败时恢复调用本地的原始字节并只移除本次调用新建的产物。
 - 报告携带 `project`、`source`（`commit` 可为空）、`status`、`verified`、`proceed`、`check`、`created`、`updated`、`skipped`、`warnings` 与 `conflicts`。`synchronized` 退出 0，`unverified` 与 `needs_attention` 退出 2 且 `proceed: true`，`pending`、`conflict` 与 `failed` 退出 1；`--check` 在不写入的情况下计算判定与拟议变更。
 - `applyTemplateSnapshot` 是唯一的修补核心。`upgradeProject` 以随附的本地模板和空来源提交复用它，因此报告 `needs_attention` 与未验证的本地来源警告，不作上游新鲜度声明，同时保留其缺失前置条件冲突与写入前精确的退役 ADR 祈使守卫。
@@ -46,4 +45,4 @@ Status: implemented
 - 上游 `hengboy/ai-workflow` 分支 `main` 已发布五个无标记生成文件，实时同步对其报告 `synchronized`：完全一致的目标被跳过，不一致的目标作为完整文件替换。
 - `uninstallSynchronization` 通过 `Reflect.deleteProperty` 从调用方的 `sync_hooks` 记录中移除每个被卸载宿主的自有条目，`uninstall` 持久化缩减后的 manifest，因此被卸载宿主不会留下过时所有权，之后重装可为新的用户组干净地重新注册原生条目；公共 API 不变。
 - 上文门禁生命周期 Decision 条目与技能的按步骤及按阶段条目中的按边界节奏事实已被[技能启动时单次同步](2026-10-09-sync-once-at-skill-start.md)部分取代：自动同步现在按实际根在每次 planning、coding 或 plan-to-tasks 技能启动时运行一次，而本记录的检索与报告契约仍然有效。
-- 本记录的段落所有权决策已被[生成的本地项目指令](../simplification/2026-10-10-generated-local-instructions.md)部分取代：六个带标记模板、`src/sync/merge.ts` 的 `mergeOwnedSections`/`validateOwnedSections`/`OwnershipConflictError` 机制、标记授权边界与被同步的根 `MEMORY.md` 被五个作为完整文件替换的无标记文件与仅初始化生成的根 `MEMORY.md` 取代，而本记录的固定公共检索、报告形态、退出/状态含义以及对导航、归档与 note 数据的保留仍然有效。
+- 本记录的段落所有权决策已被[生成的本地项目指令](../simplification/2026-10-10-generated-local-instructions.md)部分取代：六个带标记模板、带受管段落拼接与所有权冲突错误的段落解析器、标记授权边界与被同步的根 `MEMORY.md` 让位于五个作为完整文件替换的无标记文件与仅初始化生成的根 `MEMORY.md`，而本记录的固定公共检索、报告形态、退出/状态含义以及对导航、归档与 note 数据的保留仍然有效。

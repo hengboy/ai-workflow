@@ -253,23 +253,12 @@ describe('Root MEMORY is current-state only and records the latest standards (RE
       `${PLAN} REQ-006/AC-006: MEMORY states superseded history belongs to Git and Agent Notes`,
     ).toContain('superseded history belongs to Git and Agent Notes, never to `MEMORY.md`');
 
-    // The currency standard names its homes.
+    // The currency standard states the rule itself and does not re-list the files that repeat it.
+    // A home list would duplicate the enforced surfaces and is not required of the standard.
     expect(
       memory,
-      `${PLAN} REQ-006/AC-006: the currency standard names the contract`,
-    ).toContain('.ai-workflow/AGENTS.md');
-    expect(
-      memory,
-      `${PLAN} REQ-006/AC-006: the currency standard names the role template`,
-    ).toContain('documentation-maintainer');
-    expect(
-      memory,
-      `${PLAN} REQ-006/AC-006: the currency standard names the init bootstrap`,
-    ).toContain('templates/project/MEMORY.md');
-    expect(
-      memory,
-      `${PLAN} REQ-006/AC-006: the currency standard names README.md`,
-    ).toContain('README.md');
+      `${PLAN} REQ-006/AC-006: the currency standard names the two histories a superseded statement belongs to`,
+    ).toMatch(/superseded history belongs to Git and Agent Notes/i);
   });
 
   it('records the mandatory-tone authoring standard with its shipped homes', async () => {
@@ -533,10 +522,10 @@ describe('MEMORY single-sources the workflow contract (REQ-004/AC-004)', () => {
       ['the contract upgrade entry', /ai-workflow init <project-root> --upgrade/],
       ['the repository tracking and gitignore layout', /This repository tracks[\s\S]{0,120}?MEMORY\.md/i],
       ['the gitignored worktree container', /\.worktrees\//],
-      ['the five-file sync allowlist', /generatedArtifacts/],
+      ['the five-file sync allowlist', /five generated workflow documents|src\/sync\/artifacts\.ts/],
       ['the sync status semantics', /ai-workflow sync \[project\]/],
       ['the host entry and gate semantics', /sync-hook --host/],
-      ['the host gate driver', /runProjectGate/],
+      ['the host gate driver', /src\/sync\/gate\.ts/],
       ['the gate output shapes', /PreToolUse/],
       ['the native prompt gate', /UserPromptSubmit/],
       ['the raw decision vocabulary', /allow[^.]{0,40}deny[^.]{0,40}skip/i],

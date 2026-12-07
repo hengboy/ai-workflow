@@ -17,6 +17,7 @@ import { validatePlanDirectory } from './workflow/validate.js';
 import { lintPlan } from './workflow/lint.js';
 import { listPlanPairs, recordPlanPairs, verifyPlanPairs } from './workflow/pairing.js';
 import { runDoctor } from './ops/doctor.js';
+import { lintMemory } from './ops/memory-lint.js';
 import { runHostSmoke, type HostSmokeHost } from './host/smoke.js';
 import { distributeWorkspace } from './workspace/distribute.js';
 import { workspaceStatus } from './workspace/status.js';
@@ -409,6 +410,12 @@ notes.command('pairing')
     print(result);
     if (!result.valid) process.exitCode = 1;
   });
+const memory = program.command('memory');
+memory.command('lint').option('--project <project>', projectOption, process.cwd()).action(async ({ project }: { project: string }) => {
+  const result = await lintMemory(resolveProjectRoot(project));
+  print(result);
+  if (!result.valid) process.exitCode = 1;
+});
 const context = program.command('context'); context.command('validate').option('--project <project>', projectOption, process.cwd()).option('--feature <id>').option('--all').action(async ({ project, feature, all }: { project: string; feature?: string; all?: boolean }) => { if (feature && all) throw new Error('Use either --feature or --all'); const root = resolveProjectRoot(project); const result = feature ? await verifyNavigation(root, feature) : await validateContext(root); print(result); if (!result.valid) process.exitCode = 1; });
 context.command('rebuild').option('--project <project>', projectOption, process.cwd()).option('--write', 'replace the navigation pair with the rebuilt index').action(async ({ project, write }: { project: string; write?: boolean }) => { const result = await rebuildNavigation(resolveProjectRoot(project), Boolean(write)); print(result); if (!result.valid) process.exitCode = 1; });
 context.command('refresh').option('--project <project>', projectOption, process.cwd()).option('--candidate <path>').option('--render-only', 'redraw navigation.md from the authoritative navigation.json without a candidate').requiredOption('--write').action(async ({ project, candidate, renderOnly }: { project: string; candidate?: string; renderOnly?: boolean }) => { if (renderOnly && candidate) throw new Error('Use either --candidate or --render-only'); const root = resolveProjectRoot(project); if (renderOnly) { print(await refreshNavigationMarkdown(root)); return; } if (!candidate) throw new Error('context refresh requires --candidate or --render-only'); print(await refreshContext(root, candidate)); });
