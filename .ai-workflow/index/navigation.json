@@ -7747,6 +7747,46 @@
         "tests/behavior/architecture-refactor-content.test.ts"
       ],
       "shared_entry": true
+    },
+    {
+      "id": "agent-text-audit-skill",
+      "name": "agent-text-audit-skill",
+      "aliases": [
+        "agent text audit",
+        "agent-text-audit",
+        "instruction audit",
+        "ablation eval"
+      ],
+      "module_root": "root",
+      "entries": [
+        "templates/skills/agent-text-audit/SKILL.md",
+        "templates/skills/agent-text-audit/agents/openai.yaml"
+      ],
+      "symbols": [],
+      "related_files": [
+        ".ai-workflow/AGENTS.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/skills/agent-text-audit/agents/openai.yaml",
+        "templates/skills/agent-text-audit/SKILL.md",
+        "tests/behavior/agent-text-audit-content.test.ts"
+      ],
+      "tests": [
+        "tests/behavior/agent-text-audit-content.test.ts"
+      ],
+      "depends_on": [],
+      "relations": [],
+      "owner_role": "shared",
+      "responsibility": "A primary-executed agent-text-audit skill inventories every agent-facing document with its byte size, classifies each claim as a code restatement, a mechanically enforceable rule or an irreducible judgment call, moves enforceable rules into CI, lints or tests first, then pre-registers a prune rule and runs three isolated A/B/C replicates on clean commits that differ only in the text under test, audits transcripts for leaks, grades blinded diffs and built artifacts with a separate judge model plus automated probe tests, reports the scorecard and deletes every set that fails the rule, turning recurring failure modes into tests or lints rather than new prose.",
+      "read_scope": [
+        ".ai-workflow/AGENTS.md",
+        "MEMORY.md",
+        "README.md",
+        "templates/skills/agent-text-audit/SKILL.md",
+        "templates/skills/agent-text-audit/agents/openai.yaml",
+        "tests/behavior/agent-text-audit-content.test.ts"
+      ],
+      "shared_entry": true
     }
   ]
 }

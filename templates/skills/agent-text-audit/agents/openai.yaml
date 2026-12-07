@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Text Audit"
+  short_description: "Audit agent-facing text with blinded ablation evals."
+  default_prompt: "Use $agent-text-audit to inventory agent-facing text, convert enforceable rules into lints and tests, and run a blinded ablation eval."

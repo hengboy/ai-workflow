@@ -322,6 +322,7 @@ describe('REQ-006/AC-007 durable alignment', () => {
       .map((entry) => entry.name)
       .sort();
     expect(skillDirs, 'the installed skill directory set is the current shipped set').toEqual([
+      'agent-text-audit',
       'architecture-refactor',
       'coding',
       'deep-research',

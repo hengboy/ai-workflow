@@ -143,6 +143,7 @@ describe('installed skills and agents', () => {
 
     const skills = (await readdir(packagePath('templates', 'skills'))).sort();
     expect(skills, 'ships the current shipped skill set').toEqual([
+      'agent-text-audit',
       'architecture-refactor',
       'coding',
       'deep-research',
@@ -160,6 +161,7 @@ describe('installed skills and agents', () => {
     await install(['antigravity'], { home });
 
     expect((await readdir(join(home, skillsRelative))).sort()).toEqual([
+      'agent-text-audit',
       'architecture-refactor',
       'coding',
       'deep-research',

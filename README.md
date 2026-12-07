@@ -241,6 +241,14 @@ The program never asks whether to continue between increments. Its default budge
 
 The skill ships at `templates/skills/architecture-refactor/SKILL.md` with its `agents/openai.yaml` metadata and installs to all four hosts from the shared `~/.agents/skills` tree. It adds no role, permission, contract rule, review axis, gate, command or runtime artifact.
 
+### Agent text audit skill
+
+`$agent-text-audit` audits every unstructured agent-facing text in a repository — root instructions, skills, cursor rules and architecture or spec Markdown — and replaces enforceable claims with executable code, types, lints and tests before keeping any prose. It inventories each document with its byte size, classifies each claim as a restatement of code, mechanically enforceable or an irreducible judgment call, moves enforceable rules into CI, lints or tests first, deletes the dead prose, and shrinks root instructions to what automated checks cannot catch.
+
+Before retaining any remaining instruction or skill it runs a blinded ablation eval. The eval uses 1-2 representative real tasks with an objective rubric and stress tests, a prune rule pre-registered before the run, and three fresh isolated replicates per condition on clean commits that differ only in the text under test: full current instructions and skills, domain-only instructions, and minimal root instructions with no skills or extra docs. It audits transcripts for leaks by distinguishing files actually opened from text that only sat in the system prompt, then grades blinded diffs and built artifacts with branch names, SHAs and notes stripped, using a separate judge model plus automated probe tests. It reports the scorecard, which documents and skills were never opened and where extra text helped or hurt, deletes everything that fails the pre-registered rule, and turns recurring failure modes into tests or lints rather than new prose.
+
+The skill ships at `templates/skills/agent-text-audit/SKILL.md` with its `agents/openai.yaml` metadata and installs to all four hosts from the shared `~/.agents/skills` tree. It adds no role, permission, contract rule, review axis, gate, command or runtime artifact.
+
 ### Repository discovery
 
 Discovery performs a deterministic, bounded scan of the project. It excludes `.git`, `.ai-workflow`, `.worktrees`, `node_modules`, `vendor`, `target`, `build`, `dist`, `coverage`, `.next` and `.cache`, does not traverse symlinks that leave the project, and supports empty projects. Paths are project-relative, slash-separated and ordered by locale-independent comparison; the scan reports no silent truncation. Even though `.ai-workflow` is excluded from traversal, `.ai-workflow/project.yml` is read explicitly.
