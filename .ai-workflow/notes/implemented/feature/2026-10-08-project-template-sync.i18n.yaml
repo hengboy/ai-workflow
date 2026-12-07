@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/feature/2026-10-08-project-template-sync.md
-2026-10-08-project-template-sync.md: f0119c18f87deba3e51922b1ad1afd6953bad901
-2026-10-08-project-template-sync.zh.md: b453ce6ea162d25cf537294cae9df3a22ad35612
+2026-10-08-project-template-sync.md: 0142668378d3de123168117b5d67f9b0b275d9c3
+2026-10-08-project-template-sync.zh.md: bd084d5301efc8902a6efe1a4c610cfa636a1ea8

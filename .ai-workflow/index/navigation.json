@@ -4957,6 +4957,7 @@
         "src/install/verify.ts",
         "src/ops/context-budget.ts",
         "src/ops/doctor.ts",
+        "src/ops/memory-lint.ts",
         "src/ops/test-affected.ts",
         "src/workflow/dispatch.ts",
         "src/workflow/lint.ts",
@@ -5271,6 +5272,24 @@
           "name": "fakeHosts",
           "kind": "function",
           "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "lintMemory",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintWarning",
+          "kind": "interface",
+          "visibility": "public"
         }
       ],
       "related_files": [
@@ -5292,6 +5311,7 @@
         "tests/behavior/coding-v2-content.test.ts",
         "tests/behavior/install-contract.test.ts",
         "tests/behavior/memory-governance-content.test.ts",
+        "tests/behavior/memory-lint-content.test.ts",
         "tests/behavior/operator-tooling-content.test.ts",
         "tests/behavior/review-policy.test.ts",
         "tests/integration/doctor-cli.test.ts",
@@ -5303,6 +5323,7 @@
         "tests/integration/swarm-principles-e2e.test.ts",
         "tests/unit/host-smoke.test.ts",
         "tests/unit/install-verify.test.ts",
+        "tests/unit/memory-lint.test.ts",
         "tests/unit/ops-context-budget.test.ts",
         "tests/unit/ops-doctor.test.ts",
         "tests/unit/ops-test-affected.test.ts",
@@ -5401,6 +5422,11 @@
         },
         {
           "kind": "imports",
+          "from": "src/ops/memory-lint.ts#lintMemory",
+          "to": "src/utils/fs.ts#exists"
+        },
+        {
+          "kind": "imports",
           "from": "src/ops/test-affected.ts#suggestAffectedTests",
           "to": "src/context/navigation.ts#NavigationIndex"
         },
@@ -5476,11 +5502,6 @@
         },
         {
           "kind": "imports",
-          "from": "src/workflow/report.ts#PlanReport",
-          "to": "src/workspace/execution.ts#ExecutionProjection"
-        },
-        {
-          "kind": "imports",
           "from": "src/workflow/report.ts#planReport",
           "to": "src/utils/frontmatter.ts#parseMarkdown"
         },
@@ -5516,18 +5537,13 @@
         },
         {
           "kind": "imports",
+          "from": "src/workflow/report.ts#PlanReport",
+          "to": "src/workspace/execution.ts#ExecutionProjection"
+        },
+        {
+          "kind": "imports",
           "from": "src/workflow/report.ts#planReport",
           "to": "src/workspace/git.ts#commitCount"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workflow/report.ts#planReport",
-          "to": "src/workspace/record.ts#RESERVED_ROOT"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workflow/report.ts#planReport",
-          "to": "src/workspace/record.ts#WorkspaceExecutionRecord"
         },
         {
           "kind": "imports",
@@ -5538,6 +5554,16 @@
           "kind": "imports",
           "from": "src/workflow/report.ts#planReport",
           "to": "src/workspace/record.ts#readWorkspaceRecord"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workflow/report.ts#planReport",
+          "to": "src/workspace/record.ts#RESERVED_ROOT"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workflow/report.ts#planReport",
+          "to": "src/workspace/record.ts#WorkspaceExecutionRecord"
         },
         {
           "kind": "imports",
@@ -5599,6 +5625,7 @@
         "src/install/verify.ts",
         "src/ops/context-budget.ts",
         "src/ops/doctor.ts",
+        "src/ops/memory-lint.ts",
         "src/ops/test-affected.ts",
         "src/sync/gate.ts",
         "src/workflow/dispatch.ts",
@@ -5614,6 +5641,7 @@
         "tests/behavior/coding-v2-content.test.ts",
         "tests/behavior/install-contract.test.ts",
         "tests/behavior/memory-governance-content.test.ts",
+        "tests/behavior/memory-lint-content.test.ts",
         "tests/behavior/operator-tooling-content.test.ts",
         "tests/behavior/review-policy.test.ts",
         "tests/helpers.ts",
@@ -5626,6 +5654,7 @@
         "tests/integration/swarm-principles-e2e.test.ts",
         "tests/unit/host-smoke.test.ts",
         "tests/unit/install-verify.test.ts",
+        "tests/unit/memory-lint.test.ts",
         "tests/unit/ops-context-budget.test.ts",
         "tests/unit/ops-doctor.test.ts",
         "tests/unit/ops-test-affected.test.ts",
