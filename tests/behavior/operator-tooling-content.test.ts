@@ -226,6 +226,65 @@ describe('README advisory tooling and CI content (REQ-007 / AC-011)', () => {
     );
   });
 
+  // Documentation-side evidence for the advisory warnings that name shared write paths and
+  // steps that cannot stay in one unsplit pass, plus the plain-command exit contract.
+  it('names the two advisory codes for shared write paths and unsplit parallel steps', async () => {
+    const readme = await read(README);
+    const flat = flatten(readme);
+    for (const code of ['plan-shared-write-path', 'plan-unsplit-parallel-steps'] as const) {
+      expect(
+        flat.includes(code),
+        `README plan lint names the stable warning code ${code}`,
+      ).toBe(true);
+    }
+    expectNear(
+      readme,
+      /plan-shared-write-path/i,
+      [
+        ['shared write paths', /shared write path/i],
+        ['one owning step for the path', /(?:one (?:step )?(?:must )?own|exactly one owning step|single owner)/i],
+      ],
+      'README plan lint shared-write-path warning',
+    );
+    expectNear(
+      readme,
+      /plan-unsplit-parallel-steps/i,
+      [
+        ['same-level unsplit steps', /(?:unsplit|same[- ]level|same (?:dependency )?level)/i],
+        ['the single-pass or vertical-commit reason', /(?:single pass|vertical commit|one at a time|serial commit|split through plan-to-tasks)/i],
+      ],
+      'README plan lint unsplit-parallel-steps warning',
+    );
+  });
+
+  it('states that plan lint is advisory, gates nothing and changes no verdict or exit code', async () => {
+    const readme = await read(README);
+    expectNear(
+      readme,
+      /ai-workflow plan lint\b/i,
+      [
+        ['the advisory character', /advisory/i],
+        ['the not-a-gate boundary', /not (?:a |an )?(?:workflow )?gates?/i],
+        ['authorizes no phase', /(?:authorizes? no phase|no phase (?:is )?authoriz|never authorizes? a phase|none authorizes? a phase)/i],
+        ['a review, test or acceptance decision is not replaced', /replac\w*[^.]{0,160}(?:review|test|acceptance)[^.]{0,40}decision/i],
+        ['changes no verdict or exit code', /(?:changes? no verdict or exit code|no verdict or exit code|verdict and exit code[^.]{0,40}(?:unchanged|no change)|changes? neither verdict nor exit code)/i],
+      ],
+      'README plan lint not-a-gate boundary',
+      100,
+      4000,
+    );
+    expectNear(
+      readme,
+      /ai-workflow plan lint\b/i,
+      [
+        ['exits 0 with warnings for a readable plan', /exits 0[^.]{0,140}warnings?/i],
+        ['nonzero only for a directory that is not a valid frozen plan', /nonzero[^.]{0,160}not a valid frozen plan/i],
+        ['no warning becomes a gate', /no warning[^.]{0,120}gate decision/i],
+      ],
+      'README plan lint exit-code contract',
+    );
+  });
+
   it('documents the additive plan validate metrics as informational only', async () => {
     const readme = await read(README);
     expectNear(

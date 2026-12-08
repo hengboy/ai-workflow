@@ -508,6 +508,44 @@ describe('native prompt contracts', () => {
       /(?:instead of|never|not)[^.]{0,120}git commit/i,
     );
   });
+
+  // REQ-002 / AC-005, AC-006: the shipped planning procedure publishes the
+  // write-ownership audit and runs plan lint over the frozen pair before freezing.
+  it('publishes one owning step per exact write path and a shared-path defect in the planning procedure', async () => {
+    const surfaces = [
+      ['planning skill', await readFile(packagePath('templates', 'skills', 'planning', 'SKILL.md'), 'utf8')],
+      ['plan reference', await readFile(packagePath('templates', 'skills', 'planning', 'references', 'plan.md'), 'utf8')],
+    ] as const;
+
+    for (const [label, text] of surfaces) {
+      expect(text, `${label} requires exactly one owner per exact write path`).toMatch(
+        /exactly one (?:owning step|owner)[^.]{0,140}(?:write path|primary write)|each exact write path[^.]{0,180}(?:exactly )?one[^.]{0,80}(?:owner|owning|step)/i,
+      );
+      expect(text, `${label} treats a shared path as a plan defect`).toMatch(
+        /shared[^.]{0,100}(?:write )?path[^.]{0,140}(?:plan defect|defect|not frozen)|two steps[^.]{0,140}same[^.]{0,80}path[^.]{0,140}(?:plan defect|defect)/i,
+      );
+      expect(text, `${label} requires a dependency instead of listing another owner's path`).toMatch(
+        /dependenc\w+[^.]{0,180}(?:owner|owning step)[^.]{0,140}(?:never|not)[^.]{0,100}(?:list|writ|claim|declar)|needs?[^.]{0,120}(?:owned by|another step)[^.]{0,160}dependenc\w+/i,
+      );
+    }
+  });
+
+  // REQ-002 / AC-006: the lint invocation is a pre-freeze step, not only a note
+  // about the validate gate already asserted above.
+  it('runs plan lint over the frozen pair before the task set is frozen', async () => {
+    const skill = await readFile(packagePath('templates', 'skills', 'planning', 'SKILL.md'), 'utf8');
+    const plan = await readFile(packagePath('templates', 'skills', 'planning', 'references', 'plan.md'), 'utf8');
+
+    for (const [label, text] of [['planning skill', skill], ['plan reference', plan]] as const) {
+      expect(text, `${label} names the plan lint invocation`).toMatch(/ai-workflow plan lint --plan <directory>/);
+      expect(text, `${label} orders lint before freezing`).toMatch(
+        /(?:before|prior to)[^.]{0,160}(?:freez|task set)[^.]{0,240}plan lint|plan lint[^.]{0,240}(?:before|prior to)[^.]{0,160}(?:freez|task set)/i,
+      );
+    }
+    expect(skill, 'lint checks the frozen pair').toMatch(
+      /plan lint[^.]{0,220}(?:frozen pair|spec\.md[^.]{0,100}plan\.md)|(?:frozen pair|spec\.md[^.]{0,100}plan\.md)[^.]{0,220}plan lint/i,
+    );
+  });
 });
 
 /**

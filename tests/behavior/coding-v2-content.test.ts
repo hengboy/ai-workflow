@@ -1056,3 +1056,97 @@ describe('portable delegated-report transport in the coding skill (REQ-001, REQ-
     );
   });
 });
+
+/**
+ * The shipped execution-efficiency rules. Parallel dispatch is reachable only
+ * from the frozen schedule, an unsplit plan is the single-chain route, slices
+ * run narrow checks with one full pre-review pass, and a leaf or primary session
+ * ends at its stated boundary. Static delivered-content evidence only.
+ */
+describe('frozen-schedule gate and bounded execution sessions (REQ-001, REQ-003, REQ-004, REQ-006)', () => {
+  it('gates parallel dispatch on the frozen schedule and requires a split for a same-level disjoint pair', async () => {
+    const raw = await readFile(packagePath('templates', 'skills', 'coding', 'SKILL.md'), 'utf8');
+    const delegation = normalizedSection(raw, 'Delegation and Scheduling');
+
+    expect(delegation, 'the delegation section exists').not.toBe('');
+    expect(delegation, 'parallel dispatch is permitted only from the frozen schedule').toMatch(
+      /(?:parallel|concurrent)[^.]{0,100}(?:dispatch|execution)[^.]{0,140}only[^.]{0,180}(?:execution-order\.yaml|frozen schedule|one phase)|only[^.]{0,80}(?:when|from)[^.]{0,160}(?:execution-order\.yaml|frozen schedule)[^.]{0,160}(?:phase|dispatch)/i,
+    );
+    expect(delegation, 'an unsplit plan requires one dependency chain').toMatch(
+      /unsplit[^.]{0,200}single dependency chain|single dependency chain[^.]{0,200}unsplit/i,
+    );
+    expect(delegation, 'one same-level disjoint-write-scope pair requires the split').toMatch(
+      /same[- ]level[^.]{0,180}disjoint[^.]{0,180}(?:plan-to-tasks|split)|(?:plan-to-tasks|split)[^.]{0,180}same[- ]level[^.]{0,180}disjoint/i,
+    );
+    expect(delegation, 'an unsplit plan never parallelizes a same-level disjoint pair').not.toMatch(
+      /unsplit[^.]{0,240}(?:same[- ]level|disjoint)[^.]{0,160}(?:parallel|concurren)|same[- ]level[^.]{0,180}disjoint[^.]{0,180}(?:paralleliz\w*|concurren\w*)/i,
+    );
+  });
+
+  it('runs only affected validation per slice and one full declared pass before either review axis', async () => {
+    const coding = await codingSkillFlattened();
+
+    expect(coding, 'a slice runs only affected validation commands').toMatch(
+      /slice[^.]{0,160}(?:only|runs?)[^.]{0,160}affected[^.]{0,80}(?:validation )?commands?|only[^.]{0,120}affected[^.]{0,80}(?:validation )?commands?/i,
+    );
+    expect(coding, 'every declared full validation command runs once per execution unit').toMatch(
+      /every declared full validation command[^.]{0,220}(?:once|one)[^.]{0,160}(?:execution unit|review)|(?:execution unit|review)[^.]{0,220}every declared full validation command/i,
+    );
+    expect(coding, 'the full pass precedes either review axis').toMatch(
+      /before (?:either|both)[^.]{0,80}review|full validation[^.]{0,160}before[^.]{0,100}review/i,
+    );
+  });
+
+  it('states a leaf turn and context budget, exhaustion handoff and ordinary completion', async () => {
+    const coding = await codingSkillFlattened();
+
+    expect(coding, 'a turn budget is stated').toMatch(/turn[^.]{0,30}(?:budget|limit)/i);
+    expect(coding, 'a context budget is stated').toMatch(/context[^.]{0,30}(?:budget|limit)/i);
+    expect(coding, 'exhaustion reports completed work, remaining scope and evidence paths').toMatch(
+      /(?:exhaust\w+|budget)[^.]{0,240}(?:completed|finished)[^.]{0,160}(?:remaining|unfinished)[^.]{0,100}scope[^.]{0,160}evidence paths?/i,
+    );
+    expect(coding, 'later work starts a new session').toMatch(
+      /(?:exhaust\w+|remaining scope)[^.]{0,260}(?:new|fresh)[^.]{0,60}session/i,
+    );
+    expect(coding, 'finishing the delegated scope before the budget reports no remaining scope').toMatch(
+      /completes?[^.]{0,180}(?:delegated )?scope[^.]{0,180}(?:before|without)[^.]{0,160}(?:exhaust\w+|budget)[^.]{0,160}no remaining scope|no remaining scope[^.]{0,180}(?:before|without)[^.]{0,160}(?:exhaust\w+|budget)/i,
+    );
+  });
+
+  it('ends the primary at a phase boundary with a recovery prompt and a bounded resume', async () => {
+    const coding = await codingSkillFlattened();
+
+    expect(coding, 'a primary session carries at most one frozen phase').toMatch(
+      /at most one[^.]{0,100}(?:frozen )?phase/i,
+    );
+    expect(coding, 'the primary ends its session at a phase boundary').toMatch(
+      /ends?[^.]{0,100}(?:its |the )?session[^.]{0,100}(?:at|on)[^.]{0,80}phase boundary|(?:at|on)[^.]{0,80}phase boundary[^.]{0,100}(?:end|finish|clos)/i,
+    );
+    expect(coding, 'the recovery prompt names the frozen plan directory and the next phase').toMatch(
+      /recovery prompt[^.]{0,240}(?:frozen plan directory|plan directory|plan path)[^.]{0,200}(?:next phase|following phase)|(?:frozen plan directory|plan directory)[^.]{0,240}recovery prompt/i,
+    );
+    expect(coding, 'the session does not continue into the next phase').toMatch(
+      /(?:never|not|do not)[^.]{0,160}(?:continue|enter|proceed)[^.]{0,140}next phase[^.]{0,120}same session|same session[^.]{0,160}(?:never|not)[^.]{0,120}next phase/i,
+    );
+    expect(coding, 'the next session resumes from the frozen schedule and implementation record').toMatch(
+      /resum\w*[^.]{0,240}(?:frozen schedule|execution-order\.yaml)[^.]{0,200}(?:implementation\.yaml|implementation record)|(?:implementation\.yaml|implementation record)[^.]{0,200}resum\w*[^.]{0,200}(?:frozen schedule|execution-order\.yaml)/i,
+    );
+    expect(coding, 'a one-phase plan has no invented boundary').toMatch(
+      /(?:one|single)[- ]phase[^.]{0,200}(?:no|not|never)[^.]{0,140}(?:session end|end[^.]{0,60}session|boundary)/i,
+    );
+  });
+
+  it('batches repository reads and searches per turn instead of one path per turn', async () => {
+    const coding = await codingSkillFlattened();
+
+    expect(coding, 'a bounded per-turn batch of reads or searches is required').toMatch(
+      /batch[^.]{0,180}(?:reads?|searches?)[^.]{0,120}per turn|bounded batch[^.]{0,180}(?:reads?|searches?)/i,
+    );
+    expect(coding, 'one delegated File Explorer session is the alternative').toMatch(
+      /one[^.]{0,80}file[- ]explorer[^.]{0,80}session|delegate[^.]{0,140}(?:whole|bounded)[^.]{0,100}exploration[^.]{0,100}file[- ]?explorer/i,
+    );
+    expect(coding, 'a single-path-per-turn probe sequence is forbidden').toMatch(
+      /never[^.]{0,160}(?:one|single)[- ]?(?:path|file)[- ]?per[- ]?turn/i,
+    );
+  });
+});

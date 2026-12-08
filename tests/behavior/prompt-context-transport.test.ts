@@ -679,3 +679,29 @@ describe('fixed eight-task reference fixture and scope-transport volumes (REQ-00
     measure('PROTOCOL EXAMPLE non-BMP body counted by code point', nonBmp);
   });
 });
+
+/**
+ * AC-010: one multi-path need is gathered in a bounded per-turn batch of reads
+ * and searches or in one delegated File Explorer session, never a single-path
+ * probe per turn. The assertion reads the nine shipped role templates' peer
+ * explorer role and the coding guidance as public prompt artifacts; it proves
+ * the sentence is shipped, not live tool behavior.
+ */
+describe('batched multi-path exploration (AC-010)', () => {
+  it('batches reads and searches per turn in File Explorer and the coding skill', async () => {
+    const explorer = flatten(await read('templates/agents/file-explorer.md'));
+    const coding = flatten(await read(CODING));
+
+    for (const [label, text] of [['the File Explorer role', explorer], ['the coding skill', coding]] as const) {
+      expect(text, `${label} requires a bounded per-turn batch of reads or searches`).toMatch(
+        /batch[^.]{0,180}(?:reads?|searches?)[^.]{0,120}per turn|bounded batch[^.]{0,180}(?:reads?|searches?)/i,
+      );
+      expect(text, `${label} forbids one-path-per-turn probing`).toMatch(
+        /never[^.]{0,160}(?:one|single)[- ]?(?:path|file)[- ]?per[- ]?turn/i,
+      );
+    }
+    expect(`${explorer}\n${coding}`, 'one delegated File Explorer session is the batching alternative').toMatch(
+      /one[^.]{0,80}file[- ]explorer[^.]{0,80}session|delegate[^.]{0,140}(?:whole|bounded)[^.]{0,100}exploration[^.]{0,100}file[- ]?explorer/i,
+    );
+  });
+});

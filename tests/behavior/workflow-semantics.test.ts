@@ -309,3 +309,44 @@ describe('workflow semantics: checkpoint event vocabulary (state uncertainty)', 
     }
   });
 });
+
+describe('workflow semantics: frozen schedule is the only parallel authority (REQ-001 / AC-001 / AC-002)', () => {
+  it('limits concurrent dispatch to one phase of a frozen execution order', async () => {
+    const contract = flatten(await read('templates/project/AGENTS.md'));
+
+    expect(
+      anyMatch(contract, [
+        /parallel[^.]{0,300}?(?:only when|only if|permitted only|allowed only)[^.]{0,300}?(?:execution-order\.yaml|frozen schedule|frozen execution order)[^.]{0,300}?(?:one phase|same phase|single phase)/i,
+        /(?:only when|only if|permitted only|allowed only)[^.]{0,300}?(?:execution-order\.yaml|frozen schedule|frozen execution order)[^.]{0,300}?(?:one phase|same phase|single phase)[^.]{0,300}?(?:parallel|concurrent)/i,
+        /only a frozen[^.]{0,220}?(?:execution-order\.yaml|schedule)[^.]{0,260}?(?:parallel|concurrent)[^.]{0,220}?(?:one phase|same phase|single phase)/i,
+        /(?:parallel|concurrent)[^.]{0,260}?(?:authoriz\w*|permit\w*)[^.]{0,180}?(?:only by|only from|only through)[^.]{0,260}?(?:execution-order\.yaml|frozen schedule)/i,
+      ]),
+      'parallel dispatch is permitted only for units placed in one phase by a frozen execution order',
+    ).toBe(true);
+  });
+
+  it('keeps an unsplit plan serial unless its steps form one dependency chain', async () => {
+    const contract = flatten(await read('templates/project/AGENTS.md'));
+
+    expect(
+      anyMatch(contract, [
+        /(?:unsplit|without task documents|no task documents)[^.]{0,320}?(?:only when|only if|requires?|must)[^.]{0,320}?(?:single|linear)[^.]{0,120}?(?:dependency )?chain/i,
+        /(?:single|linear)[^.]{0,120}?(?:dependency )?chain[^.]{0,320}?(?:unsplit|without task documents|no task documents)/i,
+        /may be implemented[^.]{0,220}?(?:only when|only if)[^.]{0,220}?(?:single|linear)[^.]{0,120}?(?:dependency )?chain/i,
+      ]),
+      'an unsplit plan is implementable only as one dependency chain',
+    ).toBe(true);
+  });
+
+  it('routes a same-level disjoint write-scope pair through plan-to-tasks', async () => {
+    const contract = flatten(await read('templates/project/AGENTS.md'));
+
+    expect(
+      anyMatch(contract, [
+        /(?:same[- ]level|disjoint)[^.]{0,360}?write[ -]scope[^.]{0,360}?(?:split|route)[^.]{0,180}?plan-to-tasks/i,
+        /plan-to-tasks[^.]{0,360}?(?:same[- ]level|disjoint)[^.]{0,360}?write[ -]scope/i,
+      ]),
+      'a same-level disjoint write-scope pair must be split through plan-to-tasks',
+    ).toBe(true);
+  });
+});

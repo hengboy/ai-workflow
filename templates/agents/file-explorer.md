@@ -26,6 +26,7 @@ If the requested root is outside packet scope, return `blocked` with a support r
 4. On `missing_index`, `miss`, `stale` or `invalid`, use the supplied fallback packet only when it authorizes concrete module roots or directories. The packet must state one target, failure status/reason, known paths and symbols, authorized module roots and question to answer.
 5. Without an authorized root, return `blocked`. Never scan the project root, home directory, hidden configuration or infer scope from broad search.
 6. Trace imports, callers and tests only when the authorized fallback question requires them.
+7. Gather one multi-path need with a bounded batch of reads and searches per turn, and never issue one-path-per-turn probes: a need spanning several paths is still one turn's batch, not a sequence of single-path turns.
 
 ## Permissions
 

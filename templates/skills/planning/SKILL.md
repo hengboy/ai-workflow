@@ -117,6 +117,8 @@ The inventory includes every affected path in these categories, even when the st
 
 Resolve each existing path through `ai-workflow context locate --project <absolute-project-root> --feature <id> --verify` or File Explorer exact-path evidence; never guess a path. Mark each created path as new. Verify that every validation command's created, modified or regenerated files appear in the inventory and that no intentionally untouched file is listed. A required path discovered after freezing is a planning defect. A supporting exact path may receive the coding skill's recorded in-run amendment; a material path needs a bounded user decision or planning repair, and execution never edits outside the frozen or amended scope. A step that fails this audit is not ready for the confirmation preview.
 
+Within one frozen plan, each exact write path has exactly one owning step that declares it as its primary write, and no other step declares the same path. A step that needs a change in a path owned by another step declares a dependency on that owner and never lists the path itself. A shared write path that two steps both declare is a plan defect: the step set is not frozen until one owner remains and every other step depends on it.
+
 ## Confirmation gate
 
 Show that complete inventory in one preview and ask for explicit approval. Until approval:
@@ -153,6 +155,7 @@ After approval:
 5. Materialize `spec.md` and `plan.md` directly in `.ai-workflow/plans/<planId>/`; if SHA-256 calculation requires filesystem input, re-read them there for the digest and update or replace those same files there before freezing. Finalize both language sides, set each English `digest: ""`, calculate and fill it using the mandatory digest protocol, and write all six frozen files atomically in the plan directory. A missing `.zh.md` or `.i18n.yaml` is an incomplete triplet; never freeze either English document without both companions.
 6. Re-read all six files; verify shared plan ID, counts, frozen status and content digests.
 7. Record the pair with `ai-workflow plan pairing --plan <directory> --write spec plan`, then run `ai-workflow plan validate --plan <directory>`. This is a hard completion gate: repair missing companions, wrong switchers, structure mismatches or stale digests, re-record and revalidate until it passes. No completion or Plan-to-tasks/Coding handoff while any triplet is incomplete.
+8. Before freezing, run `ai-workflow plan lint --plan <directory>` over the frozen pair and resolve every reported shared write path or form warning in scope; the lint is advisory, a clean report never substitutes for `plan validate`, and a shared-path warning that survives leaves the step set not ready to freeze.
 
 The planning primary owns writes; Spec Review is read-only. Planning artifacts are gitignored local, untracked files. Apart from the scoped phase-start maintenance commit of reported managed paths, planning dispatches no Git operation and never stages or commits planning artifacts, frozen documents or review material.
 

@@ -72,7 +72,7 @@ Do not add a path absent from the frozen plan to a task. At execution, the codin
 
 ## Coverage and DAG checks
 
-Before previewing, verify complete coverage with no unknown REQ/AC or duplicate task IDs, dependencies naming proposed tasks, an acyclic graph and no parallel overlapping or unknown write scopes. Apply the plan-derived write-scope check above. Each task must produce one coherent Git commit with tests proving its AC; screenshot-producing tests name the plan's `screenshot/` directory. Apply the mandatory execution-order reference to the complete graph. Plan-to-tasks dispatches neither review axis: it starts no Spec Review, no Standards Review and no per-task review trigger.
+Before previewing, verify complete coverage with no unknown REQ/AC or duplicate task IDs, dependencies naming proposed tasks, an acyclic graph and no parallel overlapping or unknown write scopes. Apply the plan-derived write-scope check above. Each task must produce one coherent Git commit with tests proving its AC; screenshot-producing tests name the plan's `screenshot/` directory. Apply the mandatory execution-order reference to the complete graph. Before the task set is frozen, run `ai-workflow plan lint --plan <directory>` over the frozen pair; it reports a shared write path or a form defect as an advisory warning and never replaces `ai-workflow plan validate`. Plan-to-tasks dispatches neither review axis: it starts no Spec Review, no Standards Review and no per-task review trigger.
 
 ## Approval preview
 

@@ -36,7 +36,7 @@ The schedule stays `task-only`: root finalization coverage is not a task phase, 
 
 ## Validation
 
-`ai-workflow plan validate --plan <directory>` validates the schedule whenever the plan directory contains task documents. A missing or invalid order fails validation and blocks the split: report the named defect instead of writing a schedule that does not match the approved preview.
+`ai-workflow plan validate --plan <directory>` validates the schedule whenever the plan directory contains task documents. A missing or invalid order fails validation and blocks the split: report the named defect instead of writing a schedule that does not match the approved preview. Before the task set is frozen, run `ai-workflow plan lint --plan <directory>` over the frozen pair; it reports a shared write path or a schedule form defect as an advisory warning and never replaces `ai-workflow plan validate`.
 
 ## No bilingual sibling
 

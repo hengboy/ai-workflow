@@ -45,8 +45,14 @@ planning-only session still ends at its handoff.
 
 ## Delegation and Scheduling
 
+- Parallel or concurrent dispatch of plan steps or tasks is permitted only when a
+  frozen `tasks/execution-order.yaml` places the concurrent units inside one phase;
+  without that frozen schedule no parallel dispatch is reachable.
 - An unsplit plan is executed serially by each step's `Responsible role`: delegate
-  one sub-agent for each step, wait for its result and verify it before the next.
+  one sub-agent for each step, wait for its result and verify it before the next. A
+  plan without task documents may be implemented unsplit only when its steps form a
+  single dependency chain; any same-level pair with disjoint write scopes, even
+  exactly one pair, must be split through plan-to-tasks before implementation.
 - A split plan uses `tasks/execution-order.yaml`, an ordered list of non-empty
   parallel phases, as its only schedule: process phases in file order,
   dispatch every task of the current phase concurrently with test work before
@@ -104,6 +110,24 @@ planning-only session still ends at its handoff.
   range, neutral routing metadata and raw evidence paths. Completed-task context can
   accumulate and degrade effectiveness; a fresh session limits that accumulation,
   and no measured performance gain is claimed.
+- Each delegated leaf session carries a stated turn budget of at most 40 assistant
+  turns and a context budget of at most 60 percent of its context window. A leaf whose
+  budget is exhausted while work inside its delegated scope remains ends its own
+  session and reports the completed work, the remaining scope and the evidence paths;
+  later work for that role continues in a fresh session under the completed-session
+  boundary. A leaf that completes its delegated scope before the budget is exhausted
+  reports no remaining scope and is not exhausted.
+- A leaf gathers repository context with a bounded batch of reads or searches per turn,
+  or delegates the whole bounded exploration to one File Explorer session; it never
+  issues one-path-per-turn probes for a multi-path need.
+- For an ordinary split or unsplit plan, a primary session carries at most one frozen
+  phase. It ends its session at the phase boundary after that phase is verified and its
+  tasks are committed, and never continues into the next phase in the same session; the
+  recovery prompt names the frozen plan directory and the next phase. The next session
+  resumes from the frozen `tasks/execution-order.yaml` schedule and the
+  `implementation.yaml` record without replaying the completed phase, and no review,
+  repair-budget or acceptance obligation changes. A one-phase plan is never required to
+  end a session between phases.
 - Delegated sub-agent results keep the `## Output checklist` Markdown shape —
   `### Status`, `### Summary`, `### Evidence` and `### Support Requests`; File Explorer
   keeps `### Found Paths`.
@@ -285,9 +309,13 @@ Before any planned review dispatch, explicitly read `references/review.md` and u
 
 The optional `ai-workflow plan dispatch` dispatch-packet generator and `ai-workflow review packet` review-packet generator assemble supplied fields as a convenience. They never change the gates, roles, repair budget or mandatory context, and the separate initial and recheck packets below remain the review inputs.
 
-Choose checks/commits by risk and repository practice. Run the narrowest relevant
-test after each slice, then all declared validation commands, including required
-typecheck, lint, build or integration checks. Report changed paths and every result.
+Choose checks/commits by risk and repository practice. Each implementation slice runs
+only the affected validation commands for the paths it changed and reports their
+results. Every declared full validation command the frozen plan requires, including
+required typecheck, lint, build or integration checks, runs once for the execution
+unit before either review axis is dispatched; the execution unit is one frozen plan's
+implementation inside its single worktree, ending with its reviewed delivery commit
+and merge. Report changed paths and every result.
 
 After implementation, run relevant validation. An ordinary planned change, split
 or unsplit, runs one simultaneous full Spec Review and Standards Review batch after

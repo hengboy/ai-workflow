@@ -111,6 +111,23 @@ describe('plan-to-tasks freezes and previews the execution order (REQ-001, REQ-0
     expect(reRead, 'the re-read repeats the dependency check').toMatch(/dependenc/i);
     expect(reRead, 'the re-read repeats the scope check').toMatch(/scope/i);
   });
+
+  // REQ-002 / AC-006: lint is a shared pre-freeze check over the frozen pair,
+  // run before the task set becomes frozen rather than only at final validate.
+  it('requires plan lint on the frozen pair before the task set is frozen', async () => {
+    const skill = (await readShipped(SKILL_PARTS)) ?? '';
+    const reference = (await readShipped(REFERENCE_PARTS)) ?? '';
+
+    for (const [label, text] of [['skill', skill], ['reference', reference]] as const) {
+      expect(text, `the ${label} names the plan lint invocation`).toMatch(/ai-workflow plan lint --plan <directory>/);
+      expect(text, `the ${label} orders lint before freezing`).toMatch(
+        /(?:before|prior to)[^.]{0,180}(?:freez|task set)[^.]{0,240}plan lint|plan lint[^.]{0,240}(?:before|prior to)[^.]{0,180}(?:freez|task set)/i,
+      );
+    }
+    expect(skill, 'lint covers the frozen pair').toMatch(
+      /plan lint[^.]{0,220}(?:frozen pair|spec\.md[^.]{0,100}plan\.md)|(?:frozen pair|spec\.md[^.]{0,100}plan\.md)[^.]{0,220}plan lint/i,
+    );
+  });
 });
 
 describe('plan-to-tasks execution-order reference (REQ-001, REQ-004 / AC-001, AC-005)', () => {

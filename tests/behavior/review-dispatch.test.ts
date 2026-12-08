@@ -104,4 +104,22 @@ describe('role-specific review dispatch', () => {
     expect(text).toMatch(/missed[^.]*initial review|initial-review omission/i);
     expect(text).toMatch(/missing[^.]*material[^.]*budget|budget[^.]*missing[^.]*material/i);
   });
+
+  it('requires one full declared validation pass before either review axis is dispatched', async () => {
+    const skillText = (await read(coding)).replace(/\s+/g, ' ');
+    const referenceText = (await read(reference)).replace(/\s+/g, ' ');
+
+    expect(skillText, 'each slice runs only its affected commands').toMatch(
+      /slice[^.]{0,160}(?:only|runs?)[^.]{0,160}affected[^.]{0,80}(?:validation )?commands?|only[^.]{0,120}affected[^.]{0,80}(?:validation )?commands?/i,
+    );
+    expect(skillText, 'every declared full command runs once for the execution unit').toMatch(
+      /every declared full validation command[^.]{0,220}(?:once|one)[^.]{0,160}execution unit|execution unit[^.]{0,220}every declared full validation command/i,
+    );
+    expect(skillText, 'the full pass precedes either axis').toMatch(
+      /before (?:either|both)[^.]{0,80}review|full validation[^.]{0,160}before[^.]{0,100}review/i,
+    );
+    expect(referenceText, 'the review reference repeats the pre-review full-pass gate').toMatch(
+      /full validation[^.]{0,200}(?:once|before)[^.]{0,160}(?:review|execution unit)|(?:before[^.]{0,120}review|execution unit)[^.]{0,200}full validation/i,
+    );
+  });
 });
