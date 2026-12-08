@@ -166,6 +166,145 @@ function uncoveredParallelPhases(tasks: TaskDocument[], phases: TaskPhase[]): nu
   return uncovered;
 }
 
+/** One `### Step N` entry of the plan's implementation sequence with its readable write scope. */
+interface PlanStepScope {
+  number: number;
+  label: string;
+  /** 1-based step numbers on the `Dependencies` line; unknown numbers stay unresolved. */
+  dependencies: number[];
+  /** Exact write paths, or undefined when the step declares no readable write scope. */
+  writePaths: string[] | undefined;
+}
+
+/** Backticked exact paths in declaration order, without duplicates. */
+function backtickedPaths(text: string): string[] {
+  const paths = [...text.matchAll(/`([^`\n]+)`/g)]
+    .map((match) => (match[1] ?? '').trim())
+    .filter((path) => path.length > 0);
+  return [...new Set(paths)];
+}
+
+/** Bullet entries of the first `#### Step N write paths` list in a step section. */
+function referencedWritePaths(chunk: string): string[] {
+  const heading = /^####\s+Step\s+\d+\s+write paths\s*$/m.exec(chunk);
+  if (!heading) return [];
+  const rest = chunk.slice((heading.index ?? 0) + heading[0].length);
+  const next = /^#{1,4}\s/m.exec(rest);
+  const list = next ? rest.slice(0, next.index) : rest;
+  return backtickedPaths(list);
+}
+
+/**
+ * Step numbers declared on a `Dependencies` line. The optional `Step`/`Steps` prefix is not
+ * required, numbers may be comma- or whitespace-separated, and an inclusive range such as `1-3`
+ * contributes every number it spans. `none` carries no digits and stays dependency-free.
+ */
+function dependencyNumbers(line: string): number[] {
+  const numbers: number[] = [];
+  for (const match of line.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) {
+    const first = Number(match[1]);
+    const last = match[2] === undefined ? first : Number(match[2]);
+    for (let value = first; value <= last; value += 1) numbers.push(value);
+  }
+  return numbers;
+}
+
+/**
+ * Steps declared in the plan's implementation sequence. A step with no readable write scope keeps
+ * `writePaths` undefined so both write-scope warnings skip that dimension instead of guessing.
+ */
+function planStepScopes(body: string): PlanStepScope[] {
+  const sequence = sectionBody(body, 'Implementation sequence');
+  if (sequence === undefined) return [];
+  const headings = [...sequence.matchAll(/^###\s+Step\s+(\d+)\s*:\s*(.+)$/gm)];
+  return headings.map((heading, index) => {
+    const start = (heading.index ?? 0) + heading[0].length;
+    const end = index + 1 < headings.length ? headings[index + 1]?.index ?? sequence.length : sequence.length;
+    const chunk = sequence.slice(start, end);
+    const declaration = /^-\s*Write scope\s*:\s*(.*)$/m.exec(chunk)?.[1] ?? '';
+    const inline = backtickedPaths(declaration);
+    const writePaths = inline.length > 0 ? inline : referencedWritePaths(chunk);
+    const dependencies = dependencyNumbers(/^-\s*Dependencies\s*:\s*(.*)$/m.exec(chunk)?.[1] ?? '');
+    return {
+      number: Number(heading[1]),
+      label: (heading[2] ?? '').trim(),
+      dependencies,
+      writePaths: writePaths.length > 0 ? writePaths : undefined,
+    };
+  });
+}
+
+/**
+ * Dependency depth per step number, with unknown numbers ignored. A cycle has no grouping, so the
+ * caller omits the parallel-step warning instead of throwing.
+ */
+function stepDepths(steps: PlanStepScope[]): Map<number, number> | undefined {
+  const byNumber = new Map(steps.map((step) => [step.number, step]));
+  const depths = new Map<number, number>();
+  const visiting = new Set<number>();
+  const depthOf = (number: number): number | undefined => {
+    const known = depths.get(number);
+    if (known !== undefined) return known;
+    if (visiting.has(number)) return undefined;
+    visiting.add(number);
+    let depth = 0;
+    for (const dependency of byNumber.get(number)?.dependencies ?? []) {
+      if (!byNumber.has(dependency)) continue;
+      const dependencyDepth = depthOf(dependency);
+      if (dependencyDepth === undefined) return undefined;
+      depth = Math.max(depth, dependencyDepth + 1);
+    }
+    visiting.delete(number);
+    depths.set(number, depth);
+    return depth;
+  };
+  for (const step of steps) if (depthOf(step.number) === undefined) return undefined;
+  return depths;
+}
+
+/**
+ * Advisory write-path warnings: one per exact path declared by more than one step, and one per
+ * same-level step pair whose disjoint write scopes still make the plan impossible to implement in
+ * a single pass. A pair sharing a write path is reported only as a shared path.
+ */
+function writePathWarnings(steps: PlanStepScope[], planPath: string): PlanLintWarning[] {
+  const warnings: PlanLintWarning[] = [];
+  const owners = new Map<string, PlanStepScope[]>();
+  for (const step of steps) {
+    for (const path of step.writePaths ?? []) {
+      const list = owners.get(path) ?? [];
+      list.push(step);
+      owners.set(path, list);
+    }
+  }
+  for (const [path, owning] of owners) {
+    if (owning.length < 2) continue;
+    warnings.push({
+      code: 'plan-shared-write-path',
+      path: planPath,
+      message: `${path} is a write path of ${owning.map((step) => `"${step.label}"`).join(', ')}; one step must own it`,
+    });
+  }
+
+  const depths = stepDepths(steps);
+  if (depths === undefined) return warnings;
+  for (let outer = 0; outer < steps.length; outer += 1) {
+    for (let inner = outer + 1; inner < steps.length; inner += 1) {
+      const left = steps[outer] as PlanStepScope;
+      const right = steps[inner] as PlanStepScope;
+      if (left.writePaths === undefined || right.writePaths === undefined) continue;
+      if (left.writePaths.some((path) => right.writePaths?.includes(path))) continue;
+      if (depths.get(left.number) !== depths.get(right.number)) continue;
+      warnings.push({
+        code: 'plan-unsplit-parallel-steps',
+        path: planPath,
+        message: `steps "${left.label}" and "${right.label}" share dependency level ${depths.get(left.number)} with disjoint write scopes; the plan cannot be implemented in a single pass`,
+      });
+    }
+  }
+  return warnings;
+}
+
 /**
  * Lint a frozen plan and its optional tasks, returning stable advisory warnings about
  * requirement and acceptance form. The result never authorizes a workflow phase and the
@@ -279,6 +418,8 @@ export async function lintPlan(directory: string): Promise<PlanLintResult> {
       }
     }
   }
+
+  warnings.push(...writePathWarnings(planStepScopes(planBody), planPath));
 
   warnings.sort((left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code));
   return { valid: true, plan_id: document.planId, warnings };

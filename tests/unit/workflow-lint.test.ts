@@ -19,6 +19,8 @@ import { changedPaths, renderExecutionOrderYaml, snapshotTree, temporary, writeP
  * - `task-over-split` -> plan.md
  * - `plan-schedule-serial` -> plan.md
  * - `parallel-tasks-without-integration-verify` -> plan.md
+ * - `plan-shared-write-path` -> plan.md
+ * - `plan-unsplit-parallel-steps` -> plan.md
  */
 interface LintWarning {
   code: string;
@@ -42,6 +44,19 @@ interface TaskFixture {
   dependsOn?: string[];
 }
 
+/** A `### Step N: <label>` section in plan.md, using the shipped plan template's bullet fields. */
+interface PlanStep {
+  label: string;
+  /** Exact paths rendered on the inline `- Write scope:` line. */
+  writePaths?: string[];
+  /** Exact paths rendered in a referenced `#### Step N write paths` list. */
+  writePathList?: string[];
+  /** 1-based step numbers rendered on the `- Dependencies:` line; empty means `none`. */
+  dependsOnSteps?: number[];
+  /** Verbatim `- Dependencies:` value, for documented forms such as ranges and `none.`. */
+  dependencyLine?: string;
+}
+
 interface FixtureOptions {
   requirements?: string[];
   acceptanceCriteria?: string[];
@@ -52,6 +67,10 @@ interface FixtureOptions {
   counterexamples?: string[] | undefined;
   verification?: string[][] | undefined;
   tasks?: TaskFixture[];
+  /** `### Step N` sections appended to plan.md's Implementation sequence. */
+  steps?: PlanStep[];
+  /** Raw plan.md body, used to exercise a non-matching step table. */
+  rawPlanBody?: string;
   /** `undefined` renders one phase with all tasks; `null` writes no execution-order.yaml. */
   phases?: string[][] | null;
   /** Raw YAML written verbatim in place of a rendered schedule. */
@@ -94,10 +113,11 @@ function specBody(options: FixtureOptions): string {
 }
 
 function planBody(options: FixtureOptions): string {
+  if (options.rawPlanBody !== undefined) return options.rawPlanBody;
   const requirements = options.requirements ?? ['REQ-001'];
   const acceptanceCriteria = options.acceptanceCriteria ?? ['AC-001'];
   const coverage = options.coverage ?? requirements.flatMap((id, index) => (acceptanceCriteria[index] === undefined ? [] : [[id, acceptanceCriteria[index] as string]]));
-  return [
+  const lines = [
     '# Implementation Plan',
     '',
     '## Requirement coverage',
@@ -106,7 +126,28 @@ function planBody(options: FixtureOptions): string {
     '| --- | --- | --- |',
     ...coverage.map(([requirement, acceptance]) => `| ${requirement} | ${acceptance} | Step 1 |`),
     '',
-  ].join('\n');
+  ];
+  if (options.steps !== undefined) {
+    lines.push('## Implementation sequence', '');
+    options.steps.forEach((step, index) => {
+      const number = index + 1;
+      const dependencies = step.dependsOnSteps ?? [];
+      lines.push(`### Step ${number}: ${step.label}`, '');
+      lines.push('- Responsible role: `backend`');
+      lines.push('- Read scope: `src/read/`');
+      lines.push(step.writePathList === undefined
+        ? `- Write scope: ${(step.writePaths ?? []).map((path) => `\`${path}\``).join(', ') || 'none'}`
+        : `- Write scope: see the Step ${number} write paths list below.`);
+      lines.push(`- Changes: Fixture change for ${step.label}.`);
+      lines.push('- Validation: `pnpm test`');
+      lines.push(`- Dependencies: ${step.dependencyLine ?? (dependencies.length > 0 ? dependencies.map((value) => `Step ${value}`).join(', ') : 'none')}`);
+      lines.push('');
+      if (step.writePathList !== undefined) {
+        lines.push(`#### Step ${number} write paths`, '', ...step.writePathList.map((path) => `- \`${path}\``), '');
+      }
+    });
+  }
+  return lines.join('\n');
 }
 
 /** Write a real frozen plan triplet, optional task triplets and their frozen schedule. */
@@ -425,5 +466,189 @@ describe('lintPlan advisory schedule warnings', () => {
     const { result } = await lintSchedule({ tasks, phases: [tasks.map((task) => task.id)] });
 
     expect(warningsOf(result, 'parallel-tasks-without-integration-verify')).toHaveLength(0);
+  });
+});
+
+
+describe('lintPlan advisory plan-step warnings', () => {
+  function warningsOf(result: LintResult, code: string): LintWarning[] {
+    return result.warnings.filter((warning) => warning.code === code);
+  }
+
+  async function lintSteps(options: FixtureOptions): Promise<{ result: LintResult; fixture: WrittenFixture; before: Map<string, string>; after: Map<string, string> }> {
+    const root = await temporary('ai-workflow-lint-steps-');
+    const fixture = await writeFixture(root, cleanOptions(options));
+    const before = await snapshotTree(root);
+    const result = (await lintPlan(fixture.directory)) as LintResult;
+    return { result, fixture, before, after: await snapshotTree(root) };
+  }
+
+  function sharedPathSteps(): PlanStep[] {
+    return [
+      { label: 'Add auth store', writePaths: ['src/app/App.tsx'] },
+      { label: 'Add auth view', writePaths: ['src/app/App.tsx'] },
+    ];
+  }
+
+  it('AC-004 reports a shared write path with both owning steps against plan.md', async () => {
+    const { result, fixture, before, after } = await lintSteps({ steps: sharedPathSteps() });
+
+    expect(result.valid).toBe(true);
+    const warnings = warningsOf(result, 'plan-shared-write-path');
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toEqual(expect.objectContaining({ path: fixture.planPath }));
+    expect(warnings[0]?.message).toMatch(/src\/app\/App\.tsx/);
+    expect(warnings[0]?.message).toContain('Add auth store');
+    expect(warnings[0]?.message).toContain('Add auth view');
+    expect(changedPaths(before, after)).toEqual([]);
+  });
+
+  it('AC-004 never reports a shared-path pair as parallelizable', async () => {
+    const { result } = await lintSteps({ steps: sharedPathSteps() });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps')).toHaveLength(0);
+  });
+
+  it('AC-004 recognizes a shared path declared in a referenced step write-path list', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Add layout', writePaths: ['src/app/Layout.tsx'] },
+      { label: 'Add layout styles', writePathList: ['src/app/Layout.tsx'] },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    const warnings = warningsOf(result, 'plan-shared-write-path');
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]?.message).toMatch(/src\/app\/Layout\.tsx/);
+  });
+
+  it('AC-004/AC-006 reports one unsplit same-level pair with disjoint write scopes', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Add editor', writePaths: ['src/editor/editor.ts'] },
+      { label: 'Add renderer', writePaths: ['src/renderer/renderer.ts'] },
+    ];
+    const { result, fixture, before, after } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    const warnings = warningsOf(result, 'plan-unsplit-parallel-steps');
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toEqual(expect.objectContaining({ path: fixture.planPath }));
+    expect(warnings[0]?.message).toContain('Add editor');
+    expect(warnings[0]?.message).toContain('Add renderer');
+    expect(changedPaths(before, after)).toEqual([]);
+  });
+
+  it('AC-004 emits no parallelizable or shared-path warning for a linear step chain', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Fetch data', writePaths: ['src/data/fetch.ts'] },
+      { label: 'Normalize data', writePaths: ['src/data/normalize.ts'], dependsOnSteps: [1] },
+      { label: 'Render data', writePaths: ['src/data/render.ts'], dependsOnSteps: [2] },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps')).toHaveLength(0);
+    expect(warningsOf(result, 'plan-shared-write-path')).toHaveLength(0);
+  });
+
+  it('AC-004 tolerates partial and non-matching step tables without a crash or warning', async () => {
+    const partial = await lintSteps({ steps: [{ label: 'Incomplete step' }] });
+    expect(partial.result.valid).toBe(true);
+    expect(warningsOf(partial.result, 'plan-shared-write-path')).toHaveLength(0);
+    expect(warningsOf(partial.result, 'plan-unsplit-parallel-steps')).toHaveLength(0);
+
+    const nonMatching = await lintSteps({
+      rawPlanBody: [
+        '# Implementation Plan',
+        '',
+        '## Requirement coverage',
+        '',
+        '| Requirement | Acceptance criteria | Implementation step |',
+        '| --- | --- | --- |',
+        '| REQ-001 | AC-001 | Step 1 |',
+        '',
+        '## Implementation sequence',
+        '',
+        '1. Do the first thing.',
+        '2. Then use `src/app/App.tsx` in the second thing.',
+        '',
+      ].join('\n'),
+    });
+    expect(nonMatching.result.valid).toBe(true);
+    expect(warningsOf(nonMatching.result, 'plan-shared-write-path')).toHaveLength(0);
+    expect(warningsOf(nonMatching.result, 'plan-unsplit-parallel-steps')).toHaveLength(0);
+  });
+
+  it('AC-004 keeps advisory warnings sorted by document path then code and leaves valid true', async () => {
+    const { result } = await lintSteps({ nonGoals: undefined, steps: sharedPathSteps() });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-shared-write-path')).toHaveLength(1);
+    expect(warningsOf(result, 'missing-non-goals')).toHaveLength(1);
+    const sorted = [...result.warnings].sort((left, right) => left.path.localeCompare(right.path) || left.code.localeCompare(right.code));
+    expect(result.warnings).toEqual(sorted);
+  });
+
+  it('AC-004 reads a plural dependency range (Steps 1-2.) as a linear chain', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Fetch schema', writePaths: ['src/schema.ts'] },
+      { label: 'Generate types', writePaths: ['src/types.ts'], dependencyLine: 'Step 1.' },
+      { label: 'Render view', writePaths: ['src/view.ts'], dependencyLine: 'Steps 1-2.' },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps').map((warning) => warning.message)).toEqual([]);
+  });
+
+  it('AC-004 reads repeated singular dependencies (Step 1, Step 2.) as a linear chain', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Fetch schema', writePaths: ['src/schema.ts'] },
+      { label: 'Generate types', writePaths: ['src/types.ts'], dependencyLine: 'Step 1.' },
+      { label: 'Render view', writePaths: ['src/view.ts'], dependencyLine: 'Step 1, Step 2.' },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps')).toHaveLength(0);
+  });
+
+  it('AC-004 reads a plural comma list (Steps 1, 2.) as a linear chain', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Fetch schema', writePaths: ['src/schema.ts'] },
+      { label: 'Generate types', writePaths: ['src/types.ts'], dependencyLine: 'Step 1.' },
+      { label: 'Render view', writePaths: ['src/view.ts'], dependencyLine: 'Steps 1, 2.' },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps').map((warning) => warning.message)).toEqual([]);
+  });
+
+  it('AC-004 keeps none. dependency-free while a later Step 2. dependency stays linear', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Fetch schema', writePaths: ['src/schema.ts'], dependencyLine: 'none.' },
+      { label: 'Generate types', writePaths: ['src/types.ts'], dependencyLine: 'Step 1.' },
+      { label: 'Render view', writePaths: ['src/view.ts'], dependencyLine: 'Step 2.' },
+    ];
+    const { result } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    expect(warningsOf(result, 'plan-unsplit-parallel-steps').map((warning) => warning.message)).toEqual([]);
+  });
+
+  it('AC-004/AC-006 reports one same-level pair when both steps declare none.', async () => {
+    const steps: PlanStep[] = [
+      { label: 'Add editor', writePaths: ['src/editor/editor.ts'], dependencyLine: 'none.' },
+      { label: 'Add renderer', writePaths: ['src/renderer/renderer.ts'], dependencyLine: 'none.' },
+    ];
+    const { result, fixture } = await lintSteps({ steps });
+
+    expect(result.valid).toBe(true);
+    const warnings = warningsOf(result, 'plan-unsplit-parallel-steps');
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toEqual(expect.objectContaining({ path: fixture.planPath }));
+    expect(warnings[0]?.message).toContain('Add editor');
+    expect(warnings[0]?.message).toContain('Add renderer');
   });
 });
