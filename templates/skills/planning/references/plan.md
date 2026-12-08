@@ -81,6 +81,8 @@ Audit every step before freezing:
 - Both endpoints of every rename and the path of every deletion are listed.
 - Every file a validation command creates, modifies or regenerates appears in the inventory.
 - No path discovered during execution is missing from the inventory.
+- Each exact write path has exactly one owning step that declares it as its primary write, and no other step declares the same path.
+- A step that needs a change in a path owned by another step declares a dependency on that owner and never lists the path itself; a shared write path that two steps both declare is a plan defect, so the step set is not frozen until one owner remains.
 
 A step that fails any check is incomplete and is not frozen.
 
@@ -103,6 +105,7 @@ Describe what is reverted, what data remains valid, and how recovery is verified
 `ai-workflow plan validate --plan <directory>` applies the same freeze rules to `plan.md`:
 
 - `plan_id` matches `^[0-9]{8}-[a-z0-9]+(?:-[a-z0-9]+)*$`, an eight-digit date followed by one or more hyphenated `[a-z0-9]+` segments, and is identical in `spec.md` and `plan.md`; both documents declare `status: frozen`.
+- Before freezing, run `ai-workflow plan lint --plan <directory>` over the frozen pair: it reports shared write paths and schedule form as advisory warnings, writes no file and never substitutes for this validation.
 - Task documents require `tasks/execution-order.yaml`; a plan that has task documents but no order file fails validation with the `Missing execution order` error naming that path.
 - The plan directory under `.ai-workflow/plans/` is gitignored; never stage or commit it.
 - Render navigation rather than hand-editing it: `ai-workflow context refresh --project <root> --render-only --write`.
