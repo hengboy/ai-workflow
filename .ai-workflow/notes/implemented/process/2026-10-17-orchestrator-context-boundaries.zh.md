@@ -26,10 +26,11 @@ Status: implemented
 
 - 现有三条已交付规则约束这三条路径：编码技能的委派与前置条件指导、工作区参考的任务包契约与恢复协议，以及项目契约及其副本。`MEMORY.md` 记录该标准，导航功能列出其条目、相关文件与测试。
 - 被恢复的带检查点会话从冻结排程、任务文件、各仓库的实施记录与 `workspace status` 投影重建；它遵循冻结排程，绝不重算 DAG，也绝不跳过任务，而脏的、部分的、未验证的或矛盾的边界则以有界支持或恢复请求停止。
-- 普通拆分或未拆分计划不变：它们保留既有的全新会话恢复，不适用主动重建规则，也不引入协调者、阶段代理、运行时调度器、远程会话或子宿主进程。
+- 普通拆分或未拆分计划在每个主会话中至多承载一个冻结阶段，并在该阶段边界结束，因此主动重建仍仅限于工作区执行，且不引入协调者、阶段代理、运行时调度器、远程会话或子宿主进程。
 - 主动重建仅限于干净的、完全检查点的阶段边界或已验证的仓库交付边界，且在运行继续之前以只读 SHA 与漂移校验作为门槛。
 - 交付内容回归、CLI 校验与文档检查是已交付文本证据：通过只证明指导存在，不证明宿主运行时强制执行或已测得性能提升。
 - [Fresh sub-agent sessions for completed roles](./2026-10-14-fresh-subagent-sessions.md) 保留其已完成会话边界决策；本记录不取代它，并在全新会话规则之上增加证据、传输与重建边界。
 - [Parent workspace coding orchestration](../feature/2026-10-09-workspace-coding-orchestration.md) 保留其激活、工作区、检查点与审阅决策；本记录保留并交叉链接它，以检查点边界主动重建部分地扩展其恢复措辞，而不取代其有界恢复规则。
 - [Portable prompt transport and deterministic document maintenance](./2026-10-19-prompt-context-transport.md) 部分取代本记录的报告与任务包指导：它统一整体报告目标、当前阶段读取边界与全新只读摘要边界，而本记录保留其证据边界、路径传输与主动重建决策。
 - Partial supersession: [Workflow semantics, durable state progression and role-scoped context](./2026-11-02-workflow-semantics-context.md) 仅用角色限定获取取代本记录的两份导航文件传输事实；本记录保留其证据、传输与主动重建决策。
+- Partial supersession: [Execution parallelism, write-path ownership and validation cadence](./2026-12-08-workflow-execution-parallelism-and-efficiency.md) 仅用单阶段主会话边界取代本记录关于普通拆分或未拆分计划恢复方式不变的陈述；本记录保留其证据边界、路径传输与工作区主动重建决策。

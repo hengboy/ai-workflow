@@ -104,32 +104,48 @@ function writeScopeTooWide(scope: string[]): boolean {
 }
 
 /**
+ * Depth per key derived from declared dependencies: a key's depth is one more than the deepest
+ * dependency, with dependencies that are not themselves keys ignored. A cycle has no consistent
+ * depth, so the result is undefined and callers omit depth-dependent output instead of throwing.
+ */
+function dependencyDepths<K>(keys: readonly K[], dependenciesOf: (key: K) => readonly K[]): Map<K, number> | undefined {
+  const known = new Set(keys);
+  const depths = new Map<K, number>();
+  const visiting = new Set<K>();
+  const depthOf = (key: K): number | undefined => {
+    const depth = depths.get(key);
+    if (depth !== undefined) return depth;
+    if (visiting.has(key)) return undefined;
+    visiting.add(key);
+    let deepest = 0;
+    for (const dependency of dependenciesOf(key)) {
+      if (!known.has(dependency)) continue;
+      const dependencyDepth = depthOf(dependency);
+      if (dependencyDepth === undefined) return undefined;
+      deepest = Math.max(deepest, dependencyDepth + 1);
+    }
+    visiting.delete(key);
+    depths.set(key, deepest);
+    return deepest;
+  };
+  for (const key of keys) if (depthOf(key) === undefined) return undefined;
+  return depths;
+}
+
+/**
  * Topological depth groups derived from `depends_on`, with unknown dependency IDs ignored.
  * A dependency cycle has no grouping, so the caller omits schedule warnings instead of throwing.
  */
 function dependencyPhases(tasks: TaskDocument[]): TaskPhase[] | undefined {
   const byId = new Map(tasks.map((task) => [task.id, task]));
-  const depths = new Map<string, number>();
-  const visiting = new Set<string>();
-  const depthOf = (id: string): number | undefined => {
-    const known = depths.get(id);
-    if (known !== undefined) return known;
-    if (visiting.has(id)) return undefined;
-    visiting.add(id);
-    let depth = 0;
-    for (const dependency of byId.get(id)?.dependsOn ?? []) {
-      if (!byId.has(dependency)) continue;
-      const dependencyDepth = depthOf(dependency);
-      if (dependencyDepth === undefined) return undefined;
-      depth = Math.max(depth, dependencyDepth + 1);
-    }
-    visiting.delete(id);
-    depths.set(id, depth);
-    return depth;
-  };
+  const depths = dependencyDepths(
+    tasks.map((task) => task.id),
+    (id) => byId.get(id)?.dependsOn ?? [],
+  );
+  if (depths === undefined) return undefined;
   const groups = new Map<number, string[]>();
   for (const task of tasks) {
-    const depth = depthOf(task.id);
+    const depth = depths.get(task.id);
     if (depth === undefined) return undefined;
     const group = groups.get(depth) ?? [];
     group.push(task.id);
@@ -240,26 +256,10 @@ function planStepScopes(body: string): PlanStepScope[] {
  */
 function stepDepths(steps: PlanStepScope[]): Map<number, number> | undefined {
   const byNumber = new Map(steps.map((step) => [step.number, step]));
-  const depths = new Map<number, number>();
-  const visiting = new Set<number>();
-  const depthOf = (number: number): number | undefined => {
-    const known = depths.get(number);
-    if (known !== undefined) return known;
-    if (visiting.has(number)) return undefined;
-    visiting.add(number);
-    let depth = 0;
-    for (const dependency of byNumber.get(number)?.dependencies ?? []) {
-      if (!byNumber.has(dependency)) continue;
-      const dependencyDepth = depthOf(dependency);
-      if (dependencyDepth === undefined) return undefined;
-      depth = Math.max(depth, dependencyDepth + 1);
-    }
-    visiting.delete(number);
-    depths.set(number, depth);
-    return depth;
-  };
-  for (const step of steps) if (depthOf(step.number) === undefined) return undefined;
-  return depths;
+  return dependencyDepths(
+    steps.map((step) => step.number),
+    (number) => byNumber.get(number)?.dependencies ?? [],
+  );
 }
 
 /**
