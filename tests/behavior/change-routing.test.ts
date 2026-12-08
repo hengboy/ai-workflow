@@ -489,3 +489,30 @@ describe('feature-first classification (new routing policy)', () => {
     });
   }
 });
+
+describe('frozen plan write ownership routes shared paths to dependencies (REQ-002 / AC-004 / AC-005)', () => {
+  it('gives each exact write path one owning step within one plan', async () => {
+    const contract = flatten(await read('templates/project/AGENTS.md'));
+
+    expect(
+      [
+        /within one (?:frozen )?plan[^.]{0,260}?(?:exact )?write path[^.]{0,260}?(?:exactly one|one and only one|single)[^.]{0,200}?(?:owning|owner)[^.]{0,120}?step/i,
+        /(?:exact )?write path[^.]{0,260}?(?:exactly one|one and only one|single)[^.]{0,200}?(?:owning|owner)[^.]{0,120}?step[^.]{0,260}?within one (?:frozen )?plan/i,
+      ].some((pattern) => pattern.test(contract)),
+      'one plan assigns each exact write path exactly one owning step',
+    ).toBe(true);
+  });
+
+  it('requires a dependency instead of a write when another step owns a needed path', async () => {
+    const contract = flatten(await read('templates/project/AGENTS.md'));
+
+    expect(
+      [
+        /needs?[^.]{0,260}?(?:change|path)[^.]{0,260}?(?:owned by|owner)[^.]{0,260}?(?:depends? on|dependency on)[^.]{0,260}?(?:never|does not|must not)[^.]{0,160}?(?:writ|list)/i,
+        /(?:owned by|owner)[^.]{0,260}?(?:depends? on|dependency on)[^.]{0,260}?(?:never|does not|must not)[^.]{0,200}?(?:writ|list)[^.]{0,260}?(?:path|scope)/i,
+        /(?:needs?|requires?)[^.]{0,240}?(?:change|path)[^.]{0,240}?(?:owned by|owner)[^.]{0,240}?(?:instead of|without)[^.]{0,200}?(?:list|writ)[^.]{0,160}?(?:path|scope)/i,
+      ].some((pattern) => pattern.test(contract)),
+      'a step needing an owner-managed path declares a dependency and never writes that path',
+    ).toBe(true);
+  });
+});
