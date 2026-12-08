@@ -7816,6 +7816,68 @@
         "tests/behavior/agent-text-audit-content.test.ts"
       ],
       "shared_entry": true
+    },
+    {
+      "id": "execution-parallelism-and-efficiency",
+      "name": "execution-parallelism-and-efficiency",
+      "aliases": [
+        "execution parallelism",
+        "tiered validation",
+        "write-path ownership"
+      ],
+      "module_root": "root",
+      "entries": [
+        "templates/skills/coding/SKILL.md",
+        "templates/skills/planning/SKILL.md",
+        "templates/skills/plan-to-tasks/SKILL.md"
+      ],
+      "symbols": [],
+      "related_files": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.i18n.yaml",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.md",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "src/workflow/lint.ts",
+        "templates/agents/file-explorer.md",
+        "templates/project/AGENTS.md",
+        "templates/skills/coding/references/review.md"
+      ],
+      "tests": [
+        "tests/behavior/coding-v2-content.test.ts",
+        "tests/behavior/memory-governance-content.test.ts",
+        "tests/behavior/operator-tooling-content.test.ts",
+        "tests/behavior/plan-execution-order.test.ts",
+        "tests/behavior/plan-write-scope-content.test.ts",
+        "tests/behavior/prompt-context-transport.test.ts"
+      ],
+      "depends_on": [],
+      "relations": [],
+      "owner_role": "shared",
+      "responsibility": "Delivered orchestration cost rules: parallel or concurrent dispatch only from a phase of the frozen `tasks/execution-order.yaml`, the unsplit route limited to a single dependency chain, exactly one owning step per exact write path, tiered validation with only affected per-slice commands and one full declared pass per execution unit before review, the bounded leaf turn and context budget, batched repository exploration, the primary session ending at the phase boundary with a recovery prompt, and the two advisory `plan lint` warnings `plan-shared-write-path` and `plan-unsplit-parallel-steps` that gate nothing.",
+      "read_scope": [
+        ".ai-workflow/AGENTS.md",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.i18n.yaml",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.md",
+        ".ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.zh.md",
+        "MEMORY.md",
+        "README.md",
+        "src/workflow/lint.ts",
+        "templates/agents/file-explorer.md",
+        "templates/project/AGENTS.md",
+        "templates/skills/coding/SKILL.md",
+        "templates/skills/coding/references/review.md",
+        "templates/skills/plan-to-tasks/SKILL.md",
+        "templates/skills/planning/SKILL.md",
+        "tests/behavior/coding-v2-content.test.ts",
+        "tests/behavior/memory-governance-content.test.ts",
+        "tests/behavior/operator-tooling-content.test.ts",
+        "tests/behavior/plan-execution-order.test.ts",
+        "tests/behavior/plan-write-scope-content.test.ts",
+        "tests/behavior/prompt-context-transport.test.ts"
+      ],
+      "shared_entry": true
     }
   ]
 }

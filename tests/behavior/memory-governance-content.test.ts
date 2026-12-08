@@ -621,3 +621,38 @@ describe('MEMORY records current standards rather than delivery transcripts (REQ
     }
   });
 });
+
+// Documentation side of the delivered orchestration rules: MEMORY carries the current
+// project obligation and the boundary a reader cannot derive, while the shipped skill owns
+// the step-by-step procedure. This is the same standard-shape check the other MEMORY
+// standards above use: the obligation and its boundary, not another artifact's procedure.
+
+describe('MEMORY records the delivered orchestration rules as a current standard', () => {
+  it('states the obligation and its boundary without restating the shipped skill procedure', async () => {
+    const raw = await readFile(packagePath('MEMORY.md'), 'utf8');
+    const candidates = memoryBlocks(raw).filter((block) =>
+      /(?:parallel dispatch|execution-order\.yaml|single dependency chain|one owning step|single owner|leaf (?:session|budget|turn)|phase boundary|tiered validation|per-slice validation)/i.test(
+        block,
+      ),
+    );
+
+    expect(
+      candidates.length,
+      'MEMORY.md carries a current standard for the delivered orchestration rules',
+    ).toBeGreaterThan(0);
+
+    const standard = flatten(candidates.join('\n'));
+    expect(
+      standard,
+      'the standard names the frozen-schedule or write-ownership obligation',
+    ).toMatch(/(?:parallel dispatch|frozen schedule|execution-order\.yaml|single dependency chain|one owning step|single owner)/i);
+    expect(
+      standard,
+      'the standard states the boundary that the shipped skill owns the procedure',
+    ).toMatch(/(?:shipped skill|host loads?|skill[^.]{0,100}(?:procedure|loads?|runs?)|procedure[^.]{0,100}(?:skill|load))/i);
+    expect(
+      standard,
+      'the standard does not restate the shipped skill step-by-step procedure',
+    ).not.toMatch(/(?:RED1|implementation1|GREEN1|batch each role's work|steps? 1-3)/i);
+  });
+});
