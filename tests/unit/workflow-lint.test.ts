@@ -21,6 +21,8 @@ import { changedPaths, renderExecutionOrderYaml, snapshotTree, temporary, writeP
  * - `parallel-tasks-without-integration-verify` -> plan.md
  * - `plan-shared-write-path` -> plan.md
  * - `plan-unsplit-parallel-steps` -> plan.md
+ * - `plan-framing-undeclared` -> spec.md
+ * - `plan-alternatives-undeclared` -> plan.md
  */
 interface LintWarning {
   code: string;
@@ -66,6 +68,8 @@ interface FixtureOptions {
   boundaries?: string[] | undefined;
   counterexamples?: string[] | undefined;
   verification?: string[][] | undefined;
+  problemFraming?: string[] | undefined;
+  alternativesSection?: string[] | undefined;
   tasks?: TaskFixture[];
   /** `### Step N` sections appended to plan.md's Implementation sequence. */
   steps?: PlanStep[];
@@ -93,6 +97,9 @@ function specBody(options: FixtureOptions): string {
     ? 'This criterion is stated as prose without a scenario.'
     : ['- Given a frozen plan', '- When plan lint runs', '- Then it reports advisory warnings'].join('\n');
   const lines = ['# Specification', '', '## Goal', '', 'Fixture goal.', ''];
+  if (options.problemFraming !== undefined) {
+    lines.push('## Problem framing', '', ...options.problemFraming, '');
+  }
   if (options.nonGoals !== undefined) lines.push('## Non-goals', '', ...options.nonGoals.map((goal) => `- ${goal}`), '');
   lines.push('## Requirements', '');
   for (const id of requirements) lines.push(`### ${id}: requirement`, '', 'Requirement prose.', '');
@@ -120,13 +127,18 @@ function planBody(options: FixtureOptions): string {
   const lines = [
     '# Implementation Plan',
     '',
+  ];
+  if (options.alternativesSection !== undefined) {
+    lines.push('## Problem framing and alternatives', '', ...options.alternativesSection, '');
+  }
+  lines.push(
     '## Requirement coverage',
     '',
     '| Requirement | Acceptance criteria | Implementation step |',
     '| --- | --- | --- |',
     ...coverage.map(([requirement, acceptance]) => `| ${requirement} | ${acceptance} | Step 1 |`),
     '',
-  ];
+  );
   if (options.steps !== undefined) {
     lines.push('## Implementation sequence', '');
     options.steps.forEach((step, index) => {
@@ -196,6 +208,15 @@ async function writeFixture(root: string, options: FixtureOptions = {}): Promise
 
 function cleanOptions(overrides: FixtureOptions = {}): FixtureOptions {
   return {
+    problemFraming: [
+      '- Stated request: lint frozen plan documents.',
+      '- Underlying outcome: detect structural gaps early.',
+      '- Request classification: outcome.',
+      '- Premise challenge: none; lint remains advisory.',
+    ],
+    alternativesSection: [
+      '- Materially different alternatives considered: No material alternative.',
+    ],
     nonGoals: ['No runtime state.'],
     givenWhenThen: true,
     boundaries: ['A plan with warnings only exits zero.'],
@@ -311,6 +332,47 @@ describe('lintPlan', () => {
     expect(failure).toBeInstanceOf(Error);
     expect(failure?.message).toContain(directory);
     expect(failure?.message).toMatch(/spec\.md|plan\.md|frozen plan/i);
+  });
+
+  it('reports plan-framing-undeclared against spec.md when ## Problem framing or any required label is missing (V1)', async () => {
+    const missingSection = await lintFixture(cleanOptions({ problemFraming: undefined }));
+    expect(missingSection.result.warnings).toContainEqual(expect.objectContaining({
+      code: 'plan-framing-undeclared',
+      path: missingSection.fixture.specPath,
+    }));
+
+    const missingLabel = await lintFixture(cleanOptions({
+      problemFraming: [
+        '- Stated request: lint plans.',
+        '- Underlying outcome: catch defects.',
+        '- Request classification: outcome.',
+      ],
+    }));
+    expect(missingLabel.result.warnings).toContainEqual(expect.objectContaining({
+      code: 'plan-framing-undeclared',
+      path: missingLabel.fixture.specPath,
+    }));
+  });
+
+  it('reports plan-alternatives-undeclared against plan.md when neither material alternatives nor No material alternative is present (V2)', async () => {
+    const missingSection = await lintFixture(cleanOptions({ alternativesSection: undefined }));
+    expect(missingSection.result.warnings).toContainEqual(expect.objectContaining({
+      code: 'plan-alternatives-undeclared',
+      path: missingSection.fixture.planPath,
+    }));
+
+    const emptyAlternatives = await lintFixture(cleanOptions({
+      alternativesSection: ['- Materially different alternatives considered:   '],
+    }));
+    expect(emptyAlternatives.result.warnings).toContainEqual(expect.objectContaining({
+      code: 'plan-alternatives-undeclared',
+      path: emptyAlternatives.fixture.planPath,
+    }));
+
+    const populatedAlternatives = await lintFixture(cleanOptions({
+      alternativesSection: ['- Materially different alternatives considered: direct CLI subcommand vs standalone script.'],
+    }));
+    expect(populatedAlternatives.result.warnings.filter((w) => w.code === 'plan-alternatives-undeclared')).toEqual([]);
   });
 });
 

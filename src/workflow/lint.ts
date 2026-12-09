@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseMarkdown } from '../utils/frontmatter.js';
 import { computePlanMetrics } from './metrics.js';
 import { readExecutionOrder } from './order.js';
@@ -327,11 +327,53 @@ export async function lintPlan(directory: string): Promise<PlanLintResult> {
     throw new Error(`Invalid frozen plan at ${directory}: ${message}`);
   }
 
-  const specPath = join(directory, 'spec.md');
-  const planPath = join(directory, 'plan.md');
+  const specPath = resolve(join(directory, 'spec.md'));
+  const planPath = resolve(join(directory, 'plan.md'));
   const specBody = parseMarkdown(specSource).body;
   const planBody = parseMarkdown(planSource).body;
   const warnings: PlanLintWarning[] = [];
+
+  const framingSection = sectionBody(specBody, 'Problem framing');
+  const requiredFramingLabels = ['Stated request', 'Underlying outcome', 'Request classification', 'Premise challenge'] as const;
+  const missingFramingLabels = framingSection === undefined
+    ? [...requiredFramingLabels]
+    : requiredFramingLabels.filter((label) => !new RegExp(`(?:^|\\n)\\s*(?:[-*]\\s+)?(?:\\*\\*)?${label}(?:\\*\\*)?\\s*:`, 'i').test(framingSection));
+  if (framingSection === undefined || missingFramingLabels.length > 0) {
+    warnings.push({
+      code: 'plan-framing-undeclared',
+      path: specPath,
+      message: framingSection === undefined
+        ? 'spec.md is missing the ## Problem framing section'
+        : `spec.md ## Problem framing is missing required labels: ${missingFramingLabels.join(', ')}`,
+    });
+  }
+
+  const alternativesSection = sectionBody(planBody, 'Problem framing and alternatives');
+  const hasNoMaterialAlternative = alternativesSection !== undefined && alternativesSection.includes('No material alternative');
+  const alternativesMatch = alternativesSection === undefined
+    ? null
+    : /(?:^|\n)\s*(?:[-*]\s+)?(?:\*\*)?Materially different alternatives considered(?:\*\*)?\s*:([^\n]*)([\s\S]*)/i.exec(alternativesSection);
+  const hasMaterialAlternatives = (() => {
+    if (!alternativesMatch) return false;
+    const inlineValue = (alternativesMatch[1] ?? '').trim();
+    if (inlineValue.length > 0) return true;
+    const restLines = (alternativesMatch[2] ?? '').split('\n');
+    for (const line of restLines) {
+      const trimmed = line.trim();
+      if (trimmed.length === 0) continue;
+      if (/^#{1,6}\s+/.test(trimmed)) break;
+      if (/^[-*]\s+(?:\*\*)?[A-Za-z][^:]*:/.test(trimmed) && !/^\s{2,}[-*]\s+/.test(line)) break;
+      return true;
+    }
+    return false;
+  })();
+  if (!hasNoMaterialAlternative && !hasMaterialAlternatives) {
+    warnings.push({
+      code: 'plan-alternatives-undeclared',
+      path: planPath,
+      message: 'plan.md ## Problem framing and alternatives must provide non-empty "Materially different alternatives considered" content or state "No material alternative"',
+    });
+  }
 
   const coverage = tableRows(sectionBody(planBody, 'Requirement coverage'))
     .filter((cells) => /^REQ-\d+$/.test(cells[0] ?? ''))

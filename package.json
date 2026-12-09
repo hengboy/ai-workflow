@@ -16,9 +16,11 @@
     "types:generate": "json2ts -i schemas -o src/generated --bannerComment '/* Generated from authoritative JSON Schemas. Do not edit. */'",
     "check:notes": "tsx src/cli.ts notes validate --project . --base HEAD",
     "memory:lint": "tsx src/cli.ts memory lint --project .",
+    "skill:lint": "tsx scripts/skill-lint.ts",
+    "verify:changed": "tsx scripts/verify-changed.ts",
     "test:affected": "tsx scripts/test-affected.ts",
     "context:budget": "tsx scripts/context-budget.ts",
-    "check": "pnpm check:notes && pnpm memory:lint && pnpm types:generate && pnpm typecheck && pnpm lint && pnpm build && pnpm test",
+    "check": "pnpm check:notes && pnpm memory:lint && pnpm skill:lint && pnpm types:generate && pnpm typecheck && pnpm lint && pnpm build && pnpm test",
     "dev": "tsx src/cli.ts",
     "install:global": "tsx scripts/install-global.ts"
   },

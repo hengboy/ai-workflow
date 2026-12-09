@@ -240,8 +240,26 @@
       "symbols": [
         {
           "file": "src/context/discovery/adapters.ts",
+          "name": "analyzeModule",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/discovery/adapters.ts",
+          "name": "analyzerForLanguage",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/discovery/adapters.ts",
           "name": "DetectionResult",
           "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/discovery/adapters.ts",
+          "name": "detectModules",
+          "kind": "function",
           "visibility": "public"
         },
         {
@@ -257,20 +275,8 @@
           "visibility": "public"
         },
         {
-          "file": "src/context/discovery/adapters.ts",
-          "name": "analyzeModule",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/discovery/adapters.ts",
-          "name": "analyzerForLanguage",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/discovery/adapters.ts",
-          "name": "detectModules",
+          "file": "src/context/discovery/builder.ts",
+          "name": "buildNavigation",
           "kind": "function",
           "visibility": "public"
         },
@@ -278,12 +284,6 @@
           "file": "src/context/discovery/builder.ts",
           "name": "BuildNavigationResult",
           "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/discovery/builder.ts",
-          "name": "buildNavigation",
-          "kind": "function",
           "visibility": "public"
         },
         {
@@ -312,6 +312,12 @@
         },
         {
           "file": "src/context/discovery/project-config.ts",
+          "name": "loadProjectConfig",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/discovery/project-config.ts",
           "name": "ProjectConfig",
           "kind": "interface",
           "visibility": "public"
@@ -332,12 +338,6 @@
           "file": "src/context/discovery/project-config.ts",
           "name": "ProjectConfigResult",
           "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/discovery/project-config.ts",
-          "name": "loadProjectConfig",
-          "kind": "function",
           "visibility": "public"
         },
         {
@@ -420,6 +420,18 @@
         },
         {
           "file": "src/context/fallback.ts",
+          "name": "authorizeFallback",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/fallback.ts",
+          "name": "discoverFallback",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/fallback.ts",
           "name": "FallbackAuthorization",
           "kind": "type",
           "visibility": "public"
@@ -449,14 +461,8 @@
           "visibility": "public"
         },
         {
-          "file": "src/context/fallback.ts",
-          "name": "authorizeFallback",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/fallback.ts",
-          "name": "discoverFallback",
+          "file": "src/context/locate.ts",
+          "name": "locateContext",
           "kind": "function",
           "visibility": "public"
         },
@@ -464,12 +470,6 @@
           "file": "src/context/locate.ts",
           "name": "LocateOptions",
           "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/locate.ts",
-          "name": "locateContext",
-          "kind": "function",
           "visibility": "public"
         },
         {
@@ -522,12 +522,6 @@
         },
         {
           "file": "src/context/submodules.ts",
-          "name": "SubmoduleDeclaration",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/submodules.ts",
           "name": "findSubmoduleBoundary",
           "kind": "function",
           "visibility": "public"
@@ -539,9 +533,21 @@
           "visibility": "public"
         },
         {
+          "file": "src/context/submodules.ts",
+          "name": "SubmoduleDeclaration",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
           "file": "src/context/validate.ts",
           "name": "ContextValidation",
           "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/validate.ts",
+          "name": "createNavigationCandidate",
+          "kind": "function",
           "visibility": "public"
         },
         {
@@ -558,12 +564,6 @@
         },
         {
           "file": "src/context/validate.ts",
-          "name": "createNavigationCandidate",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/validate.ts",
           "name": "rebuildNavigation",
           "kind": "function",
           "visibility": "public"
@@ -571,6 +571,12 @@
         {
           "file": "src/context/validate.ts",
           "name": "refreshContext",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/context/validate.ts",
+          "name": "refreshNavigationMarkdown",
           "kind": "function",
           "visibility": "public"
         },
@@ -762,6 +768,12 @@
         },
         {
           "file": "src/install/hooks.ts",
+          "name": "installSynchronization",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/hooks.ts",
           "name": "SynchronizationDeployment",
           "kind": "interface",
           "visibility": "public"
@@ -774,25 +786,25 @@
         },
         {
           "file": "src/install/hooks.ts",
-          "name": "SynchronizationRecords",
-          "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/hooks.ts",
-          "name": "installSynchronization",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/hooks.ts",
           "name": "synchronizationPath",
           "kind": "function",
           "visibility": "public"
         },
         {
           "file": "src/install/hooks.ts",
+          "name": "SynchronizationRecords",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/hooks.ts",
           "name": "uninstallSynchronization",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/index.ts",
+          "name": "activateProfile",
           "kind": "function",
           "visibility": "public"
         },
@@ -810,8 +822,26 @@
         },
         {
           "file": "src/install/index.ts",
+          "name": "getActiveProfile",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/index.ts",
           "name": "HostInstallation",
           "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/index.ts",
+          "name": "initializeProject",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/index.ts",
+          "name": "install",
+          "kind": "function",
           "visibility": "public"
         },
         {
@@ -834,30 +864,6 @@
         },
         {
           "file": "src/install/index.ts",
-          "name": "activateProfile",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/index.ts",
-          "name": "getActiveProfile",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/index.ts",
-          "name": "initializeProject",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/index.ts",
-          "name": "install",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/index.ts",
           "name": "uninstall",
           "kind": "function",
           "visibility": "public"
@@ -865,6 +871,12 @@
         {
           "file": "src/install/index.ts",
           "name": "upgradeProject",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/opencode-version.ts",
+          "name": "detectOpencodeVersion",
           "kind": "function",
           "visibility": "public"
         },
@@ -882,12 +894,6 @@
         },
         {
           "file": "src/install/opencode-version.ts",
-          "name": "detectOpencodeVersion",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/opencode-version.ts",
           "name": "parseOpencodeMajor",
           "kind": "function",
           "visibility": "public"
@@ -896,12 +902,6 @@
           "file": "src/install/opencode-version.ts",
           "name": "resolveOpencodeVersion",
           "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/install/render.ts",
-          "name": "RenderHostOptions",
-          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -918,6 +918,12 @@
         },
         {
           "file": "src/install/render.ts",
+          "name": "RenderHostOptions",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/render.ts",
           "name": "renderSkills",
           "kind": "function",
           "visibility": "public"
@@ -930,14 +936,14 @@
         },
         {
           "file": "src/notes/archive-baseline.ts",
-          "name": "BaselineArchive",
-          "kind": "interface",
+          "name": "archiveManifestPath",
+          "kind": "variable",
           "visibility": "public"
         },
         {
           "file": "src/notes/archive-baseline.ts",
-          "name": "archiveManifestPath",
-          "kind": "variable",
+          "name": "BaselineArchive",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -960,18 +966,6 @@
         },
         {
           "file": "src/notes/index.ts",
-          "name": "NoteAnchor",
-          "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/notes/index.ts",
-          "name": "NoteEntry",
-          "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/notes/index.ts",
           "name": "enumerateNotes",
           "kind": "function",
           "visibility": "public"
@@ -984,8 +978,20 @@
         },
         {
           "file": "src/notes/index.ts",
+          "name": "NoteAnchor",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/notes/index.ts",
           "name": "noteClasses",
           "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/notes/index.ts",
+          "name": "NoteEntry",
+          "kind": "type",
           "visibility": "public"
         },
         {
@@ -996,14 +1002,14 @@
         },
         {
           "file": "src/notes/pair.ts",
-          "name": "PairState",
-          "kind": "type",
+          "name": "listPairs",
+          "kind": "function",
           "visibility": "public"
         },
         {
           "file": "src/notes/pair.ts",
-          "name": "listPairs",
-          "kind": "function",
+          "name": "PairState",
+          "kind": "type",
           "visibility": "public"
         },
         {
@@ -1016,12 +1022,6 @@
           "file": "src/notes/pair.ts",
           "name": "verifyPairs",
           "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/notes/pairing.ts",
-          "name": "NoteStructureSignature",
-          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1056,14 +1056,20 @@
         },
         {
           "file": "src/notes/pairing.ts",
+          "name": "notesRoot",
+          "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/notes/pairing.ts",
           "name": "noteStructureSignature",
           "kind": "function",
           "visibility": "public"
         },
         {
           "file": "src/notes/pairing.ts",
-          "name": "notesRoot",
-          "kind": "variable",
+          "name": "NoteStructureSignature",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1128,7 +1134,19 @@
         },
         {
           "file": "src/notes/validate.ts",
+          "name": "validateNotePlanIdentifiers",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/notes/validate.ts",
           "name": "validateNotes",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/profile/index.ts",
+          "name": "loadProfile",
           "kind": "function",
           "visibility": "public"
         },
@@ -1140,13 +1158,13 @@
         },
         {
           "file": "src/profile/index.ts",
-          "name": "loadProfile",
+          "name": "profilePath",
           "kind": "function",
           "visibility": "public"
         },
         {
-          "file": "src/profile/index.ts",
-          "name": "profilePath",
+          "file": "src/settings/index.ts",
+          "name": "loadSettings",
           "kind": "function",
           "visibility": "public"
         },
@@ -1158,20 +1176,8 @@
         },
         {
           "file": "src/settings/index.ts",
-          "name": "loadSettings",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/settings/index.ts",
           "name": "writeActiveProfile",
           "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/artifacts.ts",
-          "name": "GeneratedArtifact",
-          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1184,6 +1190,12 @@
           "file": "src/sync/artifacts.ts",
           "name": "emptyArchiveManifest",
           "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/artifacts.ts",
+          "name": "GeneratedArtifact",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1266,30 +1278,6 @@
         },
         {
           "file": "src/sync/index.ts",
-          "name": "SyncReport",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/index.ts",
-          "name": "SyncStatus",
-          "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/index.ts",
-          "name": "SyncWarning",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/index.ts",
-          "name": "SynchronizeProjectOptions",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/index.ts",
           "name": "applyTemplateSnapshot",
           "kind": "function",
           "visibility": "public"
@@ -1313,6 +1301,30 @@
           "visibility": "public"
         },
         {
+          "file": "src/sync/index.ts",
+          "name": "SynchronizeProjectOptions",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/index.ts",
+          "name": "SyncReport",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/index.ts",
+          "name": "SyncStatus",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/index.ts",
+          "name": "SyncWarning",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
           "file": "src/sync/source.ts",
           "name": "GitRunner",
           "kind": "type",
@@ -1322,6 +1334,12 @@
           "file": "src/sync/source.ts",
           "name": "resolveTemplateSnapshot",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/source.ts",
+          "name": "TemplateSourceTimeoutError",
+          "kind": "class",
           "visibility": "public"
         },
         {
@@ -1476,18 +1494,6 @@
         },
         {
           "file": "src/workflow/pairing.ts",
-          "name": "PlanDocumentAnchor",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/pairing.ts",
-          "name": "PlanPairState",
-          "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/pairing.ts",
           "name": "enumeratePlanDocuments",
           "kind": "function",
           "visibility": "public"
@@ -1500,8 +1506,20 @@
         },
         {
           "file": "src/workflow/pairing.ts",
+          "name": "PlanDocumentAnchor",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workflow/pairing.ts",
           "name": "planPairState",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workflow/pairing.ts",
+          "name": "PlanPairState",
+          "kind": "type",
           "visibility": "public"
         },
         {
@@ -1548,12 +1566,6 @@
         },
         {
           "file": "src/workflow/read-scope.ts",
-          "name": "TaskReadAuthorization",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/read-scope.ts",
           "name": "fixedTaskContext",
           "kind": "variable",
           "visibility": "public"
@@ -1574,6 +1586,12 @@
           "file": "src/workflow/read-scope.ts",
           "name": "pathIsWithin",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workflow/read-scope.ts",
+          "name": "TaskReadAuthorization",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1638,18 +1656,6 @@
         },
         {
           "file": "src/workflow/workspace.ts",
-          "name": "WorkspaceManifest",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/workspace.ts",
-          "name": "WorkspaceRepository",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/workspace.ts",
           "name": "readWorkspaceManifest",
           "kind": "function",
           "visibility": "public"
@@ -1673,33 +1679,15 @@
           "visibility": "public"
         },
         {
-          "file": "src/workspace/distribute.ts",
-          "name": "DistributeResult",
+          "file": "src/workflow/workspace.ts",
+          "name": "WorkspaceManifest",
           "kind": "interface",
           "visibility": "public"
         },
         {
-          "file": "src/workspace/distribute.ts",
-          "name": "DistributeSliceEntry",
+          "file": "src/workflow/workspace.ts",
+          "name": "WorkspaceRepository",
           "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workspace/distribute.ts",
-          "name": "DistributeWorkspaceRootEntry",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workspace/distribute.ts",
-          "name": "ResolvedWorkspacePlan",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workspace/distribute.ts",
-          "name": "SliceFileState",
-          "kind": "type",
           "visibility": "public"
         },
         {
@@ -1716,8 +1704,32 @@
         },
         {
           "file": "src/workspace/distribute.ts",
+          "name": "DistributeResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workspace/distribute.ts",
+          "name": "DistributeSliceEntry",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workspace/distribute.ts",
           "name": "distributeWorkspace",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workspace/distribute.ts",
+          "name": "DistributeWorkspaceRootEntry",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workspace/distribute.ts",
+          "name": "ResolvedWorkspacePlan",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -1727,14 +1739,14 @@
           "visibility": "public"
         },
         {
-          "file": "src/workspace/git.ts",
-          "name": "CommitChange",
-          "kind": "interface",
+          "file": "src/workspace/distribute.ts",
+          "name": "SliceFileState",
+          "kind": "type",
           "visibility": "public"
         },
         {
           "file": "src/workspace/git.ts",
-          "name": "TreeEntry",
+          "name": "CommitChange",
           "kind": "interface",
           "visibility": "public"
         },
@@ -1788,6 +1800,12 @@
         },
         {
           "file": "src/workspace/git.ts",
+          "name": "TreeEntry",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workspace/git.ts",
           "name": "verifyDeliveryCommits",
           "kind": "function",
           "visibility": "public"
@@ -1832,18 +1850,6 @@
           "file": "src/workspace/status.ts",
           "name": "workspaceStatus",
           "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/context/validate.ts",
-          "name": "refreshNavigationMarkdown",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/sync/source.ts",
-          "name": "TemplateSourceTimeoutError",
-          "kind": "class",
           "visibility": "public"
         }
       ],
@@ -4953,12 +4959,16 @@
       ],
       "module_root": "root",
       "entries": [
+        "scripts/skill-lint.ts",
+        "scripts/verify-changed.ts",
         "src/host/smoke.ts",
         "src/install/verify.ts",
         "src/ops/context-budget.ts",
         "src/ops/doctor.ts",
         "src/ops/memory-lint.ts",
+        "src/ops/skill-lint.ts",
         "src/ops/test-affected.ts",
+        "src/ops/verify-changed.ts",
         "src/workflow/dispatch.ts",
         "src/workflow/lint.ts",
         "src/workflow/metrics.ts",
@@ -5041,6 +5051,12 @@
         },
         {
           "file": "src/ops/context-budget.ts",
+          "name": "computeContextBudget",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
           "name": "ContextBudgetFile",
           "kind": "interface",
           "visibility": "public"
@@ -5064,12 +5080,6 @@
           "visibility": "public"
         },
         {
-          "file": "src/ops/context-budget.ts",
-          "name": "computeContextBudget",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
           "file": "src/ops/doctor.ts",
           "name": "DoctorOptions",
           "kind": "interface",
@@ -5085,6 +5095,48 @@
           "file": "src/ops/doctor.ts",
           "name": "runDoctor",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "lintMemory",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintWarning",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "lintSkills",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintWarning",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintWarningCode",
+          "kind": "type",
           "visibility": "public"
         },
         {
@@ -5106,8 +5158,26 @@
           "visibility": "public"
         },
         {
-          "file": "src/sync/gate.ts",
-          "name": "StoredProjectGateInput",
+          "file": "src/ops/verify-changed.ts",
+          "name": "CommandRunner",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "verifyChanged",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "VerifyChangedResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "VerifyCommandOutcome",
           "kind": "interface",
           "visibility": "public"
         },
@@ -5115,6 +5185,12 @@
           "file": "src/sync/gate.ts",
           "name": "readStoredProjectGate",
           "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/sync/gate.ts",
+          "name": "StoredProjectGateInput",
+          "kind": "interface",
           "visibility": "public"
         },
         {
@@ -5143,6 +5219,12 @@
         },
         {
           "file": "src/workflow/lint.ts",
+          "name": "lintPlan",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/workflow/lint.ts",
           "name": "PlanLintResult",
           "kind": "interface",
           "visibility": "public"
@@ -5154,8 +5236,8 @@
           "visibility": "public"
         },
         {
-          "file": "src/workflow/lint.ts",
-          "name": "lintPlan",
+          "file": "src/workflow/metrics.ts",
+          "name": "computePlanMetrics",
           "kind": "function",
           "visibility": "public"
         },
@@ -5166,8 +5248,8 @@
           "visibility": "public"
         },
         {
-          "file": "src/workflow/metrics.ts",
-          "name": "computePlanMetrics",
+          "file": "src/workflow/report.ts",
+          "name": "planReport",
           "kind": "function",
           "visibility": "public"
         },
@@ -5178,8 +5260,8 @@
           "visibility": "public"
         },
         {
-          "file": "src/workflow/report.ts",
-          "name": "planReport",
+          "file": "src/workflow/review-packet.ts",
+          "name": "renderReviewPacket",
           "kind": "function",
           "visibility": "public"
         },
@@ -5211,12 +5293,6 @@
           "file": "src/workflow/review-packet.ts",
           "name": "ReviewPurpose",
           "kind": "type",
-          "visibility": "public"
-        },
-        {
-          "file": "src/workflow/review-packet.ts",
-          "name": "renderReviewPacket",
-          "kind": "function",
           "visibility": "public"
         },
         {
@@ -5263,31 +5339,13 @@
         },
         {
           "file": "tests/helpers.ts",
-          "name": "FakeHosts",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "tests/helpers.ts",
           "name": "fakeHosts",
           "kind": "function",
           "visibility": "public"
         },
         {
-          "file": "src/ops/memory-lint.ts",
-          "name": "lintMemory",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/ops/memory-lint.ts",
-          "name": "MemoryLintResult",
-          "kind": "interface",
-          "visibility": "public"
-        },
-        {
-          "file": "src/ops/memory-lint.ts",
-          "name": "MemoryLintWarning",
+          "file": "tests/helpers.ts",
+          "name": "FakeHosts",
           "kind": "interface",
           "visibility": "public"
         }
@@ -5326,7 +5384,9 @@
         "tests/unit/memory-lint.test.ts",
         "tests/unit/ops-context-budget.test.ts",
         "tests/unit/ops-doctor.test.ts",
+        "tests/unit/ops-skill-lint.test.ts",
         "tests/unit/ops-test-affected.test.ts",
+        "tests/unit/ops-verify-changed.test.ts",
         "tests/unit/workflow-dispatch.test.ts",
         "tests/unit/workflow-lint.test.ts",
         "tests/unit/workflow-metrics.test.ts",
@@ -5426,9 +5486,19 @@
           "to": "src/utils/fs.ts#exists"
         },
         {
+          "from": "src/ops/skill-lint.ts#lintSkills",
+          "to": "src/utils/frontmatter.ts#parseMarkdown",
+          "kind": "imports"
+        },
+        {
           "kind": "imports",
           "from": "src/ops/test-affected.ts#suggestAffectedTests",
           "to": "src/context/navigation.ts#NavigationIndex"
+        },
+        {
+          "from": "src/ops/verify-changed.ts#verifyChanged",
+          "to": "src/context/navigation.ts#NavigationIndex",
+          "kind": "imports"
         },
         {
           "kind": "imports",
@@ -5537,11 +5607,6 @@
         },
         {
           "kind": "imports",
-          "from": "src/workflow/report.ts#PlanReport",
-          "to": "src/workspace/execution.ts#ExecutionProjection"
-        },
-        {
-          "kind": "imports",
           "from": "src/workflow/report.ts#planReport",
           "to": "src/workspace/git.ts#commitCount"
         },
@@ -5569,6 +5634,11 @@
           "kind": "imports",
           "from": "src/workflow/report.ts#planReport",
           "to": "src/workspace/status.ts#workspaceStatus"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workflow/report.ts#PlanReport",
+          "to": "src/workspace/execution.ts#ExecutionProjection"
         },
         {
           "kind": "imports",
@@ -5619,14 +5689,18 @@
         "README.md",
         "scripts/context-budget.ts",
         "scripts/install-global.ts",
+        "scripts/skill-lint.ts",
         "scripts/test-affected.ts",
+        "scripts/verify-changed.ts",
         "src/cli.ts",
         "src/host/smoke.ts",
         "src/install/verify.ts",
         "src/ops/context-budget.ts",
         "src/ops/doctor.ts",
         "src/ops/memory-lint.ts",
+        "src/ops/skill-lint.ts",
         "src/ops/test-affected.ts",
+        "src/ops/verify-changed.ts",
         "src/sync/gate.ts",
         "src/workflow/dispatch.ts",
         "src/workflow/lint.ts",
@@ -5657,7 +5731,9 @@
         "tests/unit/memory-lint.test.ts",
         "tests/unit/ops-context-budget.test.ts",
         "tests/unit/ops-doctor.test.ts",
+        "tests/unit/ops-skill-lint.test.ts",
         "tests/unit/ops-test-affected.test.ts",
+        "tests/unit/ops-verify-changed.test.ts",
         "tests/unit/workflow-dispatch.test.ts",
         "tests/unit/workflow-lint.test.ts",
         "tests/unit/workflow-metrics.test.ts",

@@ -24,6 +24,13 @@ const requiredSections = {
 };
 const planningSections = ['Proposal', 'Plan', 'Migration plan', 'Acceptance criteria'];
 const englishName = /^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const notePlanIdentifierPattern = /\b(?:REQ-\d+|AC-\d+|task-\d+|phase \d+)\b/;
+
+export function validateNotePlanIdentifiers(path: string, contents: string): string[] {
+  const match = notePlanIdentifierPattern.exec(contents);
+  if (!match) return [];
+  return [`${path}: note-plan-identifier: note body must not reference transient plan identifier "${match[0]}"`];
+}
 
 function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000-')) return false;
@@ -192,6 +199,7 @@ export async function validateNotePair(root: string, note: NoteAnchor, errors: s
   const switcher = englishSwitcher(note.path);
   errors.push(...validateEnglishName(note.path));
   errors.push(...validateFormat(note.path, note.lifecycle, english, switcher));
+  errors.push(...validateNotePlanIdentifiers(note.path, english));
   errors.push(...await validateLinks(root, note.path, note.lifecycle, english));
 
   let chinese: string | undefined;
@@ -200,6 +208,7 @@ export async function validateNotePair(root: string, note: NoteAnchor, errors: s
   } else {
     chinese = await readFile(join(root, note.zhPath), 'utf8');
     errors.push(...validateFormat(note.zhPath, note.lifecycle, chinese, chineseSwitcher(note.path)));
+    errors.push(...validateNotePlanIdentifiers(note.zhPath, chinese));
     errors.push(...await validateLinks(root, note.zhPath, note.lifecycle, chinese));
     if (note.lifecycle !== 'archived') {
       const counterpart = basename(note.path);

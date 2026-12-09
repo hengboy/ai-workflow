@@ -260,6 +260,38 @@ The historical outbound link stays stale.
 
     expect(result).toEqual({ valid: true, errors: [] });
   });
+
+  it.each(['REQ-001', 'AC-002', 'task-003', 'phase 2'])('rejects transient plan identifier %s with note-plan-identifier (V3)', async (token) => {
+    const project = await temporary('ai-workflow-notes-plan-id-');
+    await initializeProject(project);
+    const notePath = '.ai-workflow/notes/implemented/process/2026-12-09-transient-id.md';
+    const note = `# Agent Note: transient-id
+
+Status: implemented
+
+## Problem
+
+This note leaks ${token} from an ephemeral plan.
+
+## Decision
+
+Keep notes self-contained without plan identifiers.
+
+## Alternatives considered
+
+Leaving plan numbers in place breaks durability after the plan is deleted.
+
+## Consequences
+
+Notes stay self-contained.
+`;
+    await writeNoteTriplet(project, notePath, note);
+
+    const result = await validateNotes(project);
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((error) => error.includes(notePath) && error.includes('note-plan-identifier'))).toBe(true);
+  });
 });
 
 describe('notes validation under single-source worktree materialization', () => {
