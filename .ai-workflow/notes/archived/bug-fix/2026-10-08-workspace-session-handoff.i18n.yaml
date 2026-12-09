@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/bug-fix/2026-10-08-workspace-session-handoff.md
+2026-10-08-workspace-session-handoff.md: 91d258ea210ebd2dc249fa1ab5aa0aea82ce2f7a
+2026-10-08-workspace-session-handoff.zh.md: 84a52058ab6f780782cdd03e1370d7773d1b2e55

@@ -237,7 +237,6 @@ describe('installation verification', () => {
 
 describe('antigravity installation verification', () => {
   const antigravityHosts = ['antigravity'] as Host[];
-  const roles = ['backend', 'documentation-maintainer', 'file-explorer', 'frontend', 'git-operator', 'researcher', 'spec-review', 'standards-review', 'test'];
 
   function expectPathFailure(report: InstallationReport, relative: string, home: string): Check {
     const check = report.checks.find((item) => item.status === 'fail' && (item.detail.includes(relative) || item.detail.includes(join(home, relative))));
@@ -256,9 +255,7 @@ describe('antigravity installation verification', () => {
 
     expect(report.home).toBe(home);
     expect(report.valid, JSON.stringify(report.checks, null, 2)).toBe(true);
-    for (const role of roles) {
-      expect(ids, `the ${role} agent file must be checked`).toContain(`install.file..gemini/config/agents/${role}.md`);
-    }
+    expect(ids).toContain('install.file..agents/skills/worker/SKILL.md');
     expect(ids).toContain('install.contract.antigravity');
     const skillsEntry = report.checks.find((check) => check.detail.includes('.gemini/config/skills.json') && check.detail.includes('include_only'));
     expect(skillsEntry, 'the owned skills.json entry must be checked').toBeDefined();
@@ -317,10 +314,10 @@ describe('antigravity installation verification', () => {
     expectPathFailure(report, relative, home);
   });
 
-  it('fails a tampered antigravity agent file with its exact path and recovery', async () => {
+  it('fails a tampered shared worker skill file with its exact path and recovery', async () => {
     const home = await installedHome(antigravityHosts);
-    const relative = '.gemini/config/agents/backend.md';
-    await writeFile(join(home, relative), '# tampered agent\n');
+    const relative = '.agents/skills/worker/SKILL.md';
+    await writeFile(join(home, relative), '# tampered skill\n');
 
     const report = await verifyInstallation(home, antigravityHosts);
 
@@ -410,29 +407,5 @@ describe('antigravity installation verification', () => {
     await mkdir(path, { recursive: true });
     const withDirectory = await verifyInstallation(home, antigravityHosts);
     expect(withDirectory.checks.some((item) => item.id === 'install.skills-link.antigravity')).toBe(false);
-  });
-
-  it('warns when duplicate directory-form agents shadow managed flat Antigravity agents without deleting them', async () => {
-    const home = await installedHome(antigravityHosts);
-    const uppercasePath = join(home, '.gemini/config/agents/spec-review/AGENT.md');
-    const lowercasePath = join(home, '.gemini/config/agents/test/agent.md');
-    await mkdir(join(home, '.gemini/config/agents/spec-review'), { recursive: true });
-    await mkdir(join(home, '.gemini/config/agents/test'), { recursive: true });
-    await writeFile(uppercasePath, '# duplicate uppercase\n');
-    await writeFile(lowercasePath, '# duplicate lowercase\n');
-
-    const report = await verifyInstallation(home, antigravityHosts);
-    expect(report.valid, 'shadow-agent warnings stay non-fatal').toBe(true);
-
-    const specWarn = report.checks.find((item) => item.id === 'install.shadow-agent.antigravity.spec-review');
-    const testWarn = report.checks.find((item) => item.id === 'install.shadow-agent.antigravity.test');
-    expect(specWarn?.status).toBe('warn');
-    expect(specWarn?.detail).toContain('.gemini/config/agents/spec-review/AGENT.md');
-    expectRecovery(specWarn!);
-    expect(testWarn?.status).toBe('warn');
-    expect(testWarn?.detail).toContain('.gemini/config/agents/test/agent.md');
-    expectRecovery(testWarn!);
-    expect(await readFile(uppercasePath, 'utf8')).toBe('# duplicate uppercase\n');
-    expect(await readFile(lowercasePath, 'utf8')).toBe('# duplicate lowercase\n');
   });
 });

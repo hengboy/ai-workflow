@@ -27,5 +27,5 @@ Status: implemented
 
 - `ai-workflow notes list` 只报告仍指引当前工作的记录，而 `ai-workflow notes list --archived` 把这两篇已耗尽的 ADR 时代记录作为封存历史报告。
 - 归档后的 localize 与 migrate 记录被冻结：其字节与归档日期由归档清单保护，其出站链接不再修复。
-- [移除 output_language 配置](../simplification/2026-09-18-remove-output-language.md)与[项目契约与 Agent Notes 替代记录](./2026-09-16-project-contract-and-agent-notes.md)中的 active 入站链接指向归档路径，因此 active 读者能解析每一处历史引用。
+- [移除 output_language 配置](../../archived/simplification/2026-09-18-remove-output-language.md)与[项目契约与 Agent Notes 替代记录](./2026-09-16-project-contract-and-agent-notes.md)中的 active 入站链接指向归档路径，因此 active 读者能解析每一处历史引用。
 - 保持 active 的两篇记录继续解释其当前机制，因此关于派生投影与用户级入口归属的未来工作仍有可达的理由。

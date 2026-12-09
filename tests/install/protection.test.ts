@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { install, uninstall, activateProfile, getActiveProfile } from '../../src/install/index.js';
+import { install, uninstall, activateProfile } from '../../src/install/index.js';
 import { exists } from '../../src/utils/fs.js';
 import { temporary, snapshotTree, changedPaths } from '../helpers.js';
 import type { Host } from '../../src/workflow/types.js';
@@ -23,21 +23,21 @@ async function home(): Promise<string> { const root = await temporary(); homes.p
 afterEach(async () => { fault.suffix = ''; fault.after = false; await Promise.all(homes.splice(0).map((root) => rm(root, { recursive: true, force: true }))); });
 
 describe('installation ownership and rollback', () => {
-  it('reports edited agents and skills as skipped on reinstall and uninstall, including a later reinstall', async () => {
+  it('reports edited managed skills as skipped on reinstall and uninstall, including a later reinstall', async () => {
     const root = await home();
     await install(['codex'], { home: root });
-    const paths = ['.codex/agents/backend.toml', '.agents/skills/planning/SKILL.md'];
+    const paths = ['.agents/skills/worker/SKILL.md'];
     for (const path of paths) await writeFile(join(root, path), 'user changes');
     expect((await install(['codex'], { home: root })).skipped).toEqual(expect.arrayContaining(paths));
-    expect((await uninstall(['codex'], { home: root })).skipped).toEqual(expect.arrayContaining(['.codex/agents/backend.toml']));
+    expect((await uninstall(['codex'], { home: root })).skipped).toEqual(expect.arrayContaining(paths));
     expect((await install(['codex'], { home: root })).skipped).toEqual(expect.arrayContaining(paths));
     for (const path of paths) expect(await readFile(join(root, path), 'utf8')).toBe('user changes');
   });
 
-  it.each([false, true])('rolls back fresh installation when agent publication fails (after write: %s)', async (after) => {
+  it.each([false, true])('rolls back fresh installation when skill publication fails (after write: %s)', async (after) => {
     const root = await home();
     await writeFile(join(root, 'keep.txt'), 'user');
-    fault.suffix = '/backend.toml'; fault.after = after;
+    fault.suffix = '/worker/SKILL.md'; fault.after = after;
     await expect(install(['codex'], { home: root })).rejects.toThrow('injected publication failure');
     expect(await readdir(root)).toEqual(['keep.txt']);
   });
@@ -50,7 +50,7 @@ describe('installation ownership and rollback', () => {
     await activateProfile('first', { home: root });
     const configPath = join(root, '.config/ai-workflow/config.yaml');
     const configBefore = await readFile(configPath);
-    fault.suffix = '/backend.toml'; fault.after = true;
+    fault.suffix = '/.codex/AGENTS.md'; fault.after = true;
     await expect(activateProfile('second', { home: root })).rejects.toThrow('injected publication failure');
     expect(await readFile(configPath)).toEqual(configBefore);
   });
@@ -62,23 +62,12 @@ describe('installation ownership and rollback', () => {
     await install(['codex'], { home: root });
     const configPath = join(root, '.config/ai-workflow/config.yaml');
     expect(await exists(configPath)).toBe(false);
-    fault.suffix = '/backend.toml'; fault.after = true;
+    fault.suffix = '/.codex/AGENTS.md'; fault.after = true;
     await expect(activateProfile('team', { home: root })).rejects.toThrow('injected publication failure');
     expect(await exists(configPath)).toBe(false);
   });
 
-  it('does not activate a profile over an edited agent or report the requested model as installed', async () => {
-    const root = await home();
-    await install(['codex'], { home: root });
-    await mkdir(join(root, '.config/ai-workflow/profiles'), { recursive: true });
-    await writeFile(join(root, '.config/ai-workflow/profiles/team.yaml'), 'version: 1.0.0\nagents:\n  backend:\n    codex: { model: team, reasoning_effort: high }\n');
-    await writeFile(join(root, '.codex/agents/backend.toml'), 'user changes');
-    await expect(activateProfile('team', { home: root })).rejects.toThrow(/modified|conflict|skipped/i);
-    expect(await getActiveProfile(root)).toBeUndefined();
-    expect(await readFile(join(root, '.codex/agents/backend.toml'), 'utf8')).toBe('user changes');
-  });
-
-  it.each([false, true])('AC-015 rolls back every global instruction file, manifest and agent/skill when a global write fails (after write: %s)', async (after) => {
+  it.each([false, true])('AC-015 rolls back every global instruction file, manifest and skill when a global write fails (after write: %s)', async (after) => {
     const root = await home();
     const codexPath = join(root, '.codex/AGENTS.md');
     const codexBytes = 'codex user content\n';
@@ -89,16 +78,11 @@ describe('installation ownership and rollback', () => {
 
     await expect(install(['codex', 'claude', 'opencode'], { home: root })).rejects.toThrow('injected publication failure');
 
-    // codex is processed before the failing opencode write, so its pre-existing
-    // bytes prove rollback of an already-written host, not just the failing path.
     expect(await readFile(codexPath, 'utf8')).toBe(codexBytes);
     expect(await exists(join(root, '.claude/CLAUDE.md'))).toBe(false);
     expect(await exists(join(root, '.config/opencode/AGENTS.md'))).toBe(false);
     expect(await exists(join(root, '.config/ai-workflow/install-manifest.json'))).toBe(false);
-    expect(await exists(join(root, '.agents/skills/planning/SKILL.md'))).toBe(false);
-    expect(await exists(join(root, '.codex/agents/backend.toml'))).toBe(false);
-    expect(await exists(join(root, '.claude/agents/backend.md'))).toBe(false);
-    expect(await exists(join(root, '.config/opencode/agents/backend.md'))).toBe(false);
+    expect(await exists(join(root, '.agents/skills/worker/SKILL.md'))).toBe(false);
   });
 });
 

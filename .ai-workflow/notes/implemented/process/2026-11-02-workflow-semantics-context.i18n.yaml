@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/process/2026-11-02-workflow-semantics-context.md
-2026-11-02-workflow-semantics-context.md: 43acc672a4c5fd9edfe378722180d6a55212cea3
-2026-11-02-workflow-semantics-context.zh.md: 37a915731f9bef94c3ec1aefc0db06ba13e1cb07
+2026-11-02-workflow-semantics-context.md: 99e9acc047bd73f35f5e5451813265eb22c0e20d
+2026-11-02-workflow-semantics-context.zh.md: e016fdb38bdf7d7580c2e55cf954f584cb16b416

@@ -91,13 +91,14 @@ describe('architecture-refactor delivered skill boundaries', () => {
     expect(text).toMatch(/documented contract/i);
   });
 
-  it('AC-005 defines the worktree, one increment per commit through git-operator, class review and the existing-tool guard', async () => {
+  it('AC-005 defines the worktree, one increment per commit through /worker finish and $git-message, class review and the existing-tool guard', async () => {
     const text = await deliveredSkill();
     expect(text).toMatch(/worktree/i);
     expect(text).toMatch(/mandatory|required/i);
     expect(text).toMatch(/one logical increment/i);
     expect(text).toMatch(/per commit/i);
-    expect(text).toContain('git-operator');
+    expect(text).toContain('$git-message');
+    expect(text).toContain('/worker');
     expect(text).toMatch(/independent review/i);
     expect(text).toMatch(/change[- ]class/i);
     expect(text).toMatch(/guard/i);
@@ -145,11 +146,11 @@ describe('architecture-refactor delivered skill boundaries', () => {
     expect(text).toMatch(/residual entropy/i);
     expect(text).toMatch(/stop reason/i);
     expect(text).toMatch(/bounded support request/i);
-    expect(text).toMatch(/missing role|unavailable role/i);
+    expect(text).toMatch(/missing capability|unavailable/i);
     expect(text).toMatch(/unreadable/i);
   });
 
-  it('AC-008 defines primary-only execution, adoption, class routing, planning confirmation and the unchanged boundary', async () => {
+  it('AC-008 defines primary-only execution, adoption, class routing, /worker plan handoff and the unchanged boundary', async () => {
     const text = await deliveredSkill();
     expect(text).toMatch(/primary[^.]{0,40}(?:only|sole)/i);
     expect(text).toMatch(/adopted/i);
@@ -157,12 +158,11 @@ describe('architecture-refactor delivered skill boundaries', () => {
     expect(text).toMatch(/change[- ]class/i);
     expect(text).toMatch(/\bDirect\b/i);
     expect(text).toMatch(/\bPlanned\b/i);
-    expect(text).toMatch(/planning/i);
-    expect(text).toMatch(/confirmation gate|confirm/i);
+    expect(text).toContain('/worker');
+    expect(text).toMatch(/done predicate/i);
     expect(text).toMatch(/worktree/i);
-    expect(text).toContain('git-operator');
-    expect(text).toMatch(/every Git operation[^.]{0,60}git-operator|git-operator[^.]{0,60}(?:every|all)[^.]{0,30}Git/i);
-    expect(text).toMatch(/exact scop/i);
+    expect(text).toMatch(/finish.*playbook/i);
+    expect(text).toMatch(/exact authorized paths/i);
     expect(text).toMatch(/no[^.]{0,40}(?:new|additional)[^.]{0,40}role/i);
     expect(text).toMatch(/permission/i);
     expect(text).toMatch(/review axis/i);

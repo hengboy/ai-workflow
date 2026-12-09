@@ -311,7 +311,7 @@ export async function runProjectGate(input: ProjectGateInput, options: ProjectGa
       return {
         decision: 'allow',
         project: projectRoot,
-        context: `ai-workflow sync: no synchronization check has run for ${projectRoot}. Managed workflow freshness is not verified. A check runs when planning, coding or plan-to-tasks starts via ai-workflow sync-hook --host ${input.host} --phase --project ${doubleQuoted(projectRoot)}.`,
+        context: `ai-workflow sync: no synchronization check has run for ${projectRoot}. Managed workflow freshness is not verified. A check runs when a workflow skill starts via ai-workflow sync-hook --host ${input.host} --phase --project ${doubleQuoted(projectRoot)}.`,
       };
     }
     report = await synchronizeProject({

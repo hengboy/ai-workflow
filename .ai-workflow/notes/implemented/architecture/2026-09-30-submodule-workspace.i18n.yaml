@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/architecture/2026-09-30-submodule-workspace.md
-2026-09-30-submodule-workspace.md: b4e88fd0b7ffaa98aa3fe8454d91637499e19990
-2026-09-30-submodule-workspace.zh.md: 716a6343a62397c5a4c4b9d412f27abf899b5753
+2026-09-30-submodule-workspace.md: 59dca46ad82808f637eef3a1473118d99ee82c10
+2026-09-30-submodule-workspace.zh.md: 7aebfc9342690f1e26ce2183a86d1e8dd43b0265

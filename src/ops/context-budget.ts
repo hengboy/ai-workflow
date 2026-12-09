@@ -26,27 +26,19 @@ export interface ContextBudgetOptions {
 
 const CONTRACT = '.ai-workflow/AGENTS.md';
 const MEMORY = 'MEMORY.md';
-const CODING_SKILL = 'templates/skills/coding/SKILL.md';
-const REVIEW_REFERENCE = 'templates/skills/coding/references/review.md';
-const WORKSPACE_REFERENCE = 'templates/skills/coding/references/workspace.md';
-const SPEC_REVIEW_AGENT = 'templates/agents/spec-review.md';
-const STANDARDS_REVIEW_AGENT = 'templates/agents/standards-review.md';
 const WORKER_SKILL = 'templates/skills/worker/SKILL.md';
-const WORKER_PLAN_REFERENCE = 'templates/skills/worker/references/plan.md';
-const WORKER_FEATURE_REFERENCE = 'templates/skills/worker/references/feature.md';
-const WORKER_REVIEW_REFERENCE = 'templates/skills/worker/references/review.md';
-const OTHER_ROLES = ['backend', 'frontend', 'test', 'file-explorer', 'researcher', 'documentation-maintainer', 'git-operator'] as const;
-
-function agentFile(role: string): string {
-  return `templates/agents/${role}.md`;
-}
+const WORKER_PLAN = 'templates/skills/worker/references/plan.md';
+const WORKER_SPLIT = 'templates/skills/worker/references/split.md';
+const WORKER_FEATURE = 'templates/skills/worker/references/feature.md';
+const WORKER_WORKSPACE = 'templates/skills/worker/references/workspace.md';
+const WORKER_REVIEW = 'templates/skills/worker/references/review.md';
+const WORKER_FINISH = 'templates/skills/worker/references/finish.md';
 
 const GROUP_FILES: ReadonlyArray<readonly [string, readonly string[]]> = [
-  ['primary', [CONTRACT, MEMORY, CODING_SKILL, REVIEW_REFERENCE, WORKSPACE_REFERENCE]],
-  ['spec-review', [CONTRACT, SPEC_REVIEW_AGENT]],
-  ['standards-review', [CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT]],
-  ['worker', [WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE]],
-  ...OTHER_ROLES.map((role) => [role, [CONTRACT, MEMORY, agentFile(role)]] as const)
+  ['resident', [CONTRACT, MEMORY]],
+  ['primary', [CONTRACT, MEMORY, WORKER_SKILL, WORKER_PLAN, WORKER_SPLIT, WORKER_FEATURE, WORKER_REVIEW, WORKER_FINISH]],
+  ['worker', [WORKER_SKILL, WORKER_PLAN, WORKER_SPLIT, WORKER_FEATURE, WORKER_REVIEW, WORKER_FINISH]],
+  ['workspace', [WORKER_WORKSPACE]],
 ];
 
 function codePointCount(value: string): number {
@@ -115,7 +107,7 @@ function baselineMatches(report: ContextBudgetReport, baseline: ContextBudgetRep
   });
 }
 
-/** Count fixed context groups in Unicode code points and optionally attach baseline deltas. */
+/** Count fixed v1.0 context groups in Unicode code points and optionally attach baseline deltas. */
 export async function computeContextBudget(project: string, options: ContextBudgetOptions = {}): Promise<ContextBudgetReport> {
   const counts = new Map<string, number>();
   const count = async (path: string): Promise<number> => {

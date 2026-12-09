@@ -15,7 +15,7 @@ Status: implemented
 - `ai-workflow plan pairing --plan <目录>` 校验并记录配对。无 flag 时为只读校验，返回 `{ "valid": true, "errors": [] }`，失败时非零退出且不写任何文件；`--list` 逐份报告 `missing`、`out-of-sync` 或 `ok` 且永远退出 0；`--write` 接受 `<doc>.md`、`<doc>.zh.md`、`<doc>.i18n.yaml` 或裸的 `spec`、`plan`、`task-NNN-slug` slug，先全量预检每个显式选择的文档，任一选择不完整就不写任何记录，而 `--write --all` 只记录完整配对并跳过不完整配对。
 - `ai-workflow plan validate --plan <目录>` 同时强制三件套——`.zh.md` 与 `.i18n.yaml` 伴生文件、精确切换器、镜像结构与等于当前字节的记录哈希——同时保留其 `plan_id`、计数与摘要检查及其不变的成功 JSON 形状（`valid`、`plan_id`、`digests`）。
 - `readPlan` 与 `readTasks` 强制三件套，任务枚举只把 `task-NNN-slug.md` 视为主文档；没有匹配主文档的 `.zh.md` 或 `.i18n.yaml` 是孤儿并报错。
-- 没有任何配置选择规划产物的语言：`output_language` 随后由 2026-09-18 的[移除 output_language 记录](../simplification/2026-09-18-remove-output-language.md)整体移除。notes 与规划产物始终是完整的双语三件套，且没有任何配置项选择它们的语言。
+- 没有任何配置选择规划产物的语言：`output_language` 随后由 2026-09-18 的[移除 output_language 记录](../../archived/simplification/2026-09-18-remove-output-language.md)整体移除。notes 与规划产物始终是完整的双语三件套，且没有任何配置项选择它们的语言。
 - 实现复用 `src/notes/pairing.ts` 中的 notes 配对原语，并新增 `src/workflow/pairing.ts` 承载计划专用的记录、枚举与校验路径。
 
 ## Alternatives considered

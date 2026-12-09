@@ -108,23 +108,6 @@ describe('task surface routing', () => {
     }
   });
 
-  it('documents the surface routing table in the coding skill', async () => {
-    const coding = (await readFile(packagePath('templates', 'skills', 'coding', 'SKILL.md'), 'utf8')).replace(/\s+/g, ' ');
-    const route = (surface: string, role: string): RegExp =>
-      new RegExp(`\`?${surface}\`?\\s*(?:→|->|\\|)\\s*${role}`, 'i');
-
-    expect(coding).toMatch(/## Surface routing/i);
-    expect(coding).toMatch(route('backend', 'Backend Developer'));
-    expect(coding).toMatch(route('frontend', 'Frontend Developer'));
-    expect(coding).toMatch(route('research', 'Researcher'));
-    expect(coding).toMatch(route('documentation', 'Documentation Maintainer'));
-    expect(coding).toMatch(
-      /`?cross-stack`?\s*(?:→|->|\|)\s*Backend Developer\b[^.]{0,80}?\bthen\b[^.]{0,80}?Frontend Developer/i,
-    );
-    expect(coding).toMatch(/cross-stack[^.]{0,120}?dependency order/i);
-    expect(coding).toMatch(/empty or unknown[^.]{0,40}?surface[^.]{0,40}?(?:fail|reject)[^.]{0,40}?before execution/i);
-  });
-
   it('fails plan validate before execution when a task surface is invalid', async () => {
     const root = await temporary();
     const plan = await frozenPlan(root);
@@ -151,16 +134,6 @@ describe('task surface routing', () => {
         expect(text, path).not.toMatch(/task[- _]?worker/i);
       }
     }
-  });
-
-  it('preserves the one-repair gate in implementation and test roles', async () => {
-    const backend = await readFile(packagePath('templates', 'agents', 'backend.md'), 'utf8');
-    const frontend = await readFile(packagePath('templates', 'agents', 'frontend.md'), 'utf8');
-    const test = await readFile(packagePath('templates', 'agents', 'test.md'), 'utf8');
-
-    expect(backend).toMatch(/one repair round is available/i);
-    expect(frontend).toMatch(/one repair round/i);
-    expect(test).toMatch(/one developer repair round/i);
   });
 
   it('rejects a task with a project-root read scope', async () => {

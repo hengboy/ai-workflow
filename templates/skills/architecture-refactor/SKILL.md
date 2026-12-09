@@ -1,6 +1,6 @@
 ---
 name: architecture-refactor
-description: Converge a codebase on one authoritative implementation per concept through ranked, closed refactoring increments.
+description: Converge a codebase on one authoritative implementation per concept through ranked, closed refactoring increments. Use for multi-increment architecture refactoring.
 ---
 
 # Architecture refactor
@@ -34,7 +34,7 @@ A target state derived from an imagined future requirement, a framework fashion 
 
 ## Survey and evidence inventories
 
-Survey through the read-only `file-explorer` role over the authorized target scope, and produce six evidence inventories. Every inventory entry carries exact paths as evidence, and no entry rests on a directory-level impression or an inferred boundary.
+Survey through `ai-workflow context locate` and a read-only reconnaissance brief over the authorized target scope, and produce six evidence inventories. Every inventory entry carries exact paths as evidence, and no entry rests on a directory-level impression or an inferred boundary.
 
 - the architecture map;
 - the dependency graph;
@@ -85,7 +85,7 @@ An increment that adds an adapter beside an old adapter still in use is open, no
 
 Every increment runs inside the mandatory project-local coding worktree at `<project>/.worktrees/<name>` and never edits the project-root tree directly.
 
-Record one logical increment per commit through the `git-operator` sub-agent, with the exact changed paths, the relevant checks and the increment's own rationale.
+Record one logical increment per commit via the `/worker` `finish` playbook and `$git-message`, with the exact changed paths, the relevant checks and the increment's own rationale.
 
 Run the independent review that the change class of the increment requires under the project contract, and treat the runtime checks, not a static review verdict, as the delivery gate.
 
@@ -113,9 +113,9 @@ Classify every increment under the project contract and state its change class i
 - an increment that adds a new user-visible capability, a new public interface, a persistent-format or migration change, a cross-module behavior change or a compatibility change is a Planned change;
 - a typo, copy, comment, formatting or test-only adjustment with no observable behavior change is a Mechanical change.
 
-Route a Planned increment through the `planning` skill and its confirmation gate, and end that increment at the contract's planning handoff so a coding session implements the frozen plan. The Direct and Mechanical paths keep their existing implementation, check and commit rules unchanged.
+Route a Planned increment through the `/worker` `plan` playbook and its done predicate, and end that increment at the plan handoff before implementation. The Direct and Mechanical paths keep their existing implementation, check and commit rules unchanged.
 
-Every Git operation is delegated to the `git-operator` sub-agent, including inspection, worktree lifecycle, commits and integration. Edit only exact scopes, with no directory, wildcard or inferred path. This skill adds no new role, no new permission, no new contract rule, no new review axis, no new gate and no new command.
+Perform Git operations (inspection, worktree lifecycle, commits and integration) through the `/worker` `finish` playbook with exact authorized paths only, with no directory, wildcard or inferred path. This skill adds no new role, no new permission, no new contract rule, no new review axis, no new gate and no new command.
 
 ## Autonomy and stops
 
@@ -127,7 +127,7 @@ After each delivered increment, continue with the next independent Direct increm
 
 Stop at the budget, at convergence when no candidate still reduces total complexity, at a pending-only remainder where every remaining candidate depends on a pending decision, at an unresolved blocker, or at a planning handoff with no independent Direct candidate left. Report the exact stop reason in every case.
 
-When a required role is missing on the current host, or a supplied source is unreadable or contradictory, stop before any edit with a bounded support request naming the missing role or the exact source path.
+When a required capability is unavailable on the current host, or a supplied source is unreadable or contradictory, stop before any edit with a bounded support request naming the missing capability or the exact source path.
 
 ## Program acceptance
 
@@ -158,4 +158,4 @@ Return one final report with:
 - the next candidates;
 - any planning handoff;
 - the exact stop reason;
-- a bounded support request for a missing required role or an unreadable or contradictory source, when one occurred.
+- a bounded support request for a missing required capability or an unreadable or contradictory source, when one occurred.

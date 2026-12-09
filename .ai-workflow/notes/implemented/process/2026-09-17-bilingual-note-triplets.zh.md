@@ -13,7 +13,7 @@ Status: implemented
 - 每篇 note 在同一目录下是三个同级文件：英文 `{topic}.md`、中文 `{topic}.zh.md` 与 `{topic}.i18n.yaml` 一致性记录。两种语言地位平等，必须表达同一含义。
 - 两个正文都保留英文结构性元素——`# Agent Note:` 前缀、段落标题、字段名、`Status` 及其取值、路径与日期——只翻译正文。在头部块之后、`## Problem` 之前，英文正文带有标签为 `中文` 的切换行并链接到 `{topic}.zh.md`，中文正文带有标签为 `English` 的切换行并链接到 `{topic}.md`。
 - `<topic>.i18n.yaml` 包含一段头注释和恰好两行，把每一侧的 basename 映射到上次确认一致时记录的 git blob hash。该 hash 是 git blob SHA-1（`sha1("blob <length>\0" + bytes)`），直接计算而不调用 git。
-- 三件套是无条件的：没有任何配置选择 notes 或规划产物的语言，两个产物族始终都写成完整的双语三件套；`output_language` 键随后由 2026-09-18 的[移除 output_language 记录](../simplification/2026-09-18-remove-output-language.md)整体移除，见[规划产物三件套记录](./2026-09-17-bilingual-planning-artifacts.md)。
+- 三件套是无条件的：没有任何配置选择 notes 或规划产物的语言，两个产物族始终都写成完整的双语三件套；`output_language` 键随后由 2026-09-18 的[移除 output_language 记录](../../archived/simplification/2026-09-18-remove-output-language.md)整体移除，见[规划产物三件套记录](./2026-09-17-bilingual-planning-artifacts.md)。
 - `ai-workflow notes list` 报告每篇 active note 的英文正文；`ai-workflow notes validate` 额外校验三件套完整性、语言切换行、镜像的标题/代码/表格/列表/链接签名、已记录 hash、active 链接与归档完整性；`ai-workflow notes pairing` 校验配对，`--list` 报告 `missing`、`out-of-sync` 或 `ok`，`--write <note>` 或 `--write --all` 记录当前字节。
 - 归档封存把每个归档三件套的三个产物都登记进 `archived/manifest.json`，校验要求归档产物与清单条目一一对应。
 - 随产品发布的 `templates/project/notes/README.md` 治理、`documentation-maintainer` 角色、`MEMORY.md` 与 `README.md` 在同一变更内描述同一套三件套契约。

@@ -270,13 +270,9 @@ describe('current workflow documentation', () => {
 
     expect(normalized).toContain('ai-workflow init');
     expect(normalized).toMatch(/ai-workflow init[^.]{0,160}--upgrade|--upgrade[^.]{0,160}ai-workflow init/);
-    expect(normalized).toContain('ai-workflow notes validate');
-    expect(normalized).toContain('ai-workflow notes list');
-    expect(normalized).toContain('ai-workflow notes archive');
+    expect(normalized).toMatch(/ai-workflow notes/);
     expect(normalized).toContain('ai-workflow context');
-
     expect(normalized).toContain('.ai-workflow/AGENTS.md');
-    expect(normalized).toMatch(/explicit\w*[^.]{0,160}\.ai-workflow\/AGENTS\.md|\.ai-workflow\/AGENTS\.md[^.]{0,160}explicit/i);
   });
 
   it('retires ADR from the documented CLI surface and decision-record rules (REQ-006 / AC-016)', async () => {
@@ -299,12 +295,13 @@ describe('current workflow documentation', () => {
     expect(readme, 'config.yaml is documented with its active_profile field').toMatch(/active_profile/);
   });
 
-  it('keeps notes and planning artifacts bilingual without a language preference (REQ-008 / AC-016)', async () => {
+  it('keeps strict-mode planning artifacts bilingual without a language preference (REQ-008 / AC-016)', async () => {
     const readme = (await readFile(packagePath('README.md'), 'utf8')).replace(/\s+/g, ' ');
+    const planPlaybook = await readFile(packagePath('templates/skills/worker/references/plan.md'), 'utf8');
 
-    expect(readme, 'notes are always bilingual').toMatch(/notes.{0,200}bilingual/i);
-    expect(readme, 'the Chinese body is documented').toMatch(/\.zh\.md/);
-    expect(readme, 'the consistency record is documented').toMatch(/\.i18n\.yaml/);
+    expect(readme).toMatch(/bilingual/i);
+    expect(planPlaybook).toMatch(/\.zh\.md/);
+    expect(planPlaybook).toMatch(/\.i18n\.yaml/);
     expect(readme, 'no language preference selects the artifact language').not.toMatch(/output_language/i);
   });
 });

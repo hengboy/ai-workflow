@@ -1,7 +1,5 @@
-import { readFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import { exists } from '../utils/fs.js';
-import { packagePath } from '../utils/schema.js';
 
 export type ReviewAxis = 'spec' | 'standards';
 export type ReviewMode = 'initial' | 'recheck';
@@ -34,24 +32,87 @@ export interface ReviewPacketRequest {
 
 export interface ReviewPacketResult { packet: string }
 
-const referencePath = packagePath('templates/skills/coding/references/review.md');
+const PACKET_TEMPLATES: Record<string, readonly string[]> = {
+  'Spec initial': [
+    'role: spec-review',
+    'mode: initial',
+    'purpose: <delivery or repository-local finalization>',
+    'repository: <absolute repository path>',
+    'contract: <absolute project contract path>',
+    'requirements: <absolute frozen requirement paths and version anchors>',
+    'requirement_scope: <all assigned requirement and AC references>',
+    'base_commit: <verified full delivery-base SHA>',
+    'head_commit: <verified full checked-head SHA>',
+    'raw_diff: <absolute complete delivery-diff path>',
+    'source_blobs: <absolute immutable source-context paths at the named commits>',
+    'committed_tests: <absolute immutable test-source paths>',
+    'instruction: Independently map every assigned AC to code and test source. Continue after a blocker and report all concrete gaps and unreviewed coverage. Return the exact range, AC evidence, verdict, findings and precise missing material. Runtime success is outside this static verdict.',
+  ],
+  'Standards initial': [
+    'role: standards-review',
+    'mode: initial',
+    'purpose: <delivery or repository-local finalization>',
+    'repository: <absolute repository path>',
+    'contract: <absolute project contract path>',
+    'memory: <absolute MEMORY path and version anchor>',
+    'note_standards: <absolute applicable note-governance paths and version anchors>',
+    'base_commit: <verified full delivery-base SHA>',
+    'head_commit: <verified full checked-head SHA>',
+    'changed_paths: <exact authorized changed paths including rename endpoints>',
+    'raw_diff: <absolute complete delivery-diff path>',
+    'source_blobs: <absolute immutable source-context paths at the named commits>',
+    'test_reports: <absolute relevant reports with commands, exit codes and checked version>',
+    'instruction: Complete every applicable standards and code-review dimension, continuing after a blocker. Report supported reachable triggers, observable impact, cited expected behavior, all concrete findings and unreviewed coverage. A passing test report is evidence to examine, never a requested verdict.',
+  ],
+  'Spec recheck': [
+    'role: spec-review',
+    'mode: recheck',
+    'purpose: <delivery or repository-local finalization>',
+    'repository: <absolute repository path>',
+    'contract: <absolute project contract path>',
+    'requirements: <absolute frozen requirement paths and unchanged version anchors>',
+    'requirement_scope: <affected requirement and AC references>',
+    'base_commit: <verified full original delivery-base SHA>',
+    'previous_head: <verified full immediately preceding reviewed-head SHA>',
+    'head_commit: <verified full checked repair-head SHA>',
+    'raw_diff: <absolute complete base-to-head delivery-diff path>',
+    'repair_diff: <absolute previous-head-to-head repair-diff path>',
+    'repair_scope: <exact repaired paths, symbols and affected caller paths>',
+    'source_blobs: <absolute necessary source paths at base, previous head and head>',
+    'committed_tests: <absolute immutable test-source paths>',
+    'instruction: Independently evaluate each affected AC and reachable repair effects. Return AC-to-code evidence and satisfied, gap or material-missing outcomes. Compare any gap with the previous head and report present-at-previous-head, repair-introduced or unknown with evidence. Report incidentally discovered real gaps and their scope relationship without starting a new full review.',
+  ],
+  'Standards recheck': [
+    'role: standards-review',
+    'mode: recheck',
+    'purpose: <delivery or repository-local finalization>',
+    'repository: <absolute repository path>',
+    'contract: <absolute project contract path>',
+    'memory: <absolute MEMORY path and applicable version anchor>',
+    'note_standards: <absolute affected note-governance paths and version anchors>',
+    'base_commit: <verified full original delivery-base SHA>',
+    'previous_head: <verified full immediately preceding reviewed-head SHA>',
+    'head_commit: <verified full checked repair-head SHA>',
+    'original_findings: <finding labels, factual triggers, cited standards and raw evidence references>',
+    'raw_diff: <absolute complete base-to-head delivery-diff path>',
+    'repair_diff: <absolute previous-head-to-head repair-diff path>',
+    'repair_scope: <exact repaired paths, symbols and affected caller paths>',
+    'source_blobs: <absolute necessary source paths at base, previous head and head>',
+    'test_reports: <absolute fresh reports with commands, exit codes and checked version>',
+    'instruction: Verify each assigned finding and repair impact using current evidence, never a claimed fix. Return closed, unresolved or material-missing dispositions. Classify new observations as present-at-previous-head, repair-introduced or unknown with concrete supported triggers. Report incidentally discovered real defects without starting a new full review.',
+  ],
+};
 
 function headingFor(axis: ReviewAxis, mode: ReviewMode): string {
   if (axis === 'spec') return mode === 'initial' ? 'Spec initial' : 'Spec recheck';
   return mode === 'initial' ? 'Standards initial' : 'Standards recheck';
 }
 
-/** Read the fenced packet body from the shipped review reference, preserving its line order. */
-async function readTemplate(heading: string): Promise<string[]> {
-  const reference = await readFile(referencePath, 'utf8');
-  const headingIndex = reference.indexOf(`## ${heading}`);
-  if (headingIndex < 0) throw new Error(`Review reference is missing the ${heading} packet`);
-  const fenceStart = reference.indexOf('```text', headingIndex);
-  if (fenceStart < 0) throw new Error(`Review reference is missing the ${heading} packet fence`);
-  const bodyStart = reference.indexOf('\n', fenceStart) + 1;
-  const bodyEnd = reference.indexOf('```', bodyStart);
-  if (bodyEnd < 0) throw new Error(`Review reference is missing the ${heading} packet fence end`);
-  return reference.slice(bodyStart, bodyEnd).replace(/\n$/, '').split('\n');
+/** Return the built-in packet lines for the requested axis and mode. */
+function readTemplate(heading: string): readonly string[] {
+  const lines = PACKET_TEMPLATES[heading];
+  if (lines === undefined) throw new Error(`Review template is missing the ${heading} packet`);
+  return lines;
 }
 
 function assertChoice(value: string, allowed: readonly string[], label: string): void {
@@ -188,7 +249,7 @@ async function prepare(request: ReviewPacketRequest): Promise<Record<string, str
 /** Render one review packet from the supplied fields without deciding any review outcome. */
 export async function renderReviewPacket(request: ReviewPacketRequest): Promise<ReviewPacketResult> {
   const values = await prepare(request);
-  const lines = await readTemplate(headingFor(request.axis, request.mode));
+  const lines = readTemplate(headingFor(request.axis, request.mode));
   const packet = lines.map((line) => {
     const match = /^([a-z_]+): (<.*>)$/.exec(line);
     if (match === null) return line;

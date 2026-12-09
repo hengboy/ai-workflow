@@ -9,7 +9,7 @@ description: Synchronize an existing ai-workflow adoption's managed workflow ins
 
 Refresh managed workflow instructions from upstream only on an explicit user request for a project already containing `.ai-workflow/`. First adoption, installer setup, host reinstallation and a repo-wide upgrade stay with the setup-ai-workflow skill; a project with no existing adoption cannot be synchronized into existence and needs explicit user-authorized ordinary initialization.
 
-Automatic synchronization runs once at each planning, coding or plan-to-tasks skill session start via `--phase --project <actual-root>`, stores the complete result for the actual root outside the project, and serves every later native host event from that stored per-root result with no source request. This manual skill performs a fresh, cache-independent synchronization and never replaces the stored gate decision. Do not start the automatic check here.
+Automatic synchronization runs once when a workflow skill session starts via `--phase --project <actual-root>`, stores the complete result for the actual root outside the project, and serves every later native host event from that stored per-root result with no source request. This manual skill performs a fresh, cache-independent synchronization and never replaces the stored gate decision. Do not start the automatic check here.
 
 ## Project context
 
@@ -65,7 +65,7 @@ The `ai-workflow sync-hook` entry has three output shapes:
 | Claude Code and Codex stdin gates | Host-native `systemMessage`; `hookSpecificOutput` with `hookEventName`, `additionalContext`, plus `permissionDecision`/`permissionDecisionReason` on a `PreToolUse` deny. A `UserPromptSubmit` block has top-level `decision: block` with `reason`. These gates never expose raw `allow`/`deny`/`skip`. |
 | Antigravity stdin gate | Consumes camelCase `hookEventName` (`SessionStart`, `PreInvocation`, `PreToolUse`), `conversationId`, `cwd` and optional `invocationNum` or `toolCall`. `allow` injects `injectSteps.systemMessage` on `SessionStart` and on `PreInvocation` only when `invocationNum` is omitted or `0`, and `{}` above that; `deny` returns `injectSteps.errorMessage` with `terminationBehavior: "terminate"` on `PreInvocation` and `{"decision":"deny","reason":...}` on `PreToolUse`; every permitted or skipped `PreToolUse` writes zero bytes rather than `{}` or `{"decision":"allow"}`, because `{}` reads as a denial and `{"decision":"allow"}` bypasses user permission prompts. This gate never exposes raw `allow`/`deny`/`skip`. |
 
-`authority_ref` is a path-and-digest notice with the absolute contract path, its `sha256:` digest and byte count; it is not a complete contract injection and not the contract body, so the gate does not replay the full contract and every role explicitly reads the contract before ordinary work.
+`authority_ref` is a path-and-digest notice with the absolute contract path, its `sha256:` digest and byte count; it is not a complete contract injection and not the contract body, so the gate does not replay the full contract and every participating agent explicitly reads the contract before ordinary work.
 
 Never run `sync-hook --host <host>` by hand without the host payload on stdin. Every handled form exits 0 even on a deny; follow the host protocol rather than that exit code.
 

@@ -46,15 +46,15 @@ function field(packet: string, name: string): string {
   return (line as string).slice(name.length + 2);
 }
 
+const EXPECTED_INSTRUCTIONS: Record<string, string> = {
+  'Spec initial': 'Independently map every assigned AC to code and test source. Continue after a blocker and report all concrete gaps and unreviewed coverage. Return the exact range, AC evidence, verdict, findings and precise missing material. Runtime success is outside this static verdict.',
+  'Standards initial': 'Complete every applicable standards and code-review dimension, continuing after a blocker. Report supported reachable triggers, observable impact, cited expected behavior, all concrete findings and unreviewed coverage. A passing test report is evidence to examine, never a requested verdict.',
+  'Spec recheck': 'Independently evaluate each affected AC and reachable repair effects. Return AC-to-code evidence and satisfied, gap or material-missing outcomes. Compare any gap with the previous head and report present-at-previous-head, repair-introduced or unknown with evidence. Report incidentally discovered real gaps and their scope relationship without starting a new full review.',
+  'Standards recheck': 'Verify each assigned finding and repair impact using current evidence, never a claimed fix. Return closed, unresolved or material-missing dispositions. Classify new observations as present-at-previous-head, repair-introduced or unknown with concrete supported triggers. Report incidentally discovered real defects without starting a new full review.',
+};
+
 async function templateInstruction(heading: string): Promise<string> {
-  const reference = await readFile(packagePath('templates/skills/coding/references/review.md'), 'utf8');
-  const start = reference.indexOf(`## ${heading}`);
-  const fenceStart = reference.indexOf('```text', start);
-  const bodyStart = reference.indexOf('\n', fenceStart) + 1;
-  const bodyEnd = reference.indexOf('```', bodyStart);
-  const body = reference.slice(bodyStart, bodyEnd);
-  const line = body.split('\n').find((entry) => entry.startsWith('instruction: '));
-  return line ? line.slice('instruction: '.length) : '';
+  return EXPECTED_INSTRUCTIONS[heading] ?? '';
 }
 
 interface Fixture {

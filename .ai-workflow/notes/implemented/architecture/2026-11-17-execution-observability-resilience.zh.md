@@ -33,9 +33,9 @@ Status: implemented
 - 操作者读取一个本地叠加层即可得知当前运行状态、进行中的任务与阶段、已记录的验证、评审与交付证据、失败类别与恢复决定，而权威记录仍然回答计划是否开始或结束以及何时开始结束。分析字段补充各阶段墙钟时长、累计评审时长、修复轮次、集成失败率与每个已接受任务的成本，全部只读地派生自已存储的证据。
 - 遥测写入失败打印警告，绝不阻塞检查点、交付或状态门禁，绝不自行重试，也绝不重新提交，因此降级存储表现为可见上下文，而不是被改变的权威字节或退出码。
 - 交付、工作区就绪与验收门禁保留其原有证据要求，因此叠加层的值只是说明性的，任何运行状态都不授权记录、检查点、交付或验收决定的转换。
-- 本记录部分取代[实施记录](../process/2026-09-22-plan-implementation-record.md)：该记录保留其格式、时间戳、两个状态与唯一权威，通过独立的 execution 命令组回答其早先的“不新增 CLI 子命令”备选方案，并在此获得叠加层事实。
-- 本记录部分取代[工作区编码编排记录](../feature/2026-10-09-workspace-coding-orchestration.md)：该记录保留其激活、worktree、检查点、交付屏障与评审决定，仅把其“无额外运行状态”的事实替换为权威记录之旁的按仓库执行遥测。
+- 本记录部分取代[实施记录](../../archived/process/2026-09-22-plan-implementation-record.md)：该记录保留其格式、时间戳、两个状态与唯一权威，通过独立的 execution 命令组回答其早先的“不新增 CLI 子命令”备选方案，并在此获得叠加层事实。
+- 本记录部分取代[工作区编码编排记录](../../archived/feature/2026-10-09-workspace-coding-orchestration.md)：该记录保留其激活、worktree、检查点、交付屏障与评审决定，仅把其“无额外运行状态”的事实替换为权威记录之旁的按仓库执行遥测。
 - 本记录部分取代[工作流语义记录](../process/2026-11-02-workflow-semantics-context.md)：该记录保留每个早先的状态域及其理由，并新增执行状态域，包含运行状态、事件与检查点证据以及降级遥测。
-- 没有任何 active 记录被全部取代：[子模块工作区记录](./2026-09-30-submodule-workspace.md)、[工作区执行一致性记录](../bug-fix/2026-10-08-workspace-execution-consistency.md)与[实施记录时间戳记录](../process/2026-09-23-implementation-record-utc-offset.md)保留其边界、单记录与时区决定，且其当前执行事实指向本记录。
+- 没有任何 active 记录被全部取代：[子模块工作区记录](./2026-09-30-submodule-workspace.md)、[工作区执行一致性记录](../../archived/bug-fix/2026-10-08-workspace-execution-consistency.md)与[实施记录时间戳记录](../../archived/process/2026-09-23-implementation-record-utc-offset.md)保留其边界、单记录与时区决定，且其当前执行事实指向本记录。
 - 已安装的宿主技能、代理提示词与重建后的 CLI 只有在下一次宿主安装或 profile 激活后才携带该行为，因此采用项目在该 rollout 之后的下一次真实实施中才会观察到叠加层。
 - 边界记录器与五项运行时效率分析扩展本叠加层而不替换它，其决定理由记录于[Swarm 原则记录](../process/2026-11-27-swarm-principles-observability-and-verification-tasks.md)。

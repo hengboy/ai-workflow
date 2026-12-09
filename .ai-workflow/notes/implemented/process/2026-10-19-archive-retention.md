@@ -27,5 +27,5 @@ The one-time migration that moved the retired ADR files into Agent Notes deliber
 
 - `ai-workflow notes list` reports only the records that still guide current work, while `ai-workflow notes list --archived` reports the two spent ADR-era records as sealed history.
 - The archived localize and migrate records are frozen: their bytes and the archive date are protected by the archive manifest, and their outbound links are no longer repaired.
-- The active inbound links in [remove the output_language configuration](../simplification/2026-09-18-remove-output-language.md) and [project contract and Agent Notes replacement](./2026-09-16-project-contract-and-agent-notes.md) point at the archived paths, so an active reader resolves each historical reference.
+- The active inbound links in [remove the output_language configuration](../../archived/simplification/2026-09-18-remove-output-language.md) and [project contract and Agent Notes replacement](./2026-09-16-project-contract-and-agent-notes.md) point at the archived paths, so an active reader resolves each historical reference.
 - The two records kept active continue to explain their current mechanisms, so future work on derived projections and user-level entry ownership still has a reachable rationale.

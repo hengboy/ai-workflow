@@ -1,6 +1,6 @@
 ---
 name: git-message
-description: Generate a precise Conventional Commit message from an authorized change scope and verified diff, without performing Git mutations.
+description: Generate a precise Conventional Commit message from an authorized change scope and verified diff, without performing Git mutations. Use when drafting a commit message.
 ---
 
 # Git Message
@@ -31,4 +31,4 @@ Read [the commit message template](references/commit-message.md) when a body or 
 ## Selection and output
 
 1. Compare the requested outcome with the actual changed paths and diff.
-2. Apply the message contract and return only the proposed message plus a concise mapping from its claims to changed paths for the Git Operator to verify before committing.
+2. Apply the message contract and return only the proposed message plus a concise mapping from its claims to changed paths for verification before committing.

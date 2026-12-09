@@ -35,10 +35,10 @@ Status: implemented
 - 早期记录中的历史 60% 与 35,107 码点测量作为历史保留，不再是验收门槛；当前完整性由保留的不同义务、副本一致性与条件内容检查。
 - 已交付内容、安装与 CLI 检查是静态证据。它们不确立三宿主原生合规、运行时修复或已测得的上下文或性能提升。
 - Partial supersession: [Portable prompt transport and deterministic document maintenance](./2026-10-19-prompt-context-transport.md) 保留其报告契约、路径传输与仅重绘决策；本记录仅用无配额完整性与角色限定上下文取代其 60% 紧凑契约事实、其隐含的普遍导航传输事实及其角色加载事实。
-- Partial supersession: [Orchestrator context boundaries in delegated coding](./2026-10-17-orchestrator-context-boundaries.md) 保留其证据、主动重建与检查点边界决策；本记录仅用角色限定获取取代其两份导航文件的传输事实。
-- Partial supersession: [Fresh sub-agent sessions for completed roles](./2026-10-14-fresh-subagent-sessions.md) 保留其已完成会话边界与新会话理由；本记录仅用角色矩阵与有界导航条目取代其两份导航文件的上下文清单。
-- Partial supersession: [Skill and sub-agent prompt deduplication with a mandatory tone](./2026-10-18-skill-prompt-deduplication.md) 保留其重复簇、等价与强制语气决策；本记录把其行数与百分比测量标记为历史且非当前门槛。
-- No-supersession: [Review boundaries and repair](./2026-10-14-review-boundaries-and-repair.md) 保留其独立的分流、聚合修复、复验与集成决策；本记录应用已发布的状态语义，不取代该策略。
-- No-supersession: [Standards code review](./2026-11-02-standards-code-review.md) 保留其已交付代码判断、严重度映射与只读边界；本记录不取代该轴。
-- No-supersession: [Workspace session handoff after Planning and splitting](../bug-fix/2026-10-08-workspace-session-handoff.md) 保留其条件式交接与分发所有权；本记录不取代该交接。
+- Partial supersession: [Orchestrator context boundaries in delegated coding](../../archived/process/2026-10-17-orchestrator-context-boundaries.md) 保留其证据、主动重建与检查点边界决策；本记录仅用角色限定获取取代其两份导航文件的传输事实。
+- Partial supersession: [Fresh sub-agent sessions for completed roles](../../archived/process/2026-10-14-fresh-subagent-sessions.md) 保留其已完成会话边界与新会话理由；本记录仅用角色矩阵与有界导航条目取代其两份导航文件的上下文清单。
+- Partial supersession: [Skill and sub-agent prompt deduplication with a mandatory tone](../../archived/process/2026-10-18-skill-prompt-deduplication.md) 保留其重复簇、等价与强制语气决策；本记录把其行数与百分比测量标记为历史且非当前门槛。
+- No-supersession: [Review boundaries and repair](../../archived/process/2026-10-14-review-boundaries-and-repair.md) 保留其独立的分流、聚合修复、复验与集成决策；本记录应用已发布的状态语义，不取代该策略。
+- No-supersession: [Standards code review](../../archived/process/2026-11-02-standards-code-review.md) 保留其已交付代码判断、严重度映射与只读边界；本记录不取代该轴。
+- No-supersession: [Workspace session handoff after Planning and splitting](../../archived/bug-fix/2026-10-08-workspace-session-handoff.md) 保留其条件式交接与分发所有权；本记录不取代该交接。
 - 执行状态域由[执行可观测性叠加层记录](../architecture/2026-11-17-execution-observability-resilience.md)中由程序拥有的执行叠加层交付，该记录仅通过新增该域部分取代本记录；每个早先的域、其所有者与证据保持当前。

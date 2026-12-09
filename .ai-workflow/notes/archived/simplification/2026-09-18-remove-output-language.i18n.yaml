@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/simplification/2026-09-18-remove-output-language.md
+2026-09-18-remove-output-language.md: e059f1e7ebeb37dd5718720ed3f718621ae4157d
+2026-09-18-remove-output-language.zh.md: 1e5ff76a4b74d401edc25421c76910748e0603a7

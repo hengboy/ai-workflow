@@ -189,7 +189,7 @@ describe('native synchronization deployment lifecycle', () => {
         expect(entry.warnings.some((warning) => /host-scoped.*skill/i.test(warning))).toBe(false);
       }
       expect(await realpath(join(home, '.claude/skills'))).toBe(await realpath(join(home, '.agents/skills')));
-      expect(await exists(join(home, '.agents/skills/coding/SKILL.md'))).toBe(true);
+      expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(true);
       expect(await exists(join(home, '.codex/skills'))).toBe(false);
       expect(await exists(join(home, '.config/opencode/skills'))).toBe(false);
       expect(await exists(join(home, '.agents/skills/.backups'))).toBe(false);
@@ -540,7 +540,7 @@ const agAgentsRelative = '.gemini/AGENTS.md';
 const agManifestRelative = '.config/ai-workflow/install-manifest.json';
 const contractBegin = '<!-- ai-workflow:begin -->';
 const contractEnd = '<!-- ai-workflow:end -->';
-const managedIncludeOnly = ['agent-text-audit', 'architecture-refactor', 'coding', 'deep-research', 'git-message', 'plan-to-tasks', 'planning', 'setup-ai-workflow', 'switch-profile', 'sync-ai-workflow', 'worker'];
+const managedIncludeOnly = ['agent-text-audit', 'architecture-refactor', 'deep-research', 'git-message', 'setup-ai-workflow', 'switch-profile', 'sync-ai-workflow', 'worker'];
 
 interface SkillEntry { path?: string; include_only?: string[]; [key: string]: unknown }
 interface SkillsFile { entries: SkillEntry[]; inherits?: unknown; [key: string]: unknown }

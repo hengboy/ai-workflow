@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/process/2026-09-25-task-execution-order.md
+2026-09-25-task-execution-order.md: cf8af2b3d2f765b322a6ef32686375f91b54cff2
+2026-09-25-task-execution-order.zh.md: 5e1da616f038a74bd060ea7c4dbd03d008ac4f46

@@ -7,23 +7,11 @@ import { computeContextBudget } from '../../src/ops/context-budget.js';
 import { changedPaths, snapshotTree, temporary } from '../helpers.js';
 
 /**
- * Context budget public contract:
+ * Context budget public contract (v1.0):
  *
- *   computeContextBudget(project: string, options?: { baseline?: string }): Promise<{
- *     groups: Array<{
- *       id: string;                 // sorted group ids
- *       code_points: number;
- *       baseline_code_points?: number;
- *       delta?: number;
- *       files: Array<{ path: string; code_points: number; baseline_code_points?: number; delta?: number }>;
- *     }>;
- *   }>
- *
- * Groups: `primary` (contract, MEMORY.md, coding skill, review and workspace references),
- * `spec-review` (contract and its agent, never MEMORY.md), `standards-review` (contract,
- * MEMORY.md and its agent), `worker` (worker skill and its plan, feature and review
- * playbooks), and one group per other role agent (contract, MEMORY.md and that agent).
- * Counts are Unicode code points, never UTF-16 units or bytes.
+ * Groups: `resident` (contract, MEMORY.md), `primary` (contract, MEMORY.md, worker skill and
+ * its core playbooks), `worker` (worker skill and its core playbooks), and `workspace`
+ * (on-demand workspace playbook). Counts are Unicode code points, never UTF-16 units or bytes.
  * Groups and files are sorted; `--json` prints this structure. A baseline is the same
  * structure. A missing or unreadable baseline throws
  * `Context budget baseline is not readable: <path>`; malformed JSON or shape throws
@@ -39,44 +27,31 @@ afterEach(async () => {
 
 const CONTRACT = '.ai-workflow/AGENTS.md';
 const MEMORY = 'MEMORY.md';
-const CODING_SKILL = 'templates/skills/coding/SKILL.md';
-const REVIEW_REFERENCE = 'templates/skills/coding/references/review.md';
-const WORKSPACE_REFERENCE = 'templates/skills/coding/references/workspace.md';
-const SPEC_REVIEW_AGENT = 'templates/agents/spec-review.md';
-const STANDARDS_REVIEW_AGENT = 'templates/agents/standards-review.md';
 const WORKER_SKILL = 'templates/skills/worker/SKILL.md';
-const WORKER_PLAN_REFERENCE = 'templates/skills/worker/references/plan.md';
-const WORKER_FEATURE_REFERENCE = 'templates/skills/worker/references/feature.md';
-const WORKER_REVIEW_REFERENCE = 'templates/skills/worker/references/review.md';
-const OTHER_ROLES = ['backend', 'frontend', 'test', 'file-explorer', 'researcher', 'documentation-maintainer', 'git-operator'] as const;
+const WORKER_PLAN = 'templates/skills/worker/references/plan.md';
+const WORKER_SPLIT = 'templates/skills/worker/references/split.md';
+const WORKER_FEATURE = 'templates/skills/worker/references/feature.md';
+const WORKER_WORKSPACE = 'templates/skills/worker/references/workspace.md';
+const WORKER_REVIEW = 'templates/skills/worker/references/review.md';
+const WORKER_FINISH = 'templates/skills/worker/references/finish.md';
 
 const FILES: ReadonlyArray<readonly [string, string]> = [
   [CONTRACT, 'contract 😀\n'],
   [MEMORY, 'memory\n'],
-  [CODING_SKILL, 'coding skill\n'],
-  [REVIEW_REFERENCE, 'review reference\n'],
-  [WORKSPACE_REFERENCE, 'workspace reference\n'],
-  [SPEC_REVIEW_AGENT, 'spec review agent\n'],
-  [STANDARDS_REVIEW_AGENT, 'standards review agent\n'],
   [WORKER_SKILL, 'worker skill\n'],
-  [WORKER_PLAN_REFERENCE, 'worker plan reference\n'],
-  [WORKER_FEATURE_REFERENCE, 'worker feature reference\n'],
-  [WORKER_REVIEW_REFERENCE, 'worker review reference\n'],
-  [join('templates/agents', 'backend.md'), 'backend agent\n'],
-  [join('templates/agents', 'frontend.md'), 'frontend agent\n'],
-  [join('templates/agents', 'test.md'), 'test agent\n'],
-  [join('templates/agents', 'file-explorer.md'), 'file explorer agent\n'],
-  [join('templates/agents', 'researcher.md'), 'researcher agent\n'],
-  [join('templates/agents', 'documentation-maintainer.md'), 'documentation maintainer agent\n'],
-  [join('templates/agents', 'git-operator.md'), 'git operator agent\n'],
+  [WORKER_PLAN, 'worker plan\n'],
+  [WORKER_SPLIT, 'worker split\n'],
+  [WORKER_FEATURE, 'worker feature\n'],
+  [WORKER_WORKSPACE, 'worker workspace\n'],
+  [WORKER_REVIEW, 'worker review\n'],
+  [WORKER_FINISH, 'worker finish\n'],
 ];
 
 const GROUP_FILES: ReadonlyArray<readonly [string, readonly string[]]> = [
-  ['primary', [CONTRACT, MEMORY, CODING_SKILL, REVIEW_REFERENCE, WORKSPACE_REFERENCE]],
-  ['spec-review', [CONTRACT, SPEC_REVIEW_AGENT]],
-  ['standards-review', [CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT]],
-  ['worker', [WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE]],
-  ...OTHER_ROLES.map((role) => [role, [CONTRACT, MEMORY, join('templates/agents', `${role}.md`)]] as const),
+  ['resident', [CONTRACT, MEMORY]],
+  ['primary', [CONTRACT, MEMORY, WORKER_SKILL, WORKER_PLAN, WORKER_SPLIT, WORKER_FEATURE, WORKER_REVIEW, WORKER_FINISH]],
+  ['worker', [WORKER_SKILL, WORKER_PLAN, WORKER_SPLIT, WORKER_FEATURE, WORKER_REVIEW, WORKER_FINISH]],
+  ['workspace', [WORKER_WORKSPACE]],
 ];
 
 interface BudgetFile {
@@ -96,10 +71,6 @@ interface BudgetGroup {
 
 interface BudgetReport {
   groups: readonly BudgetGroup[];
-}
-
-function agentFile(role: string): string {
-  return join('templates/agents', `${role}.md`);
 }
 
 function codePointLength(value: string): number {
@@ -173,7 +144,7 @@ function packageScripts(): Promise<Record<string, string>> {
 }
 
 describe('computeContextBudget', () => {
-  it('counts Unicode code points deterministically for every fixed group', async () => {
+  it('counts Unicode code points deterministically for every v1.0 group', async () => {
     const root = await budgetFixture();
     const first = await computeContextBudget(root);
     const second = await computeContextBudget(root);
@@ -197,14 +168,8 @@ describe('computeContextBudget', () => {
       }
     }
 
-    expect(groupOf(first, 'primary').files.map((file) => file.path)).toEqual([CONTRACT, MEMORY, CODING_SKILL, REVIEW_REFERENCE, WORKSPACE_REFERENCE].sort());
-    expect(groupOf(first, 'spec-review').files.map((file) => file.path)).toEqual([CONTRACT, SPEC_REVIEW_AGENT].sort());
-    expect(groupOf(first, 'spec-review').files.map((file) => file.path)).not.toContain(MEMORY);
-    expect(groupOf(first, 'standards-review').files.map((file) => file.path)).toEqual([CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT].sort());
-    expect(groupOf(first, 'worker').files.map((file) => file.path)).toEqual([WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE].sort());
-    for (const role of OTHER_ROLES) {
-      expect(groupOf(first, role).files.map((file) => file.path)).toEqual([CONTRACT, MEMORY, agentFile(role)].sort());
-    }
+    expect(groupOf(first, 'resident').files.map((file) => file.path)).toEqual([CONTRACT, MEMORY].sort());
+    expect(groupOf(first, 'workspace').files.map((file) => file.path)).toEqual([WORKER_WORKSPACE]);
   });
 
   it('reads the JSON structure as a baseline and adds per-group and per-file deltas', async () => {
@@ -215,23 +180,21 @@ describe('computeContextBudget', () => {
     const before = await computeContextBudget(root);
     await writeFile(baselinePath, `${JSON.stringify(before, null, 2)}\n`);
 
-    const backendAgent = agentFile('backend');
-    await writeFile(join(root, backendAgent), `${contentOf(backendAgent)}X`);
+    await writeFile(join(root, WORKER_WORKSPACE), `${contentOf(WORKER_WORKSPACE)}X`);
 
     const after = await computeContextBudget(root, { baseline: baselinePath });
 
+    expect(groupOf(after, 'resident').delta).toBe(0);
     expect(groupOf(after, 'primary').delta).toBe(0);
-    expect(groupOf(after, 'spec-review').delta).toBe(0);
-    const backend = groupOf(after, 'backend');
-    expect(backend.baseline_code_points).toBe(groupOf(before, 'backend').code_points);
-    expect(backend.code_points).toBe(groupOf(before, 'backend').code_points + 1);
-    expect(backend.delta).toBe(1);
+    const workspace = groupOf(after, 'workspace');
+    expect(workspace.baseline_code_points).toBe(groupOf(before, 'workspace').code_points);
+    expect(workspace.code_points).toBe(groupOf(before, 'workspace').code_points + 1);
+    expect(workspace.delta).toBe(1);
 
-    const changed = fileOf(backend, backendAgent);
-    expect(changed.baseline_code_points).toBe(codePointLength(contentOf(backendAgent)));
-    expect(changed.code_points).toBe(codePointLength(contentOf(backendAgent)) + 1);
+    const changed = fileOf(workspace, WORKER_WORKSPACE);
+    expect(changed.baseline_code_points).toBe(codePointLength(contentOf(WORKER_WORKSPACE)));
+    expect(changed.code_points).toBe(codePointLength(contentOf(WORKER_WORKSPACE)) + 1);
     expect(changed.delta).toBe(1);
-    expect(fileOf(backend, CONTRACT).delta).toBe(0);
 
     for (const group of after.groups) {
       expect(typeof group.delta).toBe('number');
@@ -277,18 +240,21 @@ describe('computeContextBudget', () => {
     expect(changedPaths(before, after)).toEqual([]);
   });
 
-  it('exposes the declared package script and prints the sorted JSON structure', async () => {
+  it('exposes the declared package script and prints the sorted JSON structure within v1.0 targets', async () => {
     const scripts = await packageScripts();
     expect(scripts['context:budget']).toMatch(/context-budget/);
 
     const { stdout } = await execFileAsync('pnpm', ['run', '--silent', 'context:budget', '--', '--json'], { cwd: process.cwd(), timeout: 15_000 });
-    const parsed = JSON.parse(stdout) as { groups: Array<{ id: string; files: Array<{ path: string }> }> };
+    const parsed = JSON.parse(stdout) as { groups: Array<{ id: string; code_points: number; files: Array<{ path: string }> }> };
 
-    expect(parsed.groups.map((group) => group.id)).toEqual(parsed.groups.map((group) => group.id).sort());
-    expect(parsed.groups.map((group) => group.id)).toEqual(['primary', 'spec-review', 'standards-review', 'worker', ...OTHER_ROLES].sort());
+    expect(parsed.groups.map((group) => group.id)).toEqual(['primary', 'resident', 'worker', 'workspace']);
     for (const group of parsed.groups) {
       expect(group.files.map((file) => file.path)).toEqual(group.files.map((file) => file.path).sort());
     }
+    const resident = parsed.groups.find((group) => group.id === 'resident')!;
+    const primary = parsed.groups.find((group) => group.id === 'primary')!;
+    expect(resident.code_points).toBeLessThanOrEqual(2_000);
+    expect(primary.code_points).toBeLessThanOrEqual(10_000);
   });
 
   it('prints an exact error and no deltas for a missing baseline at the package-script boundary', async () => {

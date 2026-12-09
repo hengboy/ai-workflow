@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import { join } from 'node:path';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import YAML from 'yaml';
+import { exists } from '../../src/utils/fs.js';
 import { temporary } from '../helpers.js';
 
 const exec = promisify(execFile);
@@ -24,8 +25,8 @@ async function writeConfig(home: string, contents: string): Promise<void> {
   await writeFile(configPath(home), contents);
 }
 
-describe('profile CLI', () => {
-  it('activates an existing profile into config.yaml (AC-001)', async () => {
+describe('profile CLI (v1.0)', () => {
+  it('activates an existing profile into config.yaml with a non-blocking role-ignored warning', async () => {
     const home = await temporary('ai-workflow-profile-cli-');
     await writeProfile(home, 'local');
     await exec('pnpm', ['exec', 'tsx', 'src/cli.ts', 'install', '--host', 'codex', '--home', home]);
@@ -34,29 +35,23 @@ describe('profile CLI', () => {
 
     const report = JSON.parse(stdout) as {
       active_profile: string;
-      installations: Array<{
-        host: string;
-        agents_directory: string;
-        agents: Array<{ name: string; path: string; model?: string; reasoning_effort?: string }>;
-      }>;
+      installations: Array<{ host: string; agents_directory: string; agents: unknown[] }>;
+      warnings?: string[];
     };
     expect(report.active_profile).toBe('local');
     expect(report.installations).toHaveLength(1);
     expect(report.installations[0]).toMatchObject({
       host: 'codex',
-      agents_directory: join(home, '.codex/agents')
+      agents_directory: join(home, '.codex/agents'),
+      agents: [],
     });
-    expect(report.installations[0]?.agents.find((agent) => agent.name === 'test')).toEqual({
-      name: 'test',
-      path: join(home, '.codex/agents/test.toml'),
-      model: 'gpt-5.6-terra',
-      reasoning_effort: 'medium'
-    });
+    expect(report.warnings?.some((warning) => /test/i.test(warning) && /worker/i.test(warning))).toBe(true);
+    expect(await exists(join(home, '.codex/agents/test.toml'))).toBe(false);
     const config = await readConfig(home);
     expect(config.active_profile).toBe('local');
   });
 
-  it('preserves an unrelated configuration key while adding the new active_profile (AC-002)', async () => {
+  it('preserves an unrelated configuration key while adding the new active_profile', async () => {
     const home = await temporary('ai-workflow-profile-cli-preserve-');
     await writeProfile(home, 'team');
     await writeConfig(home, 'version: 1\n');
@@ -69,7 +64,7 @@ describe('profile CLI', () => {
     expect(config.active_profile).toBe('team');
   });
 
-  it('AC-009 activates a profile for antigravity with a model tier and an ignored-effort warning', async () => {
+  it('activates a profile for antigravity without emitting role agent files', async () => {
     const home = await temporary('ai-workflow-profile-cli-antigravity-');
     const profileDirectory = join(home, '.config/ai-workflow/profiles');
     await mkdir(profileDirectory, { recursive: true });
@@ -85,22 +80,12 @@ describe('profile CLI', () => {
     const { stdout } = await exec('pnpm', ['exec', 'tsx', 'src/cli.ts', 'profile', 'activate', 'grid', '--home', home]);
 
     const report = JSON.parse(stdout) as {
-      installations: Array<{
-        host: string;
-        agents_directory: string;
-        agents: Array<{ name: string; path: string; model?: string; reasoning_effort?: string }>;
-      }>;
+      installations: Array<{ host: string; agents: unknown[] }>;
       warnings?: string[];
     };
     const antigravity = report.installations.find((item) => item.host === 'antigravity');
-    expect(antigravity).toMatchObject({ agents_directory: join(home, '.gemini/config/agents') });
-    const backend = antigravity?.agents.find((agent) => agent.name === 'backend');
-    expect(backend?.model).toBe('pro');
-    expect(backend?.reasoning_effort).toBeUndefined();
-    expect(report.warnings?.some((warning) => /antigravity/i.test(warning) && /reasoning_effort/i.test(warning))).toBe(true);
-
-    const agent = await readFile(join(home, '.gemini/config/agents/backend.md'), 'utf8');
-    expect(agent).toContain('model: "pro"');
-    expect(agent).not.toMatch(/^(?:reasoning_effort|effort|variant):/m);
+    expect(antigravity?.agents).toEqual([]);
+    expect(report.warnings?.some((warning) => /backend/i.test(warning))).toBe(true);
+    expect(await exists(join(home, '.gemini/config/agents/backend.md'))).toBe(false);
   });
 });

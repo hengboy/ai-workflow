@@ -1,6 +1,6 @@
 ---
 name: agent-text-audit
-description: Audit agent-facing instructions and docs, replace enforceable prose with lints, types and tests, and prove the remaining text with blinded ablation evals.
+description: Audit agent-facing instructions and docs, replace enforceable prose with lints, types and tests, and prove the remaining text with blinded ablation evals. Use when auditing agent-facing text.
 ---
 
 # Instruction Audit

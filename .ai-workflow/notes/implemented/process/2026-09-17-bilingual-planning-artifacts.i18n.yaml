@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/process/2026-09-17-bilingual-planning-artifacts.md
-2026-09-17-bilingual-planning-artifacts.md: 874afcebfede588a18469baf4c576cdc5eed37bd
-2026-09-17-bilingual-planning-artifacts.zh.md: 0ce6e31d8d9f69266b9640dc9b2d9b0c5d809925
+2026-09-17-bilingual-planning-artifacts.md: 7b7505569da0f8053d0cf4e53d9863a715bda63d
+2026-09-17-bilingual-planning-artifacts.zh.md: 6bb0f288875b32d6b29e0289d02e2037500ea9a0

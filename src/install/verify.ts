@@ -1,4 +1,4 @@
-import { lstat, readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { lstat, readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, dirname, join, relative, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { sha256 } from '../utils/hash.js';
@@ -377,37 +377,10 @@ async function verifySkillsLink(home: string, host: Host, checks: InstallationCh
     : check(`install.skills-link.${host}`, 'fail', `Host-scoped skills link ${linkRelative} (${path}) resolves to ${resolved}; expected ${sharedSkillsRelative} (${expected}).`, recovery));
 }
 
-async function verifyAntigravityShadowAgents(home: string, files: ManifestFile[], checks: InstallationCheck[]): Promise<void> {
-  const prefix = '.gemini/config/agents/';
-  for (const file of files) {
-    if (!file.path.startsWith(prefix) || !file.path.endsWith('.md')) continue;
-    const role = file.path.slice(prefix.length, -'.md'.length);
-    if (role.length === 0 || role.includes('/')) continue;
-    const shadowDir = join(home, prefix, role);
-    let entries: string[];
-    try {
-      entries = await readdir(shadowDir);
-    } catch {
-      continue;
-    }
-    const match = entries.find((entry) => entry.toLowerCase() === 'agent.md');
-    if (match === undefined) continue;
-    const shadowRelative = `${prefix}${role}/${match}`;
-    const shadowPath = join(shadowDir, match);
-    checks.push(check(
-      `install.shadow-agent.antigravity.${role}`,
-      'warn',
-      `Duplicate directory-form Antigravity agent ${shadowRelative} (${shadowPath}) shadows managed ${file.path}; Antigravity discovers both forms and may load a stale copy.`,
-      `Remove the duplicate directory "${shadowDir}" after confirming it holds no custom instructions.`,
-    ));
-  }
-}
-
 /**
  * Verify installation integrity without repairing anything: recorded file digests, contract
- * blocks, plugin and hook ownership, disabled hook configuration, duplicate Antigravity
- * directory agents and host-scoped shared-skill link identity. The check ids are stable and
- * each fault names the exact path, identity or SHA.
+ * blocks, plugin and hook ownership, disabled hook configuration, and host-scoped shared-skill
+ * link identity. The check ids are stable and each fault names the exact path, identity or SHA.
  */
 export async function verifyInstallation(home: string, targetHosts?: Host[]): Promise<InstallationReport> {
   const root = resolve(home);
@@ -419,17 +392,9 @@ export async function verifyInstallation(home: string, targetHosts?: Host[]): Pr
     return { home: root, valid: false, checks };
   }
   const manifest = read.manifest;
-  const mode = manifest.mode ?? 'roles';
   checks.push(check('install.manifest', 'pass', `Installation manifest is readable: ${relative(root, join(root, manifestRelative))} (${join(root, manifestRelative)}).`));
-  checks.push(check('install.mode', 'pass', `Installation mode is "${mode}".`));
 
   for (const file of manifest.skills ?? []) await verifyFile(root, file, checks, recovery);
-  if (mode === 'worker') {
-    const workerSkillRecorded = (manifest.skills ?? []).some((file) => file.path === `${sharedSkillsRelative}/worker/SKILL.md`);
-    if (!workerSkillRecorded) {
-      checks.push(check('install.worker-skill', 'fail', `Worker install mode requires ${sharedSkillsRelative}/worker/SKILL.md in manifest skills.`, `${recovery} --mode worker`));
-    }
-  }
 
   const recorded = hosts.filter((host) =>
     manifest.hosts[host] !== undefined
@@ -447,16 +412,12 @@ export async function verifyInstallation(home: string, targetHosts?: Host[]): Pr
       checks.push(check(`install.host.${host}`, 'fail', `Host ${host} is not installed under ${root}.`, `ai-workflow install --host ${host} --home "${root}"`));
       continue;
     }
-    if (mode === 'worker' && files.length > 0) {
-      checks.push(check(`install.mode.${host}`, 'fail', `Host ${host} records ${files.length} managed role files while manifest mode is "worker".`, `ai-workflow install --host ${host} --home "${root}" --mode worker`));
-    }
     for (const file of files) await verifyFile(root, file, checks, recovery);
     if (contract === undefined) checks.push(check(`install.contract.${host}`, 'fail', `Managed contract ownership is missing for ${host} under ${root}.`, recovery));
     else await verifyContract(root, host, contract, checks, recovery);
     if (skillsManifest !== undefined) await verifySkillsManifest(root, host, skillsManifest, checks, recovery);
     await verifySynchronization(root, host, synchronization, checks, recovery);
     await verifySkillsLink(root, host, checks);
-    if (host === 'antigravity' && mode === 'roles') await verifyAntigravityShadowAgents(root, files, checks);
   }
 
   return { home: root, valid: !checks.some((entry) => entry.status === 'fail'), checks };

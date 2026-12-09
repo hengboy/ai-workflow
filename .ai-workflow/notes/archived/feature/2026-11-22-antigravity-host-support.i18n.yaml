@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/feature/2026-11-22-antigravity-host-support.md
+2026-11-22-antigravity-host-support.md: 46d2bf687b7eba38cfa9ae5813f7962d346c5cc6
+2026-11-22-antigravity-host-support.zh.md: df79dd27d301c4d8f5b2bed53fe87124f2bc0bf9

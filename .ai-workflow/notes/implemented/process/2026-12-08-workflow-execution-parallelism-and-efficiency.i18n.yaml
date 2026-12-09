@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/process/2026-12-08-workflow-execution-parallelism-and-efficiency.md
-2026-12-08-workflow-execution-parallelism-and-efficiency.md: 0460a8824f6e29d952085a96a27c153d480a6faf
-2026-12-08-workflow-execution-parallelism-and-efficiency.zh.md: 308f6af73fd7497cc42a83990812dbd3ab0799a2
+2026-12-08-workflow-execution-parallelism-and-efficiency.md: 37a3d1e97ca8f4496c0b021bff6a0ef5895a16a9
+2026-12-08-workflow-execution-parallelism-and-efficiency.zh.md: 7d9a9db179d83167fb0c5b15bc2d4e21607c0b0f

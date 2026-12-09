@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/feature/2026-10-09-workspace-coding-orchestration.md
+2026-10-09-workspace-coding-orchestration.md: b7bb109928e7329227f4b93bb8b2e6555928a55c
+2026-10-09-workspace-coding-orchestration.zh.md: f91cff98c147198af5e0497f921af4cab74965ea

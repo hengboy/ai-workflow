@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { install } from '../../src/install/index.js';
-import { renderHost } from '../../src/install/render.js';
 import { exists } from '../../src/utils/fs.js';
 import { packagePath } from '../../src/utils/schema.js';
 import { temporary } from '../helpers.js';
@@ -13,12 +12,16 @@ const configRelative = '.config/ai-workflow/config.yaml';
 const manifestRelative = '.config/ai-workflow/install-manifest.json';
 const skillsRelative = '.agents/skills';
 const directiveHeading = '## Output language';
-
-function agentsRelative(host: Host): string {
-  if (host === 'codex') return '.codex/agents';
-  if (host === 'claude') return '.claude/agents';
-  return '.config/opencode/agents';
-}
+const expectedSkills = [
+  'agent-text-audit',
+  'architecture-refactor',
+  'deep-research',
+  'git-message',
+  'setup-ai-workflow',
+  'switch-profile',
+  'sync-ai-workflow',
+  'worker',
+];
 
 async function seedConfig(home: string, contents: string): Promise<void> {
   await mkdir(join(home, '.config/ai-workflow'), { recursive: true });
@@ -37,7 +40,6 @@ async function filesUnder(root: string): Promise<string[]> {
   return files;
 }
 
-// All entries (including symlinks), so a skill copy or link under a host directory is visible.
 async function allEntries(root: string): Promise<Array<{ path: string; symlink: boolean }>> {
   if (!(await exists(root))) return [];
   const result: Array<{ path: string; symlink: boolean }> = [];
@@ -49,10 +51,8 @@ async function allEntries(root: string): Promise<Array<{ path: string; symlink: 
   return result;
 }
 
-// Snapshot of every managed file plus the install manifest, excluding the user-owned configuration.
 async function managedTree(home: string): Promise<Map<string, string>> {
   const paths = await filesUnder(join(home, skillsRelative));
-  for (const host of hosts) paths.push(...await filesUnder(join(home, agentsRelative(host))));
   const manifest = join(home, manifestRelative);
   if (await exists(manifest)) paths.push(manifest);
   const tree = new Map<string, string>();
@@ -60,7 +60,7 @@ async function managedTree(home: string): Promise<Map<string, string>> {
   return tree;
 }
 
-describe('installed skills and agents', () => {
+describe('installed shared skills (v1.0)', () => {
   it('installs every skill byte-identically to its template with no injected prose directive', async () => {
     const home = await temporary('ai-workflow-skill-install-');
     await install(hosts, { home });
@@ -72,19 +72,6 @@ describe('installed skills and agents', () => {
       const template = await readFile(templatePath, 'utf8');
       expect(installed, `${relativePath} matches its template`).toBe(template);
       expect(installed, `${relativePath} has no injected language directive`).not.toContain(directiveHeading);
-    }
-  });
-
-  it('installs every agent exactly as rendered with no injected prose directive', async () => {
-    const home = await temporary('ai-workflow-agent-install-');
-    await install(hosts, { home });
-
-    for (const host of hosts) {
-      for (const file of await renderHost(host)) {
-        const installed = await readFile(join(home, agentsRelative(host), file.relativePath), 'utf8');
-        expect(installed, `${host}/${file.relativePath} matches its rendering`).toBe(file.contents);
-        expect(installed, `${host}/${file.relativePath} has no injected language directive`).not.toContain(directiveHeading);
-      }
     }
   });
 
@@ -111,69 +98,17 @@ describe('installed skills and agents', () => {
     expect(await readFile(join(home, manifestRelative), 'utf8')).not.toContain('config.yaml');
   });
 
-  // The native role frontmatter/tools and the shipped skill tree are public deliverables;
-  // these assertions read installed output and the template skill set.
-  it('preserves the nine native role tool sets and asserts the current shipped skill set', async () => {
-    const home = await temporary('ai-workflow-role-tools-');
-    await install(hosts, { home });
-
-    const roleNames = [
-      'backend',
-      'documentation-maintainer',
-      'file-explorer',
-      'frontend',
-      'git-operator',
-      'researcher',
-      'spec-review',
-      'standards-review',
-      'test',
-    ];
-    for (const host of hosts) {
-      const rendered = await renderHost(host);
-      const names = rendered.map((file) => file.relativePath.replace(/\.(?:md|toml)$/, ''));
-      for (const role of roleNames) {
-        expect(names, `${host} ships ${role}`).toContain(role);
-      }
-    }
-
-    expect(await readFile(packagePath('templates', 'agents', 'documentation-maintainer.md'), 'utf8')).toMatch(
-      /^tools: \[read, edit\]$/m,
-    );
-    expect(await readFile(packagePath('templates', 'agents', 'spec-review.md'), 'utf8')).toMatch(/^tools: \[read\]$/m);
-
+  it('ships the v1.0 skill set with no legacy role agent templates', async () => {
+    expect(await exists(packagePath('templates', 'agents'))).toBe(false);
     const skills = (await readdir(packagePath('templates', 'skills'))).sort();
-    expect(skills, 'ships the current shipped skill set').toEqual([
-      'agent-text-audit',
-      'architecture-refactor',
-      'coding',
-      'deep-research',
-      'git-message',
-      'plan-to-tasks',
-      'planning',
-      'setup-ai-workflow',
-      'switch-profile',
-      'sync-ai-workflow',
-      'worker',
-    ]);
+    expect(skills, 'ships the v1.0 skill set').toEqual(expectedSkills);
   });
 
-  it('AC-003 antigravity single-sources skills from .agents/skills with no copy or symlink under .gemini', async () => {
+  it('antigravity single-sources skills from .agents/skills with no copy or symlink under .gemini', async () => {
     const home = await temporary('ai-workflow-antigravity-skills-');
     await install(['antigravity'], { home });
 
-    expect((await readdir(join(home, skillsRelative))).sort()).toEqual([
-      'agent-text-audit',
-      'architecture-refactor',
-      'coding',
-      'deep-research',
-      'git-message',
-      'plan-to-tasks',
-      'planning',
-      'setup-ai-workflow',
-      'switch-profile',
-      'sync-ai-workflow',
-      'worker',
-    ]);
+    expect((await readdir(join(home, skillsRelative))).sort()).toEqual(expectedSkills);
 
     const geminiEntries = await allEntries(join(home, '.gemini'));
     expect(geminiEntries.some((entry) => entry.symlink), 'no symlink under .gemini').toBe(false);

@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/feature/2026-11-30-deep-research-skill.md
-2026-11-30-deep-research-skill.md: 20ea7df29e874d7bf906d2ee91bbaa5152bc2f2f
-2026-11-30-deep-research-skill.zh.md: f62742f7794e0c250d1cf03412a01ca65acc69b4

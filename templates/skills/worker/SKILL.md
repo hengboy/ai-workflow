@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Opt-in lightweight workflow router. Use for /worker to load one stage playbook with minimal resident context.
+description: Lightweight workflow router. Use for /worker to load one on-demand stage playbook with minimal resident context.
 ---
 
 # Worker
@@ -22,8 +22,11 @@ In an adopted project, `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritati
 | Stage | Playbook |
 | --- | --- |
 | Plan | `references/plan.md` |
+| Split | `references/split.md` |
 | Feature | `references/feature.md` |
+| Workspace | `references/workspace.md` |
 | Review | `references/review.md` |
+| Finish | `references/finish.md` |
 
 ## Report
 

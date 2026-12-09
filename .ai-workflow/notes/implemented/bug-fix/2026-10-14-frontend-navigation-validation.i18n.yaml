@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/bug-fix/2026-10-14-frontend-navigation-validation.md
-2026-10-14-frontend-navigation-validation.md: ab131cfd7d7f49bd00748d78f39b17d3e212f88e
-2026-10-14-frontend-navigation-validation.zh.md: 8e462220a2a77ba1fe00e800ee8dea42f8b8d9ad
+2026-10-14-frontend-navigation-validation.md: bc79e2011d8de8d19fce9c5908fd8fcf7a64614e
+2026-10-14-frontend-navigation-validation.zh.md: c3434cfbf3daccc6007816fb0b80b0788b09fc0a

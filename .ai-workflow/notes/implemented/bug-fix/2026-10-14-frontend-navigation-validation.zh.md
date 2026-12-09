@@ -25,4 +25,4 @@ navigation 索引拒绝了两种合法的前端形态，尽管发现流程已正
 - 路由字面包含 `$` 的前端项目可被索引、校验与定位：`ai-workflow init <project>` 索引该路由，`context validate --all` 接受该索引，`context locate --feature <id> --verify` 为该路由特性返回命中，fallback 授权接受同样的字面模块根与已知路径。
 - 特性校验接受通过相对 `export *` barrel 到达的公共定义，而从 barrel 指定的 `default` 导出或非导出定义仍无法解析，且实际重命名或移除的定义仍报告 stale 消息。
 - 回归覆盖位于既有的 `tests/integration/navigation-locate-cli.test.ts`、`tests/unit/navigation-contract.test.ts`、`tests/unit/navigation-fallback.test.ts` 与 `tests/unit/navigation-semantic.test.ts` 用例中，以项目的 vitest 命令运行；既有的非法 glob 负向守卫保留。此处不报告测试执行结果。
-- 没有任何活动记录被整体或部分取代：[navigation 候选测试覆盖记录](2026-09-25-navigation-candidate-tests-coverage.md) 掌管此前的候选刷新缺陷并保持其决定，本次变更既不删除也不改变它。
+- 没有任何活动记录被整体或部分取代：[navigation 候选测试覆盖记录](../../archived/bug-fix/2026-09-25-navigation-candidate-tests-coverage.md) 掌管此前的候选刷新缺陷并保持其决定，本次变更既不删除也不改变它。

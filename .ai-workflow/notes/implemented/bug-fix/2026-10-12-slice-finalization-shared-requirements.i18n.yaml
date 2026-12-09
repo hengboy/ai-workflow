@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/bug-fix/2026-10-12-slice-finalization-shared-requirements.md
-2026-10-12-slice-finalization-shared-requirements.md: f551bbe35eaf0355dfd0665bf218fcf65904d51a
-2026-10-12-slice-finalization-shared-requirements.zh.md: 7470303bc3d31234611adce91016338b317073f7

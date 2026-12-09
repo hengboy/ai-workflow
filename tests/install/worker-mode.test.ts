@@ -22,12 +22,12 @@ async function agentFilesIn(dir: string): Promise<string[]> {
   return readdir(dir);
 }
 
-describe('install --mode worker (stage B)', () => {
+describe('v1.0 unified shared-skills installation', () => {
   it('installs shared worker skill without creating per-host role agents across all four hosts, verifies cleanly, and removes everything on uninstall', async () => {
-    const home = await temporary('ai-workflow-worker-mode-all-');
+    const home = await temporary('ai-workflow-v1-install-all-');
     const hosts = ['codex', 'claude', 'opencode', 'antigravity'] as const;
 
-    const first = await install([...hosts], { home, mode: 'worker' });
+    const first = await install([...hosts], { home });
     expect(first.mode).toBe('worker');
     expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(true);
 
@@ -39,14 +39,12 @@ describe('install --mode worker (stage B)', () => {
     const verified = await verifyInstallation(home);
     expect(verified.valid).toBe(true);
 
-    // Idempotent reinstall
-    const second = await install([...hosts], { home, mode: 'worker' });
+    const second = await install([...hosts], { home });
     expect(second.mode).toBe('worker');
     for (const host of hosts) {
       expect(await agentFilesIn(join(home, AGENT_DIRS[host]))).toEqual([]);
     }
 
-    // Uninstall removes shared skills and host entries
     await uninstall([...hosts], { home });
     expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(false);
     const manifest = JSON.parse(await readFile(join(home, '.config/ai-workflow/install-manifest.json'), 'utf8')) as {
@@ -55,8 +53,8 @@ describe('install --mode worker (stage B)', () => {
     expect(Object.keys(manifest.hosts)).toEqual([]);
   });
 
-  it('ignores profile role entries with a warning in worker mode during install and profile activate', async () => {
-    const home = await temporary('ai-workflow-worker-mode-profile-');
+  it('ignores profile role entries with a warning during install and profile activate', async () => {
+    const home = await temporary('ai-workflow-v1-profile-warning-');
     await mkdir(join(home, '.config/ai-workflow/profiles'), { recursive: true });
     await writeFile(
       join(home, '.config/ai-workflow/profiles/team.yaml'),
@@ -64,7 +62,7 @@ describe('install --mode worker (stage B)', () => {
     );
     await writeFile(join(home, '.config/ai-workflow/config.yaml'), 'active_profile: team\n');
 
-    const installed = await install(['codex'], { home, mode: 'worker' });
+    const installed = await install(['codex'], { home });
     expect(await agentFilesIn(join(home, '.codex/agents'))).toEqual([]);
     expect(installed.warnings?.some((w) => /backend/i.test(w) && /worker/i.test(w))).toBe(true);
 
@@ -73,26 +71,20 @@ describe('install --mode worker (stage B)', () => {
     expect(activated.warnings?.some((w) => /backend/i.test(w) && /worker/i.test(w))).toBe(true);
   });
 
-  it('keeps default roles mode unchanged and exposes --mode worker on the CLI', async () => {
-    const homeRoles = await temporary('ai-workflow-mode-roles-');
-    const homeWorker = await temporary('ai-workflow-mode-worker-cli-');
+  it('installs and uninstalls cleanly through the CLI without writing host agent files', async () => {
+    const home = await temporary('ai-workflow-v1-cli-install-');
 
-    await install(['codex'], { home: homeRoles });
-    const roleFiles = (await agentFilesIn(join(homeRoles, '.codex/agents'))).sort();
-    expect(roleFiles.length).toBe(9);
-    expect(roleFiles).toContain('backend.toml');
-
-    await execFileAsync('pnpm', ['exec', 'tsx', 'src/cli.ts', 'install', '--host', 'codex', '--home', homeWorker, '--mode', 'worker'], {
+    await execFileAsync('pnpm', ['exec', 'tsx', 'src/cli.ts', 'install', '--host', 'codex', '--home', home], {
       cwd: process.cwd(),
       timeout: 30_000,
     });
-    expect(await exists(join(homeWorker, '.agents/skills/worker/SKILL.md'))).toBe(true);
-    expect(await agentFilesIn(join(homeWorker, '.codex/agents'))).toEqual([]);
+    expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(true);
+    expect(await agentFilesIn(join(home, '.codex/agents'))).toEqual([]);
 
-    await execFileAsync('pnpm', ['exec', 'tsx', 'src/cli.ts', 'uninstall', '--host', 'codex', '--home', homeWorker], {
+    await execFileAsync('pnpm', ['exec', 'tsx', 'src/cli.ts', 'uninstall', '--host', 'codex', '--home', home], {
       cwd: process.cwd(),
       timeout: 30_000,
     });
-    expect(await exists(join(homeWorker, '.agents/skills/worker/SKILL.md'))).toBe(false);
+    expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(false);
   });
 });

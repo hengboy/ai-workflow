@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/archived/process/2026-10-18-skill-prompt-deduplication.md
+2026-10-18-skill-prompt-deduplication.md: ab811d9b1f2261f20b519baf9d203d6af9fd6b0f
+2026-10-18-skill-prompt-deduplication.zh.md: d63a2759c895c6155c6f7b5e37d801406ab6bb86

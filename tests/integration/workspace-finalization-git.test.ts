@@ -53,13 +53,13 @@ async function finalizePointers(worktree: string, pointers: FinalizePointer[]): 
 
 describe('workspace finalization pins delivery commits with real Git (REQ-009 / AC-018, AC-019)', () => {
   it('runs the documented pointer procedure and stops before update-index for an unreachable commit', async () => {
-    // 1. The Git Operator documents the exact pin command and an existence check that
-    //    runs before it. This assertion is the RED anchor against the unmodified template.
-    const operator = await readFile(packagePath('templates', 'agents', 'git-operator.md'), 'utf8');
-    expect(operator, 'the git-operator agent documents the exact pin command').toContain(PIN_COMMAND);
-    expect(operator, 'the git-operator agent documents the existence check').toContain(EXISTENCE_CHECK);
-    const checkAt = operator.indexOf(EXISTENCE_CHECK);
-    const pinAt = operator.indexOf(PIN_COMMAND);
+    // 1. The worker workspace playbook documents the exact pin command and an existence check that
+    //    runs before it. This assertion anchors the v1.0 playbook to the real Git procedure.
+    const workspacePlaybook = await readFile(packagePath('templates', 'skills', 'worker', 'references', 'workspace.md'), 'utf8');
+    expect(workspacePlaybook, 'the workspace playbook documents the exact pin command').toContain(PIN_COMMAND);
+    expect(workspacePlaybook, 'the workspace playbook documents the existence check').toContain(EXISTENCE_CHECK);
+    const checkAt = workspacePlaybook.indexOf(EXISTENCE_CHECK);
+    const pinAt = workspacePlaybook.indexOf(PIN_COMMAND);
     expect(checkAt, 'the existence check is documented before the pin command').toBeGreaterThanOrEqual(0);
     expect(pinAt, 'the pin command is documented after the existence check').toBeGreaterThan(checkAt);
 
@@ -191,11 +191,11 @@ describe('workspace finalization pins delivery commits with real Git (REQ-009 / 
 
 describe('workspace repository lifecycle is documented for finalization (REQ-002, REQ-005)', () => {
   it('documents per-repository worktree identity and non-fast-forward delivery integration', async () => {
-    const operator = await readFile(packagePath('templates', 'agents', 'git-operator.md'), 'utf8');
+    const workspacePlaybook = await readFile(packagePath('templates', 'skills', 'worker', 'references', 'workspace.md'), 'utf8');
 
-    expect(operator, 'the per-repository worktree path is documented').toContain('<source-root>/.worktrees/<planId>');
-    expect(operator, 'the per-repository branch is documented').toContain('ai-workflow/<planId>');
-    expect(operator, 'the common-directory identity check is documented').toContain('--git-common-dir');
-    expect(operator, 'delivery integration is non-fast-forward').toMatch(/non-fast-forward/i);
+    expect(workspacePlaybook, 'the per-repository worktree path is documented').toContain('<source-root>/.worktrees/<planId>');
+    expect(workspacePlaybook, 'the per-repository branch is documented').toContain('ai-workflow/<planId>');
+    expect(workspacePlaybook, 'the common-directory identity check is documented').toContain('--git-common-dir');
+    expect(workspacePlaybook, 'delivery integration is non-fast-forward').toMatch(/non-fast-forward/i);
   });
 });

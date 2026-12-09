@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 # ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/feature/2026-12-01-architecture-refactor-skill.md
-2026-12-01-architecture-refactor-skill.md: 5b41e2412b181ff063bbbceb6938d541ef8237ef
-2026-12-01-architecture-refactor-skill.zh.md: e795652d8bbff0325e388f7eb643807bf2b3ad42
+2026-12-01-architecture-refactor-skill.md: cb5444844b4f67bf9fa8bb5aa0356d3cd76105e0
+2026-12-01-architecture-refactor-skill.zh.md: 47e92f111d5bc069394e611e2f82e83f24aa27ac

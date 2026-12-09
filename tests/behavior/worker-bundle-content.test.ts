@@ -5,40 +5,61 @@ import { join } from 'node:path';
 const ROOT = process.cwd();
 const SKILL_PATH = 'templates/skills/worker/SKILL.md';
 const PLAN_PATH = 'templates/skills/worker/references/plan.md';
+const SPLIT_PATH = 'templates/skills/worker/references/split.md';
 const FEATURE_PATH = 'templates/skills/worker/references/feature.md';
+const WORKSPACE_PATH = 'templates/skills/worker/references/workspace.md';
 const REVIEW_PATH = 'templates/skills/worker/references/review.md';
+const FINISH_PATH = 'templates/skills/worker/references/finish.md';
 const OPENAI_YAML_PATH = 'templates/skills/worker/agents/openai.yaml';
 
-const ALL_FILES = [SKILL_PATH, PLAN_PATH, FEATURE_PATH, REVIEW_PATH, OPENAI_YAML_PATH] as const;
-const MARKDOWN_FILES = [SKILL_PATH, PLAN_PATH, FEATURE_PATH, REVIEW_PATH] as const;
+const ALL_FILES = [
+  SKILL_PATH,
+  PLAN_PATH,
+  SPLIT_PATH,
+  FEATURE_PATH,
+  WORKSPACE_PATH,
+  REVIEW_PATH,
+  FINISH_PATH,
+  OPENAI_YAML_PATH,
+] as const;
+
+const MARKDOWN_FILES = [
+  SKILL_PATH,
+  PLAN_PATH,
+  SPLIT_PATH,
+  FEATURE_PATH,
+  WORKSPACE_PATH,
+  REVIEW_PATH,
+  FINISH_PATH,
+] as const;
 
 async function readTemplate(relativePath: string): Promise<string> {
   return readFile(join(ROOT, relativePath), 'utf8');
 }
 
 describe('worker skill bundle content', () => {
-  it('ships all five non-empty worker bundle files', async () => {
+  it('ships all eight non-empty worker bundle files', async () => {
     for (const file of ALL_FILES) {
       const content = await readTemplate(file);
       expect(content.trim().length, `${file} must be non-empty`).toBeGreaterThan(0);
     }
   });
 
-  it('defers authority to .ai-workflow/AGENTS.md across all four Markdown files', async () => {
+  it('defers authority to .ai-workflow/AGENTS.md across all seven Markdown files', async () => {
     for (const file of MARKDOWN_FILES) {
       const content = await readTemplate(file);
       expect(content, `${file} must cite .ai-workflow/AGENTS.md`).toContain('.ai-workflow/AGENTS.md');
     }
   });
 
-  it('declares SKILL.md frontmatter, authority deferral, resident rules, route table, report shape and no-gate rule', async () => {
+  it('declares SKILL.md frontmatter, authority deferral, resident rules, 6-playbook route table, report shape and no-gate rule', async () => {
     const skill = await readTemplate(SKILL_PATH);
     expect(skill).toMatch(/^name:\s*worker$/m);
     expect(skill).toMatch(/^description:.*Use for \/worker/m);
     expect(skill).toContain('MEMORY.md');
-    expect(skill).toContain('references/plan.md');
-    expect(skill).toContain('references/feature.md');
-    expect(skill).toContain('references/review.md');
+    for (const playbook of ['plan.md', 'split.md', 'feature.md', 'workspace.md', 'review.md', 'finish.md']) {
+      expect(skill).toContain(`references/${playbook}`);
+    }
     expect(skill).toContain('Status');
     expect(skill).toContain('Summary');
     expect(skill).toContain('Evidence');
@@ -68,6 +89,15 @@ describe('worker skill bundle content', () => {
     expect(feature).toMatch(/single owner|one owner/i);
     expect(feature).toMatch(/fresh subagent/i);
     expect(feature).toMatch(/root cause/i);
+  });
+
+  it('preserves workspace distribute/status/audit/checkpoint and submodule pinning commands in workspace.md', async () => {
+    const workspace = await readTemplate(WORKSPACE_PATH);
+    expect(workspace).toContain('workspace distribute');
+    expect(workspace).toContain('workspace status');
+    expect(workspace).toContain('workspace audit');
+    expect(workspace).toContain('workspace checkpoint');
+    expect(workspace).toContain('git update-index --cacheinfo 160000');
   });
 
   it('declares machine checklist, adversarial evidence triplet and three verdicts in review.md', async () => {

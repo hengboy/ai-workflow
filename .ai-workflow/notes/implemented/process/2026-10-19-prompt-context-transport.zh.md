@@ -28,6 +28,6 @@ Status: implemented
 - 委派报告、主编排者的读取与维护命令都受已交付文本约束；测试通过只证明指导已交付，不证明实时模型合规、运行时上限或已测得的传输缩减。
 - 契约在不设固定长度或缩减配额的情况下把每一项不同义务保留在可及权威中：通用叶子规则保留在核心，仅主编排者适用的工作区与编码细节经已交付的 Coding 技能及其工作区参考解析。源与受跟踪副本保持字节一致，五个同步目标不变，此前的 60% 测量属于历史而非门槛。
 - 目录保持 JSON 权威且完整，同时让 Markdown 视图简洁；仅重绘刷新只改动 Markdown，JSON 字节保留且对未变更输入幂等。
-- [Orchestrator context boundaries in delegated coding](./2026-10-17-orchestrator-context-boundaries.md) 保留其证据、传输与重建决策；本记录在其之上增加整体报告目标、当前阶段读取边界与摘要边界，并仅部分取代本记录现在更完整陈述的报告与任务包指导。
-- [Skill and sub-agent prompt deduplication with a mandatory tone](./2026-10-18-skill-prompt-deduplication.md) 保留其重复簇与强制语气决策；本记录仅部分取代其有限的逐字重复做法，方法是在每个界面统一报告契约，并保留其安全规则：不删除任何被断言的句子，除非有等价替代。
+- [Orchestrator context boundaries in delegated coding](../../archived/process/2026-10-17-orchestrator-context-boundaries.md) 保留其证据、传输与重建决策；本记录在其之上增加整体报告目标、当前阶段读取边界与摘要边界，并仅部分取代本记录现在更完整陈述的报告与任务包指导。
+- [Skill and sub-agent prompt deduplication with a mandatory tone](../../archived/process/2026-10-18-skill-prompt-deduplication.md) 保留其重复簇与强制语气决策；本记录仅部分取代其有限的逐字重复做法，方法是在每个界面统一报告契约，并保留其安全规则：不删除任何被断言的句子，除非有等价替代。
 - Partial supersession: [Workflow semantics, durable state progression and role-scoped context](./2026-11-02-workflow-semantics-context.md) 取代本记录的 60% 紧凑契约事实、其隐含的普遍导航传输及其角色加载事实，改用无配额完整性与角色限定上下文；本记录保留其报告契约、路径传输与仅重绘决策。

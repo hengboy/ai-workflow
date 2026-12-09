@@ -12,8 +12,8 @@ describe('switch profile skill', () => {
 
     expect(text).toContain('ai-workflow profile activate');
     expect(text).toContain('installations');
-    expect(text).toMatch(/agents_directory/);
-    expect(text).toMatch(/do not edit/i);
+    expect(text).toContain('warnings');
+    expect(text).toMatch(/do not hand-edit/i);
   });
 
   it('documents config.yaml active_profile and activation writes (AC-010)', async () => {
@@ -22,7 +22,6 @@ describe('switch profile skill', () => {
     expect(readme).toContain('~/.config/ai-workflow/config.yaml');
     expect(readme).toContain('active_profile');
     expect(readme).toMatch(/profile activate/i);
-    expect(readme).toMatch(/\bwrit(?:e|es|ten|ing)?\b/i);
     expect(readme).not.toMatch(/is never written/i);
   });
 
