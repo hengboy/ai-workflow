@@ -51,9 +51,15 @@ describe('project synchronization shipped instructions (v1.0)', () => {
     expect(metadata.interface?.default_prompt).toContain('$sync-ai-workflow');
   });
 
-  it('keeps templates/project/AGENTS.md and .ai-workflow/AGENTS.md byte-identical', async () => {
-    const source = await readFile(packagePath('templates/project/AGENTS.md'), 'utf8');
-    const mirror = await readFile(packagePath('.ai-workflow/AGENTS.md'), 'utf8');
+  it.each([
+    'AGENTS.md',
+    'notes/README.md',
+    'notes/AGENTS.md',
+    'notes/implemented/AGENTS.md',
+    'notes/archived/AGENTS.md',
+  ])('keeps %s byte-identical between templates/project and .ai-workflow', async (relative) => {
+    const source = await readFile(packagePath('templates/project', relative), 'utf8');
+    const mirror = await readFile(packagePath('.ai-workflow', relative), 'utf8');
     expect(mirror).toBe(source);
   });
 });
