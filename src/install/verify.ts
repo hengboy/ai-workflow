@@ -29,6 +29,7 @@ type SynchronizationOwnership =
   | { kind: 'plugin'; path: string; digest: string }
   | { kind: 'named_hook'; path: string; key: string; spec: unknown; created: boolean };
 interface InstallManifest {
+  mode?: 'roles' | 'worker';
   skills?: ManifestFile[];
   hosts: Partial<Record<Host, ManifestFile[]>>;
   contracts?: Partial<Record<Host, ContractRecord>>;
@@ -97,6 +98,9 @@ function managedFilesShapeError(group: unknown): string | undefined {
 function manifestShapeError(parsed: unknown): string | undefined {
   if (!isRecord(parsed)) return 'must contain a JSON object';
   if (!isRecord(parsed.hosts)) return 'must contain a "hosts" object';
+  if (parsed.mode !== undefined && parsed.mode !== 'roles' && parsed.mode !== 'worker') {
+    return 'must record "mode" as "roles" or "worker"';
+  }
   if (parsed.skills !== undefined) {
     const error = managedFilesShapeError(parsed.skills);
     if (error !== undefined) return `must record "skills" ${error}`;
@@ -415,24 +419,36 @@ export async function verifyInstallation(home: string, targetHosts?: Host[]): Pr
     return { home: root, valid: false, checks };
   }
   const manifest = read.manifest;
+  const mode = manifest.mode ?? 'roles';
   checks.push(check('install.manifest', 'pass', `Installation manifest is readable: ${relative(root, join(root, manifestRelative))} (${join(root, manifestRelative)}).`));
+  checks.push(check('install.mode', 'pass', `Installation mode is "${mode}".`));
 
   for (const file of manifest.skills ?? []) await verifyFile(root, file, checks, recovery);
+  if (mode === 'worker') {
+    const workerSkillRecorded = (manifest.skills ?? []).some((file) => file.path === `${sharedSkillsRelative}/worker/SKILL.md`);
+    if (!workerSkillRecorded) {
+      checks.push(check('install.worker-skill', 'fail', `Worker install mode requires ${sharedSkillsRelative}/worker/SKILL.md in manifest skills.`, `${recovery} --mode worker`));
+    }
+  }
 
   const recorded = hosts.filter((host) =>
-    (manifest.hosts[host]?.length ?? 0) > 0
+    manifest.hosts[host] !== undefined
     || manifest.sync_hooks?.[host] !== undefined
     || manifest.contracts?.[host] !== undefined
     || manifest.skills_manifests?.[host] !== undefined);
   const selected = targetHosts ?? recorded;
   for (const host of selected) {
+    const hasHostEntry = manifest.hosts[host] !== undefined;
     const files = manifest.hosts[host] ?? [];
     const contract = manifest.contracts?.[host];
     const skillsManifest = manifest.skills_manifests?.[host];
     const synchronization = manifest.sync_hooks?.[host];
-    if (files.length === 0 && contract === undefined && skillsManifest === undefined && synchronization === undefined) {
+    if (!hasHostEntry && contract === undefined && skillsManifest === undefined && synchronization === undefined) {
       checks.push(check(`install.host.${host}`, 'fail', `Host ${host} is not installed under ${root}.`, `ai-workflow install --host ${host} --home "${root}"`));
       continue;
+    }
+    if (mode === 'worker' && files.length > 0) {
+      checks.push(check(`install.mode.${host}`, 'fail', `Host ${host} records ${files.length} managed role files while manifest mode is "worker".`, `ai-workflow install --host ${host} --home "${root}" --mode worker`));
     }
     for (const file of files) await verifyFile(root, file, checks, recovery);
     if (contract === undefined) checks.push(check(`install.contract.${host}`, 'fail', `Managed contract ownership is missing for ${host} under ${root}.`, recovery));
@@ -440,7 +456,7 @@ export async function verifyInstallation(home: string, targetHosts?: Host[]): Pr
     if (skillsManifest !== undefined) await verifySkillsManifest(root, host, skillsManifest, checks, recovery);
     await verifySynchronization(root, host, synchronization, checks, recovery);
     await verifySkillsLink(root, host, checks);
-    if (host === 'antigravity') await verifyAntigravityShadowAgents(root, files, checks);
+    if (host === 'antigravity' && mode === 'roles') await verifyAntigravityShadowAgents(root, files, checks);
   }
 
   return { home: root, valid: !checks.some((entry) => entry.status === 'fail'), checks };

@@ -846,6 +846,12 @@
         },
         {
           "file": "src/install/index.ts",
+          "name": "InstallMode",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/index.ts",
           "name": "ProfileActivationReport",
           "kind": "interface",
           "visibility": "public"
@@ -1146,6 +1152,12 @@
         },
         {
           "file": "src/profile/index.ts",
+          "name": "InstallMode",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/profile/index.ts",
           "name": "loadProfile",
           "kind": "function",
           "visibility": "public"
@@ -1154,6 +1166,12 @@
           "file": "src/profile/index.ts",
           "name": "Profile",
           "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/profile/index.ts",
+          "name": "profileModeWarnings",
+          "kind": "function",
           "visibility": "public"
         },
         {
@@ -1864,28 +1882,13 @@
       "relations": [
         {
           "kind": "imports",
-          "from": "src/context/discovery/adapters.ts#DetectionResult",
-          "to": "src/context/discovery/types.ts#CandidateModuleRoot"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/discovery/adapters.ts#ModuleAnalysisRequest",
-          "to": "src/context/discovery/scanner.ts#DiscoveryFacts"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/discovery/adapters.ts#ModuleAnalysisRequest",
-          "to": "src/context/discovery/types.ts#CandidateModuleRoot"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/discovery/adapters.ts#ModuleAnalyzer",
-          "to": "src/context/discovery/types.ts#AdapterResult"
-        },
-        {
-          "kind": "imports",
           "from": "src/context/discovery/adapters.ts#analyzeModule",
           "to": "src/context/discovery/types.ts#AdapterResult"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/discovery/adapters.ts#DetectionResult",
+          "to": "src/context/discovery/types.ts#CandidateModuleRoot"
         },
         {
           "kind": "imports",
@@ -1909,13 +1912,18 @@
         },
         {
           "kind": "imports",
-          "from": "src/context/discovery/builder.ts#BuildNavigationResult",
-          "to": "src/context/discovery/types.ts#DiscoveryDiagnostic"
+          "from": "src/context/discovery/adapters.ts#ModuleAnalysisRequest",
+          "to": "src/context/discovery/scanner.ts#DiscoveryFacts"
         },
         {
           "kind": "imports",
-          "from": "src/context/discovery/builder.ts#BuildNavigationResult",
-          "to": "src/context/navigation.ts#NavigationIndex"
+          "from": "src/context/discovery/adapters.ts#ModuleAnalysisRequest",
+          "to": "src/context/discovery/types.ts#CandidateModuleRoot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/discovery/adapters.ts#ModuleAnalyzer",
+          "to": "src/context/discovery/types.ts#AdapterResult"
         },
         {
           "kind": "imports",
@@ -1946,6 +1954,16 @@
           "kind": "imports",
           "from": "src/context/discovery/builder.ts#buildNavigation",
           "to": "src/context/navigation.ts#NavigationModuleRoot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/discovery/builder.ts#BuildNavigationResult",
+          "to": "src/context/discovery/types.ts#DiscoveryDiagnostic"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/discovery/builder.ts#BuildNavigationResult",
+          "to": "src/context/navigation.ts#NavigationIndex"
         },
         {
           "kind": "imports",
@@ -2064,11 +2082,6 @@
         },
         {
           "kind": "imports",
-          "from": "src/context/validate.ts#NavigationRefreshCandidate",
-          "to": "src/context/navigation.ts#NavigationIndex"
-        },
-        {
-          "kind": "imports",
           "from": "src/context/validate.ts#createNavigationCandidate",
           "to": "src/context/discovery/adapters.ts#analyzeModule"
         },
@@ -2106,6 +2119,11 @@
           "kind": "imports",
           "from": "src/context/validate.ts#createNavigationCandidate",
           "to": "src/utils/schema.ts#schemaValidator"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#NavigationRefreshCandidate",
+          "to": "src/context/navigation.ts#NavigationIndex"
         },
         {
           "kind": "imports",
@@ -2154,6 +2172,36 @@
         },
         {
           "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/context/navigation.ts#NavigationIndex"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/context/navigation.ts#renderNavigation"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/context/paths.ts#resolveProjectRoot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/utils/fs.ts#atomicWrite"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/utils/schema.ts#formatSchemaErrors"
+        },
+        {
+          "kind": "imports",
+          "from": "src/context/validate.ts#refreshNavigationMarkdown",
+          "to": "src/utils/schema.ts#schemaValidator"
+        },
+        {
+          "kind": "imports",
           "from": "src/context/validate.ts#validateContext",
           "to": "src/context/navigation.ts#renderNavigation"
         },
@@ -2184,13 +2232,8 @@
         },
         {
           "kind": "imports",
-          "from": "src/install/hooks.ts#SynchronizationDeployment",
-          "to": "src/workflow/types.ts#Host"
-        },
-        {
-          "kind": "imports",
-          "from": "src/install/hooks.ts#SynchronizationRecords",
-          "to": "src/workflow/types.ts#Host"
+          "from": "src/install/hooks.ts#installSynchronization",
+          "to": "src/install/opencode-version.ts#OpencodeVersion"
         },
         {
           "kind": "imports",
@@ -2224,7 +2267,17 @@
         },
         {
           "kind": "imports",
+          "from": "src/install/hooks.ts#SynchronizationDeployment",
+          "to": "src/workflow/types.ts#Host"
+        },
+        {
+          "kind": "imports",
           "from": "src/install/hooks.ts#synchronizationPath",
+          "to": "src/workflow/types.ts#Host"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/hooks.ts#SynchronizationRecords",
           "to": "src/workflow/types.ts#Host"
         },
         {
@@ -2249,28 +2302,23 @@
         },
         {
           "kind": "imports",
-          "from": "src/install/index.ts#HostInstallation",
-          "to": "src/workflow/types.ts#Host"
-        },
-        {
-          "kind": "imports",
-          "from": "src/install/index.ts#ProfileActivationReport",
-          "to": "src/workflow/types.ts#Host"
-        },
-        {
-          "kind": "imports",
-          "from": "src/install/index.ts#ProjectUpgradeReport",
-          "to": "src/sync/index.ts#SyncReport"
-        },
-        {
-          "kind": "imports",
           "from": "src/install/index.ts#activateProfile",
           "to": "src/install/opencode-version.ts#OpencodeVersionOption"
+        },
+        {
+          "from": "src/install/index.ts#activateProfile",
+          "to": "src/profile/index.ts#InstallMode",
+          "kind": "imports"
         },
         {
           "kind": "imports",
           "from": "src/install/index.ts#activateProfile",
           "to": "src/profile/index.ts#loadProfile"
+        },
+        {
+          "from": "src/install/index.ts#activateProfile",
+          "to": "src/profile/index.ts#profileModeWarnings",
+          "kind": "imports"
         },
         {
           "kind": "imports",
@@ -2306,6 +2354,11 @@
           "kind": "imports",
           "from": "src/install/index.ts#getActiveProfile",
           "to": "src/settings/index.ts#loadSettings"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/index.ts#HostInstallation",
+          "to": "src/workflow/types.ts#Host"
         },
         {
           "kind": "imports",
@@ -2393,6 +2446,11 @@
           "to": "src/install/opencode-version.ts#OpencodeVersionOption"
         },
         {
+          "from": "src/install/index.ts#install",
+          "to": "src/profile/index.ts#InstallMode",
+          "kind": "imports"
+        },
+        {
           "kind": "imports",
           "from": "src/install/index.ts#install",
           "to": "src/profile/index.ts#Profile"
@@ -2401,6 +2459,16 @@
           "kind": "imports",
           "from": "src/install/index.ts#install",
           "to": "src/workflow/types.ts#Host"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/index.ts#ProfileActivationReport",
+          "to": "src/workflow/types.ts#Host"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/index.ts#ProjectUpgradeReport",
+          "to": "src/sync/index.ts#SyncReport"
         },
         {
           "kind": "imports",
@@ -2444,11 +2512,6 @@
         },
         {
           "kind": "imports",
-          "from": "src/install/render.ts#RenderHostOptions",
-          "to": "src/install/opencode-version.ts#OpencodeVersion"
-        },
-        {
-          "kind": "imports",
           "from": "src/install/render.ts#renderHost",
           "to": "src/profile/index.ts#Profile"
         },
@@ -2464,6 +2527,11 @@
         },
         {
           "kind": "imports",
+          "from": "src/install/render.ts#RenderHostOptions",
+          "to": "src/install/opencode-version.ts#OpencodeVersion"
+        },
+        {
+          "kind": "imports",
           "from": "src/install/render.ts#renderSkills",
           "to": "src/utils/schema.ts#packagePath"
         },
@@ -2471,6 +2539,11 @@
           "kind": "imports",
           "from": "src/notes/archive-baseline.ts#archiveManifestPath",
           "to": "src/notes/pairing.ts#notesRoot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/notes/archive.ts#sealArchive",
+          "to": "src/context/paths.ts#resolveProjectRoot"
         },
         {
           "kind": "imports",
@@ -2495,17 +2568,12 @@
         {
           "kind": "imports",
           "from": "src/notes/archive.ts#sealArchive",
-          "to": "src/context/paths.ts#resolveProjectRoot"
+          "to": "src/notes/index.ts#enumerateNotes"
         },
         {
           "kind": "imports",
           "from": "src/notes/archive.ts#sealArchive",
           "to": "src/notes/index.ts#NoteAnchor"
-        },
-        {
-          "kind": "imports",
-          "from": "src/notes/archive.ts#sealArchive",
-          "to": "src/notes/index.ts#enumerateNotes"
         },
         {
           "kind": "imports",
@@ -2670,6 +2738,11 @@
         {
           "kind": "imports",
           "from": "src/notes/validate.ts#validateNotes",
+          "to": "src/context/paths.ts#resolveProjectRoot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/notes/validate.ts#validateNotes",
           "to": "src/notes/archive-baseline.ts#archiveManifestPath"
         },
         {
@@ -2685,17 +2758,12 @@
         {
           "kind": "imports",
           "from": "src/notes/validate.ts#validateNotes",
-          "to": "src/context/paths.ts#resolveProjectRoot"
+          "to": "src/notes/index.ts#enumerateNotes"
         },
         {
           "kind": "imports",
           "from": "src/notes/validate.ts#validateNotes",
           "to": "src/notes/index.ts#NoteAnchor"
-        },
-        {
-          "kind": "imports",
-          "from": "src/notes/validate.ts#validateNotes",
-          "to": "src/notes/index.ts#enumerateNotes"
         },
         {
           "kind": "imports",
@@ -2760,12 +2828,12 @@
         {
           "kind": "imports",
           "from": "src/sync/gate.ts#runProjectGate",
-          "to": "src/sync/index.ts#SyncReport"
+          "to": "src/sync/index.ts#synchronizeProject"
         },
         {
           "kind": "imports",
           "from": "src/sync/gate.ts#runProjectGate",
-          "to": "src/sync/index.ts#synchronizeProject"
+          "to": "src/sync/index.ts#SyncReport"
         },
         {
           "kind": "imports",
@@ -2776,11 +2844,6 @@
           "kind": "imports",
           "from": "src/sync/gate.ts#runProjectGate",
           "to": "src/utils/hash.ts#sha256"
-        },
-        {
-          "kind": "imports",
-          "from": "src/sync/index.ts#SynchronizeProjectOptions",
-          "to": "src/sync/source.ts#GitRunner"
         },
         {
           "kind": "imports",
@@ -2826,6 +2889,16 @@
           "kind": "imports",
           "from": "src/sync/index.ts#synchronizeProject",
           "to": "src/sync/source.ts#resolveTemplateSnapshot"
+        },
+        {
+          "kind": "imports",
+          "from": "src/sync/index.ts#synchronizeProject",
+          "to": "src/sync/source.ts#TemplateSourceTimeoutError"
+        },
+        {
+          "kind": "imports",
+          "from": "src/sync/index.ts#SynchronizeProjectOptions",
+          "to": "src/sync/source.ts#GitRunner"
         },
         {
           "kind": "imports",
@@ -3049,6 +3122,41 @@
         },
         {
           "kind": "imports",
+          "from": "src/workspace/distribute.ts#computeSliceFiles",
+          "to": "src/workflow/workspace.ts#renderWorkspaceManifest"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#computeSliceFiles",
+          "to": "src/workflow/workspace.ts#WorkspaceRepository"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#distributeWorkspace",
+          "to": "src/context/submodules.ts#readSubmodules"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#distributeWorkspace",
+          "to": "src/utils/fs.ts#atomicWrite"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#distributeWorkspace",
+          "to": "src/workflow/workspace.ts#validateWorkspaceManifest"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#distributeWorkspace",
+          "to": "src/workflow/workspace.ts#WorkspaceRepository"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/distribute.ts#distributeWorkspace",
+          "to": "src/workspace/git.ts#repositoryPreconditionErrors"
+        },
+        {
+          "kind": "imports",
           "from": "src/workspace/distribute.ts#ResolvedWorkspacePlan",
           "to": "src/workflow/types.ts#PlanDocument"
         },
@@ -3066,41 +3174,6 @@
           "kind": "imports",
           "from": "src/workspace/distribute.ts#ResolvedWorkspacePlan",
           "to": "src/workflow/workspace.ts#WorkspaceManifest"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#computeSliceFiles",
-          "to": "src/workflow/workspace.ts#WorkspaceRepository"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#computeSliceFiles",
-          "to": "src/workflow/workspace.ts#renderWorkspaceManifest"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#distributeWorkspace",
-          "to": "src/context/submodules.ts#readSubmodules"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#distributeWorkspace",
-          "to": "src/utils/fs.ts#atomicWrite"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#distributeWorkspace",
-          "to": "src/workflow/workspace.ts#WorkspaceRepository"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#distributeWorkspace",
-          "to": "src/workflow/workspace.ts#validateWorkspaceManifest"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/distribute.ts#distributeWorkspace",
-          "to": "src/workspace/git.ts#repositoryPreconditionErrors"
         },
         {
           "kind": "imports",
@@ -3135,16 +3208,6 @@
         {
           "kind": "imports",
           "from": "src/workspace/execution.ts#checkpointWorkspace",
-          "to": "src/workspace/record.ts#RESERVED_ROOT"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/execution.ts#checkpointWorkspace",
-          "to": "src/workspace/record.ts#WorkspaceExecutionRecord"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/execution.ts#checkpointWorkspace",
           "to": "src/workspace/record.ts#errorMessage"
         },
         {
@@ -3161,6 +3224,16 @@
           "kind": "imports",
           "from": "src/workspace/execution.ts#checkpointWorkspace",
           "to": "src/workspace/record.ts#readWorkspaceRecord"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/execution.ts#checkpointWorkspace",
+          "to": "src/workspace/record.ts#RESERVED_ROOT"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/execution.ts#checkpointWorkspace",
+          "to": "src/workspace/record.ts#WorkspaceExecutionRecord"
         },
         {
           "kind": "imports",
@@ -3210,11 +3283,6 @@
         {
           "kind": "imports",
           "from": "src/workspace/status.ts#workspaceStatus",
-          "to": "src/workspace/distribute.ts#ResolvedWorkspacePlan"
-        },
-        {
-          "kind": "imports",
-          "from": "src/workspace/status.ts#workspaceStatus",
           "to": "src/workspace/distribute.ts#classifySlice"
         },
         {
@@ -3225,52 +3293,17 @@
         {
           "kind": "imports",
           "from": "src/workspace/status.ts#workspaceStatus",
+          "to": "src/workspace/distribute.ts#ResolvedWorkspacePlan"
+        },
+        {
+          "kind": "imports",
+          "from": "src/workspace/status.ts#workspaceStatus",
           "to": "src/workspace/distribute.ts#resolveWorkspacePlan"
         },
         {
           "kind": "imports",
           "from": "src/workspace/status.ts#workspaceStatus",
           "to": "src/workspace/execution.ts#projectWorkspaceExecution"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/context/navigation.ts#NavigationIndex"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/context/navigation.ts#renderNavigation"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/context/paths.ts#resolveProjectRoot"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/utils/fs.ts#atomicWrite"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/utils/schema.ts#formatSchemaErrors"
-        },
-        {
-          "kind": "imports",
-          "from": "src/context/validate.ts#refreshNavigationMarkdown",
-          "to": "src/utils/schema.ts#schemaValidator"
-        },
-        {
-          "kind": "imports",
-          "from": "src/sync/index.ts#synchronizeProject",
-          "to": "src/sync/source.ts#TemplateSourceTimeoutError"
-        },
-        {
-          "kind": "imports",
-          "from": "src/install/hooks.ts#installSynchronization",
-          "to": "src/install/opencode-version.ts#OpencodeVersion"
         }
       ],
       "owner_role": "shared",
@@ -7980,6 +8013,7 @@
       "tests": [
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/install/install.test.ts",
+        "tests/install/worker-mode.test.ts",
         "tests/unit/ops-context-budget.test.ts"
       ],
       "depends_on": [],
@@ -7997,6 +8031,7 @@
         "templates/skills/worker/references/review.md",
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/install/install.test.ts",
+        "tests/install/worker-mode.test.ts",
         "tests/unit/ops-context-budget.test.ts"
       ],
       "shared_entry": true

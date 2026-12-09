@@ -9,7 +9,8 @@ import { renderHost, renderSkills, type RenderedFile } from './render.js';
 import type { OpencodeVersionOption } from './opencode-version.js';
 import { resolveOpencodeVersion } from './opencode-version.js';
 import { installSynchronization, synchronizationPath, uninstallSynchronization, type SynchronizationDeployment, type SynchronizationRecords } from './hooks.js';
-import { loadProfile, type Profile } from '../profile/index.js';
+import { loadProfile, profileModeWarnings, type InstallMode, type Profile } from '../profile/index.js';
+export type { InstallMode };
 import { loadSettings, writeActiveProfile } from '../settings/index.js';
 import { applyTemplateSnapshot, notesStructureDirectories, reconcileIgnoreFile, type SyncReport } from '../sync/index.js';
 import { archiveManifestTarget, emptyArchiveManifest, generatedArtifacts, memorySource, memoryTarget, navigationJsonTarget, navigationMarkdownTarget } from '../sync/artifacts.js';
@@ -23,7 +24,7 @@ import type { Host } from '../workflow/types.js';
 interface ManifestFile { path: string; digest: string; kind: 'file' | 'directory' }
 export interface ContractRecord { path: string; digest: string; created: boolean }
 export interface SkillsManifestRecord { path: string; entry: Record<string, unknown>; created: boolean }
-interface InstallManifest { version: string; installed_at: string; skills?: ManifestFile[]; hosts: Partial<Record<Host, ManifestFile[]>>; contracts?: Partial<Record<Host, ContractRecord>>; skills_manifests?: Partial<Record<Host, SkillsManifestRecord>>; sync_hooks?: SynchronizationRecords; synchronization?: SynchronizationDeployment[]; skipped?: string[] }
+interface InstallManifest { version: string; installed_at: string; mode?: InstallMode; skills?: ManifestFile[]; hosts: Partial<Record<Host, ManifestFile[]>>; contracts?: Partial<Record<Host, ContractRecord>>; skills_manifests?: Partial<Record<Host, SkillsManifestRecord>>; sync_hooks?: SynchronizationRecords; synchronization?: SynchronizationDeployment[]; warnings?: string[]; skipped?: string[] }
 export interface AgentInstallation {
   name: string;
   path: string;
@@ -223,12 +224,14 @@ async function installContracts(home: string, hosts: Host[], manifest: InstallMa
   if (Object.keys(contracts).length) manifest.contracts = contracts; else delete manifest.contracts;
 }
 
-async function installUnsafe(hosts: Host[], options: { home?: string; version?: string; profile?: Profile; opencodeVersion?: OpencodeVersionOption }, snapshots: Map<string, Buffer | undefined>, newDirectories: Set<string>): Promise<InstallManifest> {
+async function installUnsafe(hosts: Host[], options: { home?: string; version?: string; profile?: Profile; opencodeVersion?: OpencodeVersionOption; mode?: InstallMode }, snapshots: Map<string, Buffer | undefined>, newDirectories: Set<string>): Promise<InstallManifest> {
   const home = resolve(options.home ?? homedir()); const version = options.version ?? '0.2.0'; const manifest = await readManifest(home);
+  const mode: InstallMode = options.mode ?? 'roles';
   // Resolve settings once before any render or write so an invalid active_profile aborts pre-write.
   const settings = await loadSettings(home);
   const explicit = options.profile;
   const profile = explicit ?? (settings.active_profile ? await loadProfile(home, settings.active_profile) : undefined);
+  const warnings = profileModeWarnings(profile, mode);
   const opencodeVersion = hosts.includes('opencode') ? await resolveOpencodeVersion(options.opencodeVersion ?? 'v2') : 'v2';
   // Shared skills are host-neutral and installed once, independent of the requested host list.
   const skills = await renderSkills();
@@ -248,7 +251,10 @@ async function installUnsafe(hosts: Host[], options: { home?: string; version?: 
   }
   await removeStaleOwnedFiles(home, manifest.skills ?? [], ownedSkills);
   manifest.skills = ownedSkills;
-  const renderedHosts = new Map<Host, RenderedFile[]>(); for (const host of hosts) renderedHosts.set(host, await renderHost(host, profile, host === 'opencode' ? { opencodeVersion } : undefined));
+  const renderedHosts = new Map<Host, RenderedFile[]>();
+  for (const host of hosts) {
+    renderedHosts.set(host, mode === 'worker' ? [] : await renderHost(host, profile, host === 'opencode' ? { opencodeVersion } : undefined));
+  }
   for (const host of hosts) {
     const rendered = renderedHosts.get(host); if (!rendered) throw new Error(`Missing rendered host: ${host}`);
     const target = agentsRoot(home, host);
@@ -264,11 +270,15 @@ async function installUnsafe(hosts: Host[], options: { home?: string; version?: 
   manifest.sync_hooks = synchronization.records;
   manifest.synchronization = synchronization.reports;
   skipped.push(...synchronization.skipped);
-  manifest.version = version; manifest.installed_at = new Date().toISOString(); if (skipped.length) manifest.skipped = skipped; else delete manifest.skipped; await writeJson(join(home, manifestRelative), manifest);
+  manifest.mode = mode;
+  manifest.version = version; manifest.installed_at = new Date().toISOString();
+  if (warnings.length) manifest.warnings = warnings; else delete manifest.warnings;
+  if (skipped.length) manifest.skipped = skipped; else delete manifest.skipped;
+  await writeJson(join(home, manifestRelative), manifest);
   return manifest;
 }
 
-export async function install(hosts: Host[], options: { home?: string; version?: string; profile?: Profile; opencodeVersion?: OpencodeVersionOption } = {}): Promise<InstallManifest> {
+export async function install(hosts: Host[], options: { home?: string; version?: string; profile?: Profile; opencodeVersion?: OpencodeVersionOption; mode?: InstallMode } = {}): Promise<InstallManifest> {
   const home = resolve(options.home ?? homedir());
   const snapshots = new Map<string, Buffer | undefined>();
   const newDirectories = new Set<string>();
@@ -319,8 +329,9 @@ export async function activateProfile(name: string, options: { home?: string; ve
   // Validate the existing configuration before any mutation so an illegal active_profile aborts pre-write.
   await loadSettings(home);
    const manifest = await readManifest(home);
+   const mode: InstallMode = manifest.mode ?? 'roles';
    const hosts = ['codex', 'claude', 'opencode', 'antigravity'] as Host[];
-   const reportedHosts = hosts.filter((host) => (manifest.hosts[host] ?? []).length > 0);
+   const reportedHosts = hosts.filter((host) => mode === 'worker' ? manifest.hosts[host] !== undefined : (manifest.hosts[host] ?? []).length > 0);
   for (const host of hosts) for (const file of manifest.hosts[host] ?? []) {
     const path = resolve(home, file.path);
     if (file.kind === 'file' && await exists(path) && sha256(await readFile(path)) !== file.digest) throw new Error(`Cannot activate profile because managed file was modified: ${file.path}`);
@@ -329,9 +340,9 @@ export async function activateProfile(name: string, options: { home?: string; ve
   const configPath = settingsConfigPath(home); const manifestPath = join(home, manifestRelative);
   const configBefore = await readIfExists(configPath); const manifestBefore = await readIfExists(manifestPath);
   try {
-    const installed = hosts.length ? await install(hosts, { home, version: options.version ?? manifest.version, profile, ...(options.opencodeVersion ? { opencodeVersion: options.opencodeVersion } : {}) }) : manifest;
+    const installed = hosts.length ? await install(hosts, { home, version: options.version ?? manifest.version, profile, mode, ...(options.opencodeVersion ? { opencodeVersion: options.opencodeVersion } : {}) }) : manifest;
     await writeActiveProfile(home, name);
-     const warnings = ignoredEffortWarnings(profile);
+     const warnings = [...profileModeWarnings(profile, mode), ...(mode === 'worker' ? [] : ignoredEffortWarnings(profile))];
      return { active_profile: name, hosts: reportedHosts, installations: profileInstallations(home, reportedHosts, installed, profile), ...(warnings.length ? { warnings } : {}) };
   } catch (error) {
     for (const snapshot of snapshots) await atomicWrite(snapshot.path, snapshot.contents);
@@ -390,6 +401,8 @@ export async function uninstall(hosts: Host[], options: { home?: string } = {}):
     }
     if (skipped.length) manifest.skills = (manifest.skills ?? []).filter((file) => skipped.includes(file.path));
     else delete manifest.skills;
+    delete manifest.mode;
+    delete manifest.warnings;
   }
   if (skipped.length) manifest.skipped = skipped; else delete manifest.skipped;
   await writeJson(join(home, manifestRelative), manifest); return manifest;

@@ -28,7 +28,7 @@ Node 22 is the supported baseline. Newer Node versions may be used for developme
 ## CLI overview
 
 ```sh
-ai-workflow install --host codex|claude|opencode|antigravity|all
+ai-workflow install --host codex|claude|opencode|antigravity|all [--mode roles|worker]
 ai-workflow uninstall --host codex|claude|opencode|antigravity|all
 ai-workflow profile activate <name>
 ai-workflow init /path/to/project
@@ -67,6 +67,8 @@ ai-workflow host smoke --host codex|claude|opencode|antigravity|all [--home <pat
 ```
 
 `--project` is always a project root directory path. From that directory use `--project .` (project root directory path); from elsewhere pass an absolute path such as `--project /path/to/project`. Internal orchestration uses absolute project-root paths, and a relative `--candidate` is resolved from that project root.
+
+`install --mode <roles|worker>` defaults to `roles`, installing both shared skills and the nine host-native role agents. Passing `--mode worker` installs only the shared skills (including `/worker`), contract block, and synchronization hooks with no host role agent files, records `mode` in the installation manifest, and ignores per-role profile entries with a warning.
 
 Navigation is JSON-authoritative. `context locate` resolves a feature by exact ID then exact alias; task queries match exact feature, alias, task, requirement, or acceptance-criterion IDs; symbols match an exact export name or qualified `file#symbol` name. A hit returns exact indexed paths; `missing_index`, `miss`, `stale`, and `invalid` return a fallback packet that must be validated before bounded discovery. `context candidate` emits the structured input for refresh, while `context refresh` atomically replaces `navigation.json` and its generated Markdown view only after candidate validation succeeds.
 

@@ -5,6 +5,18 @@ import type { Profile } from '../generated/profile.schema.js';
 import { formatSchemaErrors, schemaValidator } from '../utils/schema.js';
 
 export type { Profile };
+export type InstallMode = 'roles' | 'worker';
+
+/**
+ * Evaluate profile compatibility with the chosen install mode.
+ * In `worker` mode, per-role agent entries are ignored and reported as non-blocking warnings.
+ */
+export function profileModeWarnings(profile: Profile | undefined, mode: InstallMode): string[] {
+  if (mode !== 'worker' || profile === undefined) return [];
+  const roles = Object.keys(profile.agents).sort();
+  if (roles.length === 0) return [];
+  return [`Profile role entries (${roles.join(', ')}) are ignored in worker install mode.`];
+}
 
 const profileName = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/i;
 // Legacy role removed by plan 20260910-remove-task-worker; kept only to reject old profiles before mutation.
