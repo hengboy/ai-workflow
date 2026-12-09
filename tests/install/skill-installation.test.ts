@@ -98,8 +98,9 @@ describe('installed shared skills (v1.0)', () => {
     expect(await readFile(join(home, manifestRelative), 'utf8')).not.toContain('config.yaml');
   });
 
-  it('ships the v1.0 skill set with no legacy role agent templates', async () => {
-    expect(await exists(packagePath('templates', 'agents'))).toBe(false);
+  it('ships the v1.0 skill set and the three tiered subagent templates with no legacy roles', async () => {
+    const agents = (await readdir(packagePath('templates', 'agents'))).sort();
+    expect(agents, 'ships only scout, implementer, and reviewer').toEqual(['implementer.md', 'reviewer.md', 'scout.md']);
     const skills = (await readdir(packagePath('templates', 'skills'))).sort();
     expect(skills, 'ships the v1.0 skill set').toEqual(expectedSkills);
   });

@@ -33,12 +33,16 @@ describe('v1.0 architecture invariants and machine validators', () => {
     expect(primary!.code_points).toBeLessThanOrEqual(10_000);
   });
 
-  it('keeps templates/project/AGENTS.md and .ai-workflow/AGENTS.md byte-identical and retires legacy role templates', async () => {
+  it('keeps templates/project/AGENTS.md and .ai-workflow/AGENTS.md byte-identical and ships only the three tiered subagent templates', async () => {
     const templateContract = await readFile(join(ROOT, 'templates/project/AGENTS.md'), 'utf8');
     const mirrorContract = await readFile(join(ROOT, '.ai-workflow/AGENTS.md'), 'utf8');
     expect(mirrorContract).toBe(templateContract);
 
-    expect(await exists(join(ROOT, 'templates/agents'))).toBe(false);
+    const agents = (await readdir(join(ROOT, 'templates/agents'))).sort();
+    expect(agents).toEqual(['implementer.md', 'reviewer.md', 'scout.md']);
+    for (const retired of ['backend.md', 'documentation-maintainer.md', 'file-explorer.md', 'frontend.md', 'git-operator.md', 'researcher.md', 'spec-review.md', 'standards-review.md', 'test.md']) {
+      expect(await exists(join(ROOT, 'templates/agents', retired))).toBe(false);
+    }
     expect(await exists(join(ROOT, 'templates/skills/planning'))).toBe(false);
     expect(await exists(join(ROOT, 'templates/skills/plan-to-tasks'))).toBe(false);
     expect(await exists(join(ROOT, 'templates/skills/coding'))).toBe(false);

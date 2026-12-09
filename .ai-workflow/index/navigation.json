@@ -1719,8 +1719,20 @@
         },
         {
           "file": "src/install/render.ts",
+          "name": "RenderHostOptions",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/render.ts",
           "name": "RenderedFile",
           "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/install/render.ts",
+          "name": "renderHost",
+          "kind": "function",
           "visibility": "public"
         },
         {
@@ -1984,12 +1996,6 @@
         {
           "file": "src/profile/index.ts",
           "name": "loadProfile",
-          "kind": "function",
-          "visibility": "public"
-        },
-        {
-          "file": "src/profile/index.ts",
-          "name": "profileModeWarnings",
           "kind": "function",
           "visibility": "public"
         },
@@ -4366,11 +4372,6 @@
         {
           "kind": "imports",
           "from": "src/install/index.ts#activateProfile",
-          "to": "src/profile/index.ts#profileModeWarnings"
-        },
-        {
-          "kind": "imports",
-          "from": "src/install/index.ts#activateProfile",
           "to": "src/settings/index.ts#loadSettings"
         },
         {
@@ -4537,6 +4538,26 @@
           "kind": "imports",
           "from": "src/install/index.ts#upgradeProject",
           "to": "src/utils/fs.ts#exists"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/render.ts#RenderHostOptions",
+          "to": "src/install/opencode-version.ts#OpencodeVersion"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/render.ts#renderHost",
+          "to": "src/profile/index.ts#Profile"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/render.ts#renderHost",
+          "to": "src/utils/schema.ts#packagePath"
+        },
+        {
+          "kind": "imports",
+          "from": "src/install/render.ts#renderHost",
+          "to": "src/workflow/types.ts#Host"
         },
         {
           "kind": "imports",
@@ -5949,6 +5970,7 @@
         "tests/behavior/v1-architecture-validators.test.ts",
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/behavior/worker-review-replay.test.ts",
+        "tests/install/agent-rendering.test.ts",
         "tests/install/install.test.ts",
         "tests/install/protection.test.ts",
         "tests/install/skill-installation.test.ts",
@@ -6066,6 +6088,7 @@
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/behavior/worker-review-replay.test.ts",
         "tests/helpers.ts",
+        "tests/install/agent-rendering.test.ts",
         "tests/install/install.test.ts",
         "tests/install/protection.test.ts",
         "tests/install/skill-installation.test.ts",
@@ -6460,6 +6483,7 @@
         "tests/behavior/v1-architecture-validators.test.ts",
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/behavior/worker-review-replay.test.ts",
+        "tests/install/agent-rendering.test.ts",
         "tests/install/worker-mode.test.ts"
       ],
       "depends_on": [],
@@ -6480,6 +6504,7 @@
         "tests/behavior/v1-architecture-validators.test.ts",
         "tests/behavior/worker-bundle-content.test.ts",
         "tests/behavior/worker-review-replay.test.ts",
+        "tests/install/agent-rendering.test.ts",
         "tests/install/worker-mode.test.ts"
       ],
       "shared_entry": true

@@ -5,11 +5,11 @@ import { isDeepStrictEqual } from 'node:util';
 import { atomicWrite, exists, readJson, writeJson } from '../utils/fs.js';
 import { sha256 } from '../utils/hash.js';
 import { packagePath } from '../utils/schema.js';
-import { renderSkills, type RenderedFile } from './render.js';
+import { renderHost, renderSkills, type RenderedFile } from './render.js';
 import type { OpencodeVersionOption } from './opencode-version.js';
 import { resolveOpencodeVersion } from './opencode-version.js';
 import { installSynchronization, synchronizationPath, uninstallSynchronization, type SynchronizationDeployment, type SynchronizationRecords } from './hooks.js';
-import { loadProfile, profileModeWarnings, type InstallMode, type Profile } from '../profile/index.js';
+import { loadProfile, type InstallMode, type Profile } from '../profile/index.js';
 export type { InstallMode };
 import { loadSettings, writeActiveProfile } from '../settings/index.js';
 import { applyTemplateSnapshot, notesStructureDirectories, reconcileIgnoreFile, type SyncReport } from '../sync/index.js';
@@ -231,7 +231,7 @@ async function installUnsafe(hosts: Host[], options: { home?: string; version?: 
   const settings = await loadSettings(home);
   const explicit = options.profile;
   const profile = explicit ?? (settings.active_profile ? await loadProfile(home, settings.active_profile) : undefined);
-  const warnings = profileModeWarnings(profile, mode);
+  const warnings = profile && hosts.includes('antigravity') ? ignoredEffortWarnings(profile) : [];
   const opencodeVersion = hosts.includes('opencode') ? await resolveOpencodeVersion(options.opencodeVersion ?? 'v2') : 'v2';
   // Shared skills are host-neutral and installed once, independent of the requested host list.
   const skills = await renderSkills();
@@ -251,10 +251,21 @@ async function installUnsafe(hosts: Host[], options: { home?: string; version?: 
   }
   await removeStaleOwnedFiles(home, manifest.skills ?? [], ownedSkills);
   manifest.skills = ownedSkills;
+  const renderedHosts = new Map<Host, RenderedFile[]>();
+  for (const host of hosts) renderedHosts.set(host, await renderHost(host, profile, host === 'opencode' ? { opencodeVersion } : undefined));
   for (const host of hosts) {
+    const rendered = renderedHosts.get(host);
+    if (!rendered) throw new Error(`Missing rendered host: ${host}`);
+    const target = agentsRoot(home, host);
+    const owned: ManifestFile[] = [];
+    for (const file of rendered) {
+      const path = join(target, file.relativePath);
+      if (await writeOwnedFile(home, file, manifest.hosts[host], target, snapshots, newDirectories)) owned.push({ path: relative(home, path), digest: sha256(file.contents), kind: 'file' });
+      else { const prior = manifest.hosts[host]?.find((item) => item.path === relative(home, path)); if (prior) { owned.push(prior); skipped.push(prior.path); } }
+    }
     if (host === 'codex') await removeMarketplaceEntry(home);
-    await removeStaleOwnedFiles(home, manifest.hosts[host] ?? [], []);
-    manifest.hosts[host] = [];
+    await removeStaleOwnedFiles(home, manifest.hosts[host] ?? [], owned);
+    manifest.hosts[host] = owned;
   }
   await installContracts(home, hosts, manifest, skipped);
   if (hosts.includes('antigravity')) await installSkillsManifest(home, manifest, skipped, skills.map((file) => file.relativePath.split('/')[0] ?? '').filter((name, index, list) => name !== '' && list.indexOf(name) === index).sort());
@@ -305,6 +316,17 @@ function profileInstallations(home: string, hosts: Host[], manifest: InstallMani
   });
 }
 
+// Antigravity agent frontmatter carries a model tier only, so a profile effort setting cannot take effect.
+function ignoredEffortWarnings(profile: Profile): string[] {
+  const ignored = Object.entries(profile.agents)
+    .filter(([, agent]) => agent.antigravity?.reasoning_effort !== undefined)
+    .map(([agentName]) => agentName)
+    .sort();
+  return ignored.length
+    ? [`Antigravity ignores per-agent reasoning_effort; the effort setting for ${ignored.join(', ')} was not applied.`]
+    : [];
+}
+
 export async function activateProfile(name: string, options: { home?: string; version?: string; opencodeVersion?: OpencodeVersionOption } = {}): Promise<ProfileActivationReport> {
   const home = resolve(options.home ?? homedir()); const profile = await loadProfile(home, name);
   // Validate the existing configuration before any mutation so an illegal active_profile aborts pre-write.
@@ -322,7 +344,7 @@ export async function activateProfile(name: string, options: { home?: string; ve
   try {
     const installed = reportedHosts.length ? await install(reportedHosts, { home, version: options.version ?? manifest.version, profile, ...(options.opencodeVersion ? { opencodeVersion: options.opencodeVersion } : {}) }) : manifest;
     await writeActiveProfile(home, name);
-    const warnings = profileModeWarnings(profile, 'worker');
+    const warnings = ignoredEffortWarnings(profile);
     return { active_profile: name, hosts: reportedHosts, installations: profileInstallations(home, reportedHosts, installed, profile), ...(warnings.length ? { warnings } : {}) };
   } catch (error) {
     for (const snapshot of snapshots) await atomicWrite(snapshot.path, snapshot.contents);

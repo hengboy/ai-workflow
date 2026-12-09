@@ -23,12 +23,12 @@ Move enforceable rules into CI/lints/tests first, delete the dead prose, and shr
 
 - Pick 1 to 2 representative real tasks from this repo with an objective rubric and stress tests.
 - Pre-register a prune rule before running (for example: drop the larger text set unless its median beats the smaller set by at least 2 points).
-- Run 3 fresh isolated replicates per condition on clean commits that differ ONLY in the text under test:
+- Run 3 fresh isolated replicates per condition (dispatching `implementer`) on clean commits that differ ONLY in the text under test:
   - A: full current instructions/skills
   - B: domain-only instructions
   - C: minimal root instructions only (0 skills/extra docs)
 - Audit transcripts for leaks (verify which files were actually opened vs just sitting in the system prompt).
-- Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model + automated probe tests.
+- Grade blinded diffs + built artifacts only (strip branch names, SHAs, and notes) using a separate judge model (`reviewer`) + automated probe tests.
 
 ## 4. Report and prune
 

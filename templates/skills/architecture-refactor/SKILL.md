@@ -9,7 +9,7 @@ description: Converge a codebase on one authoritative implementation per concept
 
 Use this skill for one multi-increment architecture program over an existing codebase: a target scope whose accumulated entropy the user wants removed, not a capability the user wants added.
 
-Invoke it as `$architecture-refactor` with a program goal and a target scope. The primary orchestrator is the only executor of this program and the only dispatcher of its survey, implementation and review work.
+Invoke it as `$architecture-refactor` with a program goal and a target scope. The primary orchestrator is the only executor of this program and the only dispatcher of its survey (`scout`), implementation (`implementer`) and review (`reviewer`) work.
 
 This program is not a new feature request, not a direct change or a direct fix, and not a one-off review of an existing design. A new feature, a bounded defect fix and a one-off design review leave this skill and use their own existing path.
 
@@ -34,7 +34,7 @@ A target state derived from an imagined future requirement, a framework fashion 
 
 ## Survey and evidence inventories
 
-Survey through `ai-workflow context locate` and a read-only reconnaissance brief over the authorized target scope, and produce six evidence inventories. Every inventory entry carries exact paths as evidence, and no entry rests on a directory-level impression or an inferred boundary.
+Survey through `ai-workflow context locate` and a read-only `scout` reconnaissance brief over the authorized target scope, and produce six evidence inventories. Every inventory entry carries exact paths as evidence, and no entry rests on a directory-level impression or an inferred boundary.
 
 - the architecture map;
 - the dependency graph;

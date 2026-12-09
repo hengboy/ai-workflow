@@ -12,16 +12,40 @@ describe('profile configuration', () => {
     await writeFile(join(directory, 'team.yaml'), `
 version: 1.0.0
 agents:
-  backend:
+  scout:
+    codex:
+      model: gpt-5.6-mini
+      reasoning_effort: medium
+    claude:
+      model: haiku
+      reasoning_effort: medium
+    opencode:
+      model: gateway/deepseek-v4.1-flash
+      reasoning_effort: high
+    antigravity:
+      model: flash
+  implementer:
     codex:
       model: gpt-5.6
       reasoning_effort: high
     claude:
+      model: sonnet
+      reasoning_effort: high
+    opencode:
+      model: openai/gpt-5.6-terra
+      reasoning_effort: high
+    antigravity:
+      model: inherit
+  reviewer:
+    codex:
+      model: gpt-5.6
+      reasoning_effort: xhigh
+    claude:
       model: opus
       reasoning_effort: max
     opencode:
-      model: openai/gpt-5.6-terra
-      reasoning_effort: medium
+      model: gateway/glm-5.3-flash
+      reasoning_effort: max
     antigravity:
       model: pro
       reasoning_effort: high
@@ -30,10 +54,22 @@ agents:
     await expect(loadProfile(home, 'team')).resolves.toEqual({
       version: '1.0.0',
       agents: {
-        backend: {
+        scout: {
+          codex: { model: 'gpt-5.6-mini', reasoning_effort: 'medium' },
+          claude: { model: 'haiku', reasoning_effort: 'medium' },
+          opencode: { model: 'gateway/deepseek-v4.1-flash', reasoning_effort: 'high' },
+          antigravity: { model: 'flash' }
+        },
+        implementer: {
           codex: { model: 'gpt-5.6', reasoning_effort: 'high' },
+          claude: { model: 'sonnet', reasoning_effort: 'high' },
+          opencode: { model: 'openai/gpt-5.6-terra', reasoning_effort: 'high' },
+          antigravity: { model: 'inherit' }
+        },
+        reviewer: {
+          codex: { model: 'gpt-5.6', reasoning_effort: 'xhigh' },
           claude: { model: 'opus', reasoning_effort: 'max' },
-          opencode: { model: 'openai/gpt-5.6-terra', reasoning_effort: 'medium' },
+          opencode: { model: 'gateway/glm-5.3-flash', reasoning_effort: 'max' },
           antigravity: { model: 'pro', reasoning_effort: 'high' }
         }
       }
@@ -50,13 +86,24 @@ agents:
     await expect(loadProfile(home, 'invalid')).rejects.toThrow(/Invalid profile/);
   });
 
-  it('rejects a legacy task-worker profile and names the removed role', async () => {
-    const home = await temporary('ai-workflow-profile-legacy-');
+  it.each([
+    'task-worker',
+    'backend',
+    'frontend',
+    'test',
+    'file-explorer',
+    'researcher',
+    'git-operator',
+    'documentation-maintainer',
+    'spec-review',
+    'standards-review',
+  ])('rejects retired role %s and suggests migrating to the three tiered subagents', async (role) => {
+    const home = await temporary(`ai-workflow-profile-legacy-${role}-`);
     const directory = join(home, '.config/ai-workflow/profiles');
     await mkdir(directory, { recursive: true });
-    await writeFile(join(directory, 'legacy.yaml'), 'version: 1.0.0\nagents:\n  task-worker:\n    codex:\n      model: gpt-5.6\n      reasoning_effort: low\n');
+    await writeFile(join(directory, 'legacy.yaml'), `version: 1.0.0\nagents:\n  ${role}:\n    codex:\n      model: gpt-5.6\n      reasoning_effort: low\n`);
 
-    await expect(loadProfile(home, 'legacy')).rejects.toThrow(/task-worker/);
+    await expect(loadProfile(home, 'legacy')).rejects.toThrow(new RegExp(`${role}.*scout, implementer, or reviewer`));
   });
 
   it('accepts every Antigravity model tier in a per-agent profile', async () => {
@@ -66,9 +113,9 @@ agents:
 
     for (const tier of ['inherit', 'flash_lite', 'flash', 'pro']) {
       const name = `tier-${tier}`;
-      await writeFile(join(directory, `${name}.yaml`), `version: 1.0.0\nagents:\n  backend:\n    antigravity:\n      model: ${tier}\n      reasoning_effort: high\n`);
+      await writeFile(join(directory, `${name}.yaml`), `version: 1.0.0\nagents:\n  scout:\n    antigravity:\n      model: ${tier}\n      reasoning_effort: high\n`);
       await expect(loadProfile(home, name), `Antigravity tier ${tier}`).resolves.toMatchObject({
-        agents: { backend: { antigravity: { model: tier, reasoning_effort: 'high' } } }
+        agents: { scout: { antigravity: { model: tier, reasoning_effort: 'high' } } }
       });
     }
   });
@@ -78,7 +125,7 @@ agents:
     const directory = join(home, '.config/ai-workflow/profiles');
     await mkdir(directory, { recursive: true });
     const path = join(directory, 'bad-tier.yaml');
-    const source = 'version: 1.0.0\nagents:\n  backend:\n    antigravity:\n      model: gemini-3.8-flash-low\n      reasoning_effort: high\n';
+    const source = 'version: 1.0.0\nagents:\n  scout:\n    antigravity:\n      model: gemini-3.8-flash-low\n      reasoning_effort: high\n';
     await writeFile(path, source);
 
     await expect(loadProfile(home, 'bad-tier')).rejects.toThrow(/Invalid profile/);

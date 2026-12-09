@@ -9,9 +9,9 @@ description: Investigate a broad, multi-angle question through 2-5 fresh read-on
 
 Use this skill for one broad, multi-angle question that needs several independent source perspectives: a market or landscape survey, a technology comparison, a policy or product evaluation, or a topic whose answer spans more than one discipline or time frame.
 
-Invoke it as `$deep-research`. The primary orchestrator runs this skill and is the only dispatcher of its research work, and each track runs in a fresh read-only subagent session.
+Invoke it as `$deep-research`. The primary orchestrator runs this skill and is the only dispatcher of its research work, and each track runs in a fresh read-only `scout` subagent session.
 
-A single-fact question does not fan out: it stays a direct answer or one read-only subagent lookup. A sixth independent angle becomes a follow-up question, never a sixth track.
+A single-fact question does not fan out: it stays a direct answer or one read-only `scout` lookup. A sixth independent angle becomes a follow-up question, never a sixth track.
 
 ## Outcome
 
@@ -42,7 +42,7 @@ A budget below 8 or above 12 steps is invalid, and the budget counts searches an
 
 ## Dispatch
 
-Dispatch one fresh read-only subagent session per track and give that session only its own track brief: sub-question, angle, time frame, source scope, exact paths and budget.
+Dispatch one fresh read-only `scout` subagent session per track and give that session only its own track brief: sub-question, angle, time frame, source scope, exact paths and budget.
 
 The primary is the only dispatcher in this workflow. Never allow a dispatched subagent to dispatch another agent; every research worker stays a read-only leaf with no nested dispatch.
 
@@ -75,8 +75,8 @@ The skill writes no file, creates no artifact directory and produces no plan or 
 
 ## Host limits
 
-- OpenCode, Claude Code and Codex subagents have web fetch and web search tools.
-- Antigravity subagents have `search_web` only, so a page that needs raw fetch stays an explicit gap in the report.
+- OpenCode, Claude Code and Codex `scout` subagents have web fetch and web search tools.
+- Antigravity `scout` subagents have `search_web` only, so a page that needs raw fetch stays an explicit gap in the report.
 - No browser automation is used, and an authenticated or script-rendered page is not a supported source.
 
 ## Attribution

@@ -3,7 +3,7 @@
 ## Procedure
 
 1. **Machine checklist** — run declared checks for changed paths (tests, typecheck, lint, content checks) and log pass/fail only. Any failure stops immediately (`NOT VERIFIED`).
-2. **Adversarial pass** — probe affected surfaces: invalid inputs and malformed shapes; partial writes or silent field drops; retries and unbounded timeouts; old-shape callers and drifted argument keys; schema/format contracts and timestamp normalization; path containment and lifecycle boundaries. Drop pure style, naming, or speculative future concerns.
+2. **Adversarial pass** — run in-session or dispatch an independent `reviewer` subagent to probe affected surfaces: invalid inputs and malformed shapes; partial writes or silent field drops; retries and unbounded timeouts; old-shape callers and drifted argument keys; schema/format contracts and timestamp normalization; path containment and lifecycle boundaries. Drop pure style, naming, or speculative future concerns.
 3. **Verdict** — emit `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`. `INCONCLUSIVE never counts as a pass.`
 
 ## Evidence

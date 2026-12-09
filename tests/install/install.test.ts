@@ -31,11 +31,11 @@ async function writeConfig(home: string, contents: string): Promise<void> {
 async function writeProfile(home: string, name: string, model = name): Promise<void> {
   const directory = join(home, '.config/ai-workflow/profiles');
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, `${name}.yaml`), `version: 1.0.0\nagents:\n  backend:\n    codex: { model: ${model}, reasoning_effort: high }\n`);
+  await writeFile(join(directory, `${name}.yaml`), `version: 1.0.0\nagents:\n  implementer:\n    codex: { model: ${model}, reasoning_effort: high }\n`);
 }
 
 describe('host installation (v1.0)', () => {
-  it('activates an existing profile into config.yaml and reports ignored role entries in v1.0', async () => {
+  it('activates an existing profile into config.yaml and injects per-host model and reasoning settings', async () => {
     const home = await temporary('ai-workflow-profile-activate-');
     await install(['codex', 'claude', 'opencode'], { home });
     await writeProfile(home, 'team', 'gpt-5.6');
@@ -45,8 +45,14 @@ describe('host installation (v1.0)', () => {
     expect(await getActiveProfile(home)).toBe('team');
     expect(report.active_profile).toBe('team');
     expect(report.installations.map((installation) => installation.host)).toEqual(['codex', 'claude', 'opencode']);
-    expect(report.installations.every((installation) => installation.agents.length === 0)).toBe(true);
-    expect(report.warnings?.some((warning) => /backend/i.test(warning))).toBe(true);
+    const codex = report.installations.find((installation) => installation.host === 'codex');
+    expect(codex?.agents.map((agent) => agent.name).sort()).toEqual(['implementer', 'reviewer', 'scout']);
+    expect(codex?.agents.find((agent) => agent.name === 'implementer')).toMatchObject({
+      model: 'gpt-5.6',
+      reasoning_effort: 'high'
+    });
+    expect(codex?.agents.find((agent) => agent.name === 'scout')?.model).toBeUndefined();
+    expect(report.warnings).toBeUndefined();
   });
 
   it('rejects a missing profile without changing the active profile', async () => {
@@ -324,19 +330,25 @@ describe('host installation (v1.0)', () => {
     expect(after.trim()).toBe('');
   });
 
-  it('AC-001 installing antigravity creates its native shared-skills layout and records owned manifest entries', async () => {
+  it('AC-001 installing antigravity creates its native shared-skills layout, three tiered subagents, and records owned manifest entries', async () => {
     const home = await temporary('ai-workflow-antigravity-install-');
 
     await install(['antigravity'], { home });
 
     expect(await exists(join(home, '.agents/skills/worker/SKILL.md'))).toBe(true);
-    expect(await exists(join(home, '.gemini/config/agents'))).toBe(false);
+    expect(await exists(join(home, '.gemini/config/agents/scout.md'))).toBe(true);
+    expect(await exists(join(home, '.gemini/config/agents/implementer.md'))).toBe(true);
+    expect(await exists(join(home, '.gemini/config/agents/reviewer.md'))).toBe(true);
     expect(await exists(join(home, '.gemini/AGENTS.md'))).toBe(true);
     expect(await exists(join(home, '.gemini/config/skills.json'))).toBe(true);
     expect(await exists(join(home, '.gemini/config/hooks.json'))).toBe(true);
 
     const manifest = await readManifest(home);
-    expect(manifest.hosts.antigravity).toEqual([]);
+    expect(manifest.hosts.antigravity?.map((entry) => entry.path).sort()).toEqual([
+      '.gemini/config/agents/implementer.md',
+      '.gemini/config/agents/reviewer.md',
+      '.gemini/config/agents/scout.md',
+    ]);
     expect(manifest.contracts?.antigravity?.path).toBe('.gemini/AGENTS.md');
     expect(manifest.skills_manifests?.antigravity).toBeDefined();
     expect(manifest.sync_hooks?.antigravity).toMatchObject({

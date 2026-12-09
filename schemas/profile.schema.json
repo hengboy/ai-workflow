@@ -11,7 +11,7 @@
       "type": "object",
       "minProperties": 1,
       "propertyNames": {
-        "enum": ["backend", "documentation-maintainer", "file-explorer", "frontend", "git-operator", "researcher", "spec-review", "standards-review", "test"]
+        "enum": ["scout", "implementer", "reviewer"]
       },
       "additionalProperties": { "$ref": "#/definitions/agent" }
     }

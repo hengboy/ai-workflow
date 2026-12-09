@@ -74,7 +74,29 @@ Skills ship from `templates/skills/` (`worker`, `git-message`, `setup-ai-workflo
 - Claude Code resolves `~/.claude/skills` when symlinked to `~/.agents/skills/`.
 - Antigravity registers one owned absolute-path entry with sorted `include_only` in `~/.gemini/config/skills.json` without copying or symlinking skills under `~/.gemini/`.
 - Each installed host also receives one owned contract loading block (`<!-- ai-workflow:begin -->` … `<!-- ai-workflow:end -->`) in its global instruction file (`~/.codex/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/AGENTS.md`; `~/.gemini/GEMINI.md` is never touched) and its native synchronization hook.
-- Per-host role agent templates are retired in v1.0; `install` writes no files under host `agents/` directories, and `profile activate <name>` records `active_profile` in `~/.config/ai-workflow/config.yaml` with a non-blocking warning that role entries are ignored.
+- Legacy nine-role agent templates are retired in v1.0 and replaced by three lightweight tiered subagents (`scout`, `implementer`, `reviewer`) shipped from `templates/agents/`. `install` renders them into each installed host's `agents/` directory (omitting model fields when no profile is active), and `profile activate <name>` records `active_profile` in `~/.config/ai-workflow/config.yaml` and injects per-host `model` and `reasoning_effort` settings from `~/.config/ai-workflow/profiles/<name>.yaml` (Antigravity renders only the `model` tier and emits a non-blocking warning if `reasoning_effort` is set).
+
+### Tiered Subagent Profile Example (`~/.config/ai-workflow/profiles/<name>.yaml`)
+
+```yaml
+version: 1.0.0
+agents:
+  scout:
+    codex: { model: gpt-5.6-luna, reasoning_effort: medium }
+    claude: { model: haiku, reasoning_effort: medium }
+    opencode: { model: gateway/deepseek-v4.1-flash, reasoning_effort: high }
+    antigravity: { model: flash }
+  implementer:
+    codex: { model: gpt-5.6-luna, reasoning_effort: high }
+    claude: { model: sonnet, reasoning_effort: high }
+    opencode: { model: gateway/deepseek-v4.1-flash, reasoning_effort: high }
+    antigravity: { model: inherit }
+  reviewer:
+    codex: { model: gpt-5.6-luna, reasoning_effort: xhigh }
+    claude: { model: opus, reasoning_effort: max }
+    opencode: { model: gateway/glm-5.3-flash, reasoning_effort: max }
+    antigravity: { model: pro }
+```
 
 ## Project initialization, synchronization and upgrade
 
@@ -86,13 +108,13 @@ Skills ship from `templates/skills/` (`worker`, `git-message`, `setup-ai-workflo
 
 | Retired v0.2 Artifact | v1.0 Owner |
 | --- | --- |
-| `templates/agents/{backend,frontend}.md` | `templates/skills/worker/references/feature.md` |
-| `templates/agents/test.md` | `templates/skills/worker/references/feature.md` (`Verify`) + `pnpm verify:changed` |
-| `templates/agents/file-explorer.md` | `ai-workflow context locate` + scoped read-only reconnaissance brief |
-| `templates/agents/researcher.md` | Scoped read-only research brief + `templates/skills/deep-research/SKILL.md` |
+| `templates/agents/{backend,frontend}.md` | `templates/skills/worker/references/feature.md` + `templates/agents/implementer.md` |
+| `templates/agents/test.md` | `templates/skills/worker/references/feature.md` (`Verify`) + `templates/agents/implementer.md` + `pnpm verify:changed` |
+| `templates/agents/file-explorer.md` | `ai-workflow context locate` + `templates/agents/scout.md` |
+| `templates/agents/researcher.md` | `templates/agents/scout.md` + `templates/skills/deep-research/SKILL.md` |
 | `templates/agents/git-operator.md` | `templates/skills/worker/references/finish.md` + `templates/skills/git-message/SKILL.md` |
 | `templates/agents/documentation-maintainer.md` | `templates/skills/worker/references/finish.md` + `notes validate` + `memory lint` |
-| `templates/agents/{spec-review,standards-review}.md` | `templates/skills/worker/references/review.md` + adversarial replay suite |
+| `templates/agents/{spec-review,standards-review}.md` | `templates/skills/worker/references/review.md` + `templates/agents/reviewer.md` + adversarial replay suite |
 | `templates/skills/planning/` | `templates/skills/worker/references/plan.md` + `plan validate` / `plan lint` |
 | `templates/skills/plan-to-tasks/` | `templates/skills/worker/references/split.md` + `plan validate` |
 | `templates/skills/coding/` & `references/{review,workspace}.md` | `templates/skills/worker/references/{feature,workspace,review,finish}.md` |
