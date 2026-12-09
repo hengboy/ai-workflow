@@ -260,6 +260,12 @@ Before retaining any remaining instruction or skill it runs a blinded ablation e
 
 The skill ships at `templates/skills/agent-text-audit/SKILL.md` with its `agents/openai.yaml` metadata and installs to all four hosts from the shared `~/.agents/skills` tree. It adds no role, permission, contract rule, review axis, gate, command or runtime artifact.
 
+### Worker entry point (opt-in)
+
+`/worker` is an opt-in lightweight workflow router that loads only one stage playbook at a time (`references/plan.md`, `references/feature.md`, or `references/review.md`). In planning, it defaults to a single-file plan at `.ai-workflow/plans/<YYYYMMDD-slug>/plan.md` with five required sections (`Done predicate`, `Scope / Non-goals`, `Units`, `Harness`, `Risks`) and enables the bilingual six-file bundle only in strict mode when one of three explicit triggers holds: a cross-repository participating plan declaring `.gitmodules` submodules, a public interface or persistent format change, or a data or schema migration.
+
+The bundle ships at `templates/skills/worker/` (`SKILL.md`, `references/{plan,feature,review}.md`, `agents/openai.yaml`) and installs alongside the shared skills under `~/.agents/skills/worker/` for all four hosts. In adopted projects `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritative; the entry point adds no role, gate, review axis, artifact, status value, or CLI command, while the existing `planning`/`coding` skills and nine host roles remain the default path.
+
 ### Repository discovery
 
 Discovery performs a deterministic, bounded scan of the project. It excludes `.git`, `.ai-workflow`, `.worktrees`, `node_modules`, `vendor`, `target`, `build`, `dist`, `coverage`, `.next` and `.cache`, does not traverse symlinks that leave the project, and supports empty projects. Paths are project-relative, slash-separated and ordered by locale-independent comparison; the scan reports no silent truncation. Even though `.ai-workflow` is excluded from traversal, `.ai-workflow/project.yml` is read explicitly.

@@ -31,6 +31,10 @@ const REVIEW_REFERENCE = 'templates/skills/coding/references/review.md';
 const WORKSPACE_REFERENCE = 'templates/skills/coding/references/workspace.md';
 const SPEC_REVIEW_AGENT = 'templates/agents/spec-review.md';
 const STANDARDS_REVIEW_AGENT = 'templates/agents/standards-review.md';
+const WORKER_SKILL = 'templates/skills/worker/SKILL.md';
+const WORKER_PLAN_REFERENCE = 'templates/skills/worker/references/plan.md';
+const WORKER_FEATURE_REFERENCE = 'templates/skills/worker/references/feature.md';
+const WORKER_REVIEW_REFERENCE = 'templates/skills/worker/references/review.md';
 const OTHER_ROLES = ['backend', 'frontend', 'test', 'file-explorer', 'researcher', 'documentation-maintainer', 'git-operator'] as const;
 
 function agentFile(role: string): string {
@@ -41,6 +45,7 @@ const GROUP_FILES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['primary', [CONTRACT, MEMORY, CODING_SKILL, REVIEW_REFERENCE, WORKSPACE_REFERENCE]],
   ['spec-review', [CONTRACT, SPEC_REVIEW_AGENT]],
   ['standards-review', [CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT]],
+  ['worker', [WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE]],
   ...OTHER_ROLES.map((role) => [role, [CONTRACT, MEMORY, agentFile(role)]] as const)
 ];
 

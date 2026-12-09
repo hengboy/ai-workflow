@@ -332,6 +332,7 @@ describe('REQ-006/AC-007 durable alignment', () => {
       'setup-ai-workflow',
       'switch-profile',
       'sync-ai-workflow',
+      'worker',
     ]);
 
     const roleFiles = (await readdir(packagePath('templates', 'agents')))

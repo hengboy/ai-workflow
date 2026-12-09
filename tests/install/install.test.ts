@@ -490,4 +490,19 @@ agents:
     const manifest = await readManifest(home);
     expect(Object.keys(manifest.hosts)).toEqual([]);
   });
+
+  it('installs the opt-in worker skill bundle and removes worker/SKILL.md on uninstall', async () => {
+    const home = await temporary('ai-workflow-worker-bundle-install-');
+    await install(['codex', 'claude', 'opencode', 'antigravity'], { home });
+
+    const root = join(home, '.agents/skills/worker');
+    expect(await exists(join(root, 'SKILL.md'))).toBe(true);
+    expect(await exists(join(root, 'references/plan.md'))).toBe(true);
+    expect(await exists(join(root, 'references/feature.md'))).toBe(true);
+    expect(await exists(join(root, 'references/review.md'))).toBe(true);
+    expect(await exists(join(root, 'agents/openai.yaml'))).toBe(true);
+
+    await uninstall(['codex', 'claude', 'opencode', 'antigravity'], { home });
+    expect(await exists(join(root, 'SKILL.md'))).toBe(false);
+  });
 });

@@ -21,8 +21,9 @@ import { changedPaths, snapshotTree, temporary } from '../helpers.js';
  *
  * Groups: `primary` (contract, MEMORY.md, coding skill, review and workspace references),
  * `spec-review` (contract and its agent, never MEMORY.md), `standards-review` (contract,
- * MEMORY.md and its agent), and one group per other role agent (contract, MEMORY.md and
- * that agent). Counts are Unicode code points, never UTF-16 units or bytes.
+ * MEMORY.md and its agent), `worker` (worker skill and its plan, feature and review
+ * playbooks), and one group per other role agent (contract, MEMORY.md and that agent).
+ * Counts are Unicode code points, never UTF-16 units or bytes.
  * Groups and files are sorted; `--json` prints this structure. A baseline is the same
  * structure. A missing or unreadable baseline throws
  * `Context budget baseline is not readable: <path>`; malformed JSON or shape throws
@@ -43,6 +44,10 @@ const REVIEW_REFERENCE = 'templates/skills/coding/references/review.md';
 const WORKSPACE_REFERENCE = 'templates/skills/coding/references/workspace.md';
 const SPEC_REVIEW_AGENT = 'templates/agents/spec-review.md';
 const STANDARDS_REVIEW_AGENT = 'templates/agents/standards-review.md';
+const WORKER_SKILL = 'templates/skills/worker/SKILL.md';
+const WORKER_PLAN_REFERENCE = 'templates/skills/worker/references/plan.md';
+const WORKER_FEATURE_REFERENCE = 'templates/skills/worker/references/feature.md';
+const WORKER_REVIEW_REFERENCE = 'templates/skills/worker/references/review.md';
 const OTHER_ROLES = ['backend', 'frontend', 'test', 'file-explorer', 'researcher', 'documentation-maintainer', 'git-operator'] as const;
 
 const FILES: ReadonlyArray<readonly [string, string]> = [
@@ -53,6 +58,10 @@ const FILES: ReadonlyArray<readonly [string, string]> = [
   [WORKSPACE_REFERENCE, 'workspace reference\n'],
   [SPEC_REVIEW_AGENT, 'spec review agent\n'],
   [STANDARDS_REVIEW_AGENT, 'standards review agent\n'],
+  [WORKER_SKILL, 'worker skill\n'],
+  [WORKER_PLAN_REFERENCE, 'worker plan reference\n'],
+  [WORKER_FEATURE_REFERENCE, 'worker feature reference\n'],
+  [WORKER_REVIEW_REFERENCE, 'worker review reference\n'],
   [join('templates/agents', 'backend.md'), 'backend agent\n'],
   [join('templates/agents', 'frontend.md'), 'frontend agent\n'],
   [join('templates/agents', 'test.md'), 'test agent\n'],
@@ -66,6 +75,7 @@ const GROUP_FILES: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['primary', [CONTRACT, MEMORY, CODING_SKILL, REVIEW_REFERENCE, WORKSPACE_REFERENCE]],
   ['spec-review', [CONTRACT, SPEC_REVIEW_AGENT]],
   ['standards-review', [CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT]],
+  ['worker', [WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE]],
   ...OTHER_ROLES.map((role) => [role, [CONTRACT, MEMORY, join('templates/agents', `${role}.md`)]] as const),
 ];
 
@@ -191,6 +201,7 @@ describe('computeContextBudget', () => {
     expect(groupOf(first, 'spec-review').files.map((file) => file.path)).toEqual([CONTRACT, SPEC_REVIEW_AGENT].sort());
     expect(groupOf(first, 'spec-review').files.map((file) => file.path)).not.toContain(MEMORY);
     expect(groupOf(first, 'standards-review').files.map((file) => file.path)).toEqual([CONTRACT, MEMORY, STANDARDS_REVIEW_AGENT].sort());
+    expect(groupOf(first, 'worker').files.map((file) => file.path)).toEqual([WORKER_SKILL, WORKER_PLAN_REFERENCE, WORKER_FEATURE_REFERENCE, WORKER_REVIEW_REFERENCE].sort());
     for (const role of OTHER_ROLES) {
       expect(groupOf(first, role).files.map((file) => file.path)).toEqual([CONTRACT, MEMORY, agentFile(role)].sort());
     }
@@ -274,7 +285,7 @@ describe('computeContextBudget', () => {
     const parsed = JSON.parse(stdout) as { groups: Array<{ id: string; files: Array<{ path: string }> }> };
 
     expect(parsed.groups.map((group) => group.id)).toEqual(parsed.groups.map((group) => group.id).sort());
-    expect(parsed.groups.map((group) => group.id)).toEqual(['primary', 'spec-review', 'standards-review', ...OTHER_ROLES].sort());
+    expect(parsed.groups.map((group) => group.id)).toEqual(['primary', 'spec-review', 'standards-review', 'worker', ...OTHER_ROLES].sort());
     for (const group of parsed.groups) {
       expect(group.files.map((file) => file.path)).toEqual(group.files.map((file) => file.path).sort());
     }

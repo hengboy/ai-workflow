@@ -7878,6 +7878,52 @@
         "tests/behavior/prompt-context-transport.test.ts"
       ],
       "shared_entry": true
+    },
+    {
+      "id": "worker-entry-point",
+      "name": "worker-entry-point",
+      "aliases": [
+        "worker",
+        "worker skill",
+        "worker entry point"
+      ],
+      "module_root": "templates",
+      "entries": [
+        "templates/skills/worker/SKILL.md"
+      ],
+      "symbols": [],
+      "related_files": [
+        "MEMORY.md",
+        "README.md",
+        "src/ops/context-budget.ts",
+        "templates/skills/worker/agents/openai.yaml",
+        "templates/skills/worker/references/feature.md",
+        "templates/skills/worker/references/plan.md",
+        "templates/skills/worker/references/review.md"
+      ],
+      "tests": [
+        "tests/behavior/worker-bundle-content.test.ts",
+        "tests/install/install.test.ts",
+        "tests/unit/ops-context-budget.test.ts"
+      ],
+      "depends_on": [],
+      "relations": [],
+      "owner_role": "shared",
+      "responsibility": "Opt-in lightweight worker skill entry point with single-file plan default, strict-mode triggers, on-demand plan/feature/review playbooks, and authority deferral to .ai-workflow/AGENTS.md and MEMORY.md.",
+      "read_scope": [
+        "MEMORY.md",
+        "README.md",
+        "src/ops/context-budget.ts",
+        "templates/skills/worker/SKILL.md",
+        "templates/skills/worker/agents/openai.yaml",
+        "templates/skills/worker/references/feature.md",
+        "templates/skills/worker/references/plan.md",
+        "templates/skills/worker/references/review.md",
+        "tests/behavior/worker-bundle-content.test.ts",
+        "tests/install/install.test.ts",
+        "tests/unit/ops-context-budget.test.ts"
+      ],
+      "shared_entry": true
     }
   ]
 }

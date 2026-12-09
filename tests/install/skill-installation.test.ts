@@ -153,6 +153,7 @@ describe('installed skills and agents', () => {
       'setup-ai-workflow',
       'switch-profile',
       'sync-ai-workflow',
+      'worker',
     ]);
   });
 
@@ -171,6 +172,7 @@ describe('installed skills and agents', () => {
       'setup-ai-workflow',
       'switch-profile',
       'sync-ai-workflow',
+      'worker',
     ]);
 
     const geminiEntries = await allEntries(join(home, '.gemini'));
