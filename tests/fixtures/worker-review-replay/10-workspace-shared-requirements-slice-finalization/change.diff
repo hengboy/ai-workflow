@@ -1,0 +1,5 @@
+--- a/src/workflow/workspace.ts
++++ b/src/workflow/workspace.ts
+@@ -116,2 +116,2 @@ export function validateWorkspaceManifest(manifest: WorkspaceManifest, plan: PlanDocument) {
+-      const carries = [...repository.requirements, ...repository.acceptanceCriteria].some((id) => finalization.acceptanceCriteria.includes(id));
++      const carries = [...repository.requirements, ...repository.acceptanceCriteria].some((id) => finalization.requirements.includes(id) || finalization.acceptanceCriteria.includes(id));

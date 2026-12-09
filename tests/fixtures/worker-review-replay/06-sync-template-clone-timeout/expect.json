@@ -1,0 +1,14 @@
+{
+  "case_id": "06-sync-template-clone-timeout",
+  "commit": "6b652c7",
+  "surface_category": "retry-timeout",
+  "playbook_probe_pattern": "retries and unbounded timeouts",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "timeout",
+    "TemplateSourceTimeoutError",
+    "proceed=false"
+  ],
+  "expected_output": "Template clone must enforce a finite timeout and classify killed/ETIMEDOUT clones as failed with proceed=false."
+}

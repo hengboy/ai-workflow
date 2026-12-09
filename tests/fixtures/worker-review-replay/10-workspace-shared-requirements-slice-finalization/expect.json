@@ -1,0 +1,13 @@
+{
+  "case_id": "10-workspace-shared-requirements-slice-finalization",
+  "commit": "37066ec",
+  "surface_category": "lifecycle",
+  "playbook_probe_pattern": "lifecycle boundaries",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "workspace_finalization",
+    "Slice manifest must not carry workspace_finalization criteria"
+  ],
+  "expected_output": "Slices may share business requirements with workspace_finalization as long as acceptance_criteria stay disjoint."
+}

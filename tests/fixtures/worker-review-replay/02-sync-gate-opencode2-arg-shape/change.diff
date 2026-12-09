@@ -1,0 +1,9 @@
+--- a/src/sync/gate.ts
++++ b/src/sync/gate.ts
+@@ -61,7 +61,7 @@ function operationDirectory(input: ProjectGateInput): string {
+-  if (input.toolName === "Bash" || input.toolName === "bash" || input.toolName === "shell")
++  if (input.toolName === "Bash" || input.toolName === "bash")
+   if (input.toolName === "Read" || input.toolName === "read") {
+-    const path = args.path ?? args.filePath ?? args.file_path;
++    const path = args.filePath ?? args.file_path;
+   }

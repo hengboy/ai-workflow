@@ -8012,6 +8012,7 @@
       ],
       "tests": [
         "tests/behavior/worker-bundle-content.test.ts",
+        "tests/behavior/worker-review-replay.test.ts",
         "tests/install/install.test.ts",
         "tests/install/worker-mode.test.ts",
         "tests/unit/ops-context-budget.test.ts"
@@ -8030,6 +8031,7 @@
         "templates/skills/worker/references/plan.md",
         "templates/skills/worker/references/review.md",
         "tests/behavior/worker-bundle-content.test.ts",
+        "tests/behavior/worker-review-replay.test.ts",
         "tests/install/install.test.ts",
         "tests/install/worker-mode.test.ts",
         "tests/unit/ops-context-budget.test.ts"

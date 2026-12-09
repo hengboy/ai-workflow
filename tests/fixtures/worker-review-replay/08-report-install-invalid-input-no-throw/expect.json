@@ -1,0 +1,13 @@
+{
+  "case_id": "08-report-install-invalid-input-no-throw",
+  "commit": "45570b3",
+  "surface_category": "invalid input",
+  "playbook_probe_pattern": "invalid inputs and malformed shapes",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "TypeError",
+    "install.manifest"
+  ],
+  "expected_output": "verifyInstallation must return valid=false with an install.manifest failure check on malformed JSON shapes instead of throwing."
+}

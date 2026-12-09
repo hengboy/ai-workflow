@@ -1,0 +1,8 @@
+--- a/src/sync/source.ts
++++ b/src/sync/source.ts
+@@ -81,6 +81,3 @@ function defaultGitRunner(cloneTimeoutMs: number): GitRunner {
+-  return async (arguments_) => {
+-    if (arguments_[0] === "clone") options.timeout = cloneTimeoutMs;
+-    const { stdout } = await execFileAsync("git", arguments_, options);
++const defaultGitRunner: GitRunner = async (arguments_) => {
++  const { stdout } = await execFileAsync("git", arguments_, { env });

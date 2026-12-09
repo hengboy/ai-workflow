@@ -1,0 +1,14 @@
+{
+  "case_id": "07-context-literal-route-and-star-reexport",
+  "commit": "ac634e6",
+  "surface_category": "invalid input",
+  "playbook_probe_pattern": "invalid inputs",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "isExactPath",
+    "dollar",
+    "$caseId"
+  ],
+  "expected_output": "Exact-path guard must accept literal $ route segments while rejecting structural wildcard characters."
+}

@@ -1,0 +1,9 @@
+--- a/src/workspace/audit.ts
++++ b/src/workspace/audit.ts
+@@ -244,6 +244,1 @@ export async function auditWorkspace(planDirectory: string) {
+-    const repositoryPath = resolve(join(root, repository.path));
+-    if (isAbsolute(repository.path) || !isStrictlyInside(root, repositoryPath)) {
+-      result.blockers.push("not strictly inside the workspace root");
+-      continue;
+-    }
++    const recordPath = implementationRecordPath(root, repository.path, plan.planId);

@@ -268,6 +268,8 @@ The skill ships at `templates/skills/agent-text-audit/SKILL.md` with its `agents
 
 The bundle ships at `templates/skills/worker/` (`SKILL.md`, `references/{plan,feature,review}.md`, `agents/openai.yaml`) and installs alongside the shared skills under `~/.agents/skills/worker/` for all four hosts. In adopted projects `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritative; the entry point adds no role, gate, review axis, artifact, status value, or CLI command, while the existing `planning`/`coding` skills and nine host roles remain the default path.
 
+Review on the opt-in `/worker` path uses `references/review.md` (machine checklist fail-fast + adversarial probes with three-item evidence and `VERIFIED`/`NOT VERIFIED`/`INCONCLUSIVE` verdicts, where `INCONCLUSIVE` never counts as a pass and adds no gate). It coexists with the default path's independent dual-axis review (`spec-review` + `standards-review`), which remains governed unchanged by `.ai-workflow/AGENTS.md`.
+
 ### Repository discovery
 
 Discovery performs a deterministic, bounded scan of the project. It excludes `.git`, `.ai-workflow`, `.worktrees`, `node_modules`, `vendor`, `target`, `build`, `dist`, `coverage`, `.next` and `.cache`, does not traverse symlinks that leave the project, and supports empty projects. Paths are project-relative, slash-separated and ordered by locale-independent comparison; the scan reports no silent truncation. Even though `.ai-workflow` is excluded from traversal, `.ai-workflow/project.yml` is read explicitly.

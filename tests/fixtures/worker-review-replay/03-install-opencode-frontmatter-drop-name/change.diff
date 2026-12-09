@@ -1,0 +1,6 @@
+--- a/src/install/render.ts
++++ b/src/install/render.ts
+@@ -50,2 +50,2 @@ function frontmatterFor(host: Host, source: string, opencodeVersion: OpencodeVersion): string {
+-  return source.replace(/^name: .*\n/m, "").replace(/^tools: \[(.*)]$/m, renderOpencode);
++  return source.replace(/^tools: \[(.*)]$/m, renderOpencode);
+ }

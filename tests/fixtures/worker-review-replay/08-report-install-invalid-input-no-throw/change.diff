@@ -1,0 +1,6 @@
+--- a/src/install/verify.ts
++++ b/src/install/verify.ts
+@@ -160,3 +160,2 @@ async function readManifest(home: string) {
+-    const shapeError = manifestShapeError(parsed);
+-    if (shapeError !== undefined) return { error: shapeError };
++    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) return { error: "must be object" };

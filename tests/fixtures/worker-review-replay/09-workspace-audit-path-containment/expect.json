@@ -1,0 +1,14 @@
+{
+  "case_id": "09-workspace-audit-path-containment",
+  "commit": "67aafe1",
+  "surface_category": "path boundary",
+  "playbook_probe_pattern": "path containment",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "path escape",
+    "workspace root",
+    "blocker"
+  ],
+  "expected_output": "auditWorkspace must block any repository or worktree path resolving outside the workspace root."
+}

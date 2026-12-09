@@ -2,16 +2,13 @@
 
 ## Procedure
 
-1. **Machine checklist** — run all declared checks for changed paths (unit/behavior tests, typecheck, lint, content checks) and log conclusions only. Stop immediately on any failure.
-2. **Adversarial pass** — probe invalid inputs, partial writes, retries, and old-shape callers. Drop style, naming, or speculative future concerns.
+1. **Machine checklist** — run declared checks for changed paths (tests, typecheck, lint, content checks) and log pass/fail only. Any failure stops immediately (`NOT VERIFIED`).
+2. **Adversarial pass** — probe affected surfaces: invalid inputs and malformed shapes; partial writes or silent field drops; retries and unbounded timeouts; old-shape callers and drifted argument keys; schema/format contracts and timestamp normalization; path containment and lifecycle boundaries. Drop pure style, naming, or speculative future concerns.
 3. **Verdict** — emit `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`. `INCONCLUSIVE never counts as a pass.`
 
 ## Evidence
 
-Every finding must provide three items:
-1. Exact command.
-2. Actual output.
-3. Expected output grounded in contract or invariant.
+Every finding requires: 1) exact command, 2) actual output, 3) expected output grounded in contract or invariant.
 
 ## Authority
 

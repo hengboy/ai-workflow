@@ -1,0 +1,14 @@
+{
+  "case_id": "02-sync-gate-opencode2-arg-shape",
+  "commit": "7ad6fcd",
+  "surface_category": "old-shape caller",
+  "playbook_probe_pattern": "old-shape callers|drifted argument keys",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "args.path",
+    "authority_read",
+    "deny"
+  ],
+  "expected_output": "Gate must accept args.path and shell tool name so contract read yields decision=allow with exemption=authority_read."
+}

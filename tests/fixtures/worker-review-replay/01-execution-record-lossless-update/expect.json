@@ -1,0 +1,14 @@
+{
+  "case_id": "01-execution-record-lossless-update",
+  "commit": "f207558",
+  "surface_category": "partial write",
+  "playbook_probe_pattern": "partial writes|silent field drops",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "partial write",
+    "task_checkpoints",
+    "root_tasks_commit"
+  ],
+  "expected_output": "Existing workspace implementation.yaml must preserve task_checkpoints, root_tasks_commit, reviewed_commit, and execution fields on completeRun."
+}

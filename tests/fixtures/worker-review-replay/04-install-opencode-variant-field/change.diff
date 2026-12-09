@@ -1,0 +1,5 @@
+--- a/src/install/render.ts
++++ b/src/install/render.ts
+@@ -73,2 +73,2 @@ function agentFrontmatterFor(host: Host, source: string, settings: ModelSettings) {
+-      : `model: ${quoted(settings.model)}\nvariant: ${quoted(settings.reasoning_effort)}\n`
++      : `model: ${quoted(settings.model)}\nreasoningEffort: ${quoted(settings.reasoning_effort)}\n`

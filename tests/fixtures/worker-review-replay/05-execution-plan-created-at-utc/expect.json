@@ -1,0 +1,14 @@
+{
+  "case_id": "05-execution-plan-created-at-utc",
+  "commit": "eaada08",
+  "surface_category": "schema-format",
+  "playbook_probe_pattern": "timestamp normalization",
+  "verdict": "NOT VERIFIED",
+  "baseline_dual_axis_detected": true,
+  "finding_contains": [
+    "plan_created_at",
+    "+08:00",
+    "UTC"
+  ],
+  "expected_output": "readPlanMeta must reject invalid created_at timestamps and normalize non-UTC offsets to UTC ISO-8601 Z."
+}

@@ -1,0 +1,6 @@
+--- a/src/context/validate.ts
++++ b/src/context/validate.ts
+@@ -32,2 +32,2 @@ function isExactPath(path: string): boolean {
+-  return !/[?*[\]{}<>]/.test(path);
++  return !/[?*[\]{}$<>]/.test(path);
+ }
