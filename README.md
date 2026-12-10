@@ -28,7 +28,7 @@ Ships under `templates/skills/worker/`:
 
 ### L3: Executable verification layer
 
-All machine validators retain their semantics: `plan validate`, `plan lint`, `plan pairing`, `plan dispatch`, `plan report`, `review packet`, `notes validate`, `notes list`, `notes pairing`, `notes archive`, `context validate`, `context locate`, `context rebuild`, `context refresh`, `context candidate`, `context discover`, `workspace distribute`, `workspace status`, `workspace audit`, `workspace checkpoint`, `execution *`, `memory lint`, `doctor`, `host smoke`, plus repository scripts `pnpm skill:lint`, `pnpm verify:changed`, `pnpm test:affected`, and `pnpm context:budget`.
+All machine validators retain their validation and phase-projection semantics (`plan dispatch` maps task surfaces onto the v1.0 tiered subagents `scout` and `implementer`): `plan validate`, `plan lint`, `plan pairing`, `plan dispatch`, `plan report`, `review packet`, `notes validate`, `notes list`, `notes pairing`, `notes archive`, `context validate`, `context locate`, `context rebuild`, `context refresh`, `context candidate`, `context discover`, `workspace distribute`, `workspace status`, `workspace audit`, `workspace checkpoint`, `execution *`, `memory lint`, `doctor`, `host smoke`, plus repository scripts `pnpm skill:lint`, `pnpm verify:changed`, `pnpm test:affected`, and `pnpm context:budget`.
 
 ## Development
 

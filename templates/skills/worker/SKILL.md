@@ -19,14 +19,14 @@ In an adopted project, `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritati
 
 ## Route
 
-| Stage | Playbook |
-| --- | --- |
-| Plan | `references/plan.md` |
-| Split | `references/split.md` |
-| Feature | `references/feature.md` |
-| Workspace | `references/workspace.md` |
-| Review | `references/review.md` |
-| Finish | `references/finish.md` |
+| Stage | Playbook | Use for |
+| --- | --- | --- |
+| Plan | `references/plan.md` | Scope and design a `Planned` change |
+| Split | `references/split.md` | Split concurrent multi-unit or multi-repo work |
+| Feature | `references/feature.md` | Implement features and non-trivial fixes |
+| Workspace | `references/workspace.md` | Coordinate `.gitmodules` multi-repo plans |
+| Review | `references/review.md` | Run checks and adversarial review |
+| Finish | `references/finish.md` | Validate, refresh docs/index, and commit |
 
 ## Report
 

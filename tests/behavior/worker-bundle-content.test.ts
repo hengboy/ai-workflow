@@ -81,11 +81,14 @@ describe('worker skill bundle content', () => {
     expect(plan).toMatch(/migration/i);
   });
 
-  it('declares seven implementation steps and three core rules in feature.md', async () => {
+  it('declares seven implementation steps, tiered subagent boundaries, and three core rules in feature.md', async () => {
     const feature = await readTemplate(FEATURE_PATH);
+    expect(feature).toContain('## When to load');
     for (const step of ['Trace', 'Shape', 'Checkpoint', 'Delegate', 'Verify', 'Commit', 'Report']) {
       expect(feature).toContain(step);
     }
+    expect(feature).toContain('`implementer`');
+    expect(feature).toContain('`scout`');
     expect(feature).toMatch(/single owner|one owner/i);
     expect(feature).toMatch(/fresh subagent/i);
     expect(feature).toMatch(/root cause/i);
@@ -100,10 +103,11 @@ describe('worker skill bundle content', () => {
     expect(workspace).toContain('git update-index --cacheinfo 160000');
   });
 
-  it('declares machine checklist, adversarial evidence triplet and three verdicts in review.md', async () => {
+  it('declares machine checklist, adversarial evidence triplet, reviewer dispatch rule, and three verdicts in review.md', async () => {
     const review = await readTemplate(REVIEW_PATH);
     expect(review).toMatch(/Machine checklist/i);
     expect(review).toMatch(/Adversarial/i);
+    expect(review).toContain('`reviewer`');
     expect(review).toContain('VERIFIED');
     expect(review).toContain('NOT VERIFIED');
     expect(review).toContain('INCONCLUSIVE');

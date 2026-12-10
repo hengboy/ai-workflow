@@ -50,13 +50,13 @@ const DELIVERY_SHA = 'a'.repeat(40);
 const PHASE_ONE = ['task-001-backend', 'task-002-frontend', 'task-003-test', 'task-004-research', 'task-005-docs', 'task-006-documentation'];
 
 const ROLE_BY_SURFACE: Record<string, string[]> = {
-  backend: ['Backend Developer'],
-  frontend: ['Frontend Developer'],
-  'cross-stack': ['Backend Developer', 'Frontend Developer'],
-  research: ['Researcher'],
-  documentation: ['Documentation Maintainer'],
-  test: ['Test'],
-  docs: ['Documentation Maintainer'],
+  backend: ['implementer'],
+  frontend: ['implementer'],
+  'cross-stack': ['implementer'],
+  research: ['scout'],
+  documentation: ['implementer'],
+  test: ['implementer'],
+  docs: ['implementer'],
 };
 
 function ordinaryTasks(): WorkspaceTaskFixture[] {
@@ -207,7 +207,7 @@ describe('planDispatch', () => {
     expect(backend).toBeDefined();
     expect(backend?.repository).toBe('');
     expect(backend?.surface).toBe('backend');
-    expect(backend?.roles).toEqual(['Backend Developer']);
+    expect(backend?.roles).toEqual(['implementer']);
     expect(backend?.requirements).toEqual(['REQ-001']);
     expect(backend?.acceptance_criteria).toEqual(['AC-001']);
     expect(backend?.read_scope).toEqual(['MEMORY.md', 'src/input.ts']);
@@ -229,7 +229,7 @@ describe('planDispatch', () => {
 
     expect(emitted).toHaveLength(7);
     for (const task of emitted) expect(task.roles).toEqual(ROLE_BY_SURFACE[task.surface]);
-    expect(second.tasks[0]?.roles).toEqual(['Backend Developer', 'Frontend Developer']);
+    expect(second.tasks[0]?.roles).toEqual(['implementer']);
   });
 
   it('selects exactly the requested phase', async () => {

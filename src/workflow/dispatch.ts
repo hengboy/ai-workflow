@@ -38,13 +38,13 @@ export interface DispatchResult {
 }
 
 const ROLE_BY_SURFACE: Record<string, string[]> = {
-  backend: ['Backend Developer'],
-  frontend: ['Frontend Developer'],
-  'cross-stack': ['Backend Developer', 'Frontend Developer'],
-  research: ['Researcher'],
-  documentation: ['Documentation Maintainer'],
-  test: ['Test'],
-  docs: ['Documentation Maintainer'],
+  backend: ['implementer'],
+  frontend: ['implementer'],
+  'cross-stack': ['implementer'],
+  research: ['scout'],
+  documentation: ['implementer'],
+  test: ['implementer'],
+  docs: ['implementer'],
 };
 
 function rolesFor(surface: string): string[] {

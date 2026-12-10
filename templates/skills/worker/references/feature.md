@@ -1,11 +1,15 @@
 # Worker Playbook: Feature
 
+## When to load
+
+Load for `Planned` implementation or non-trivial `Direct` fixes; trivial single-file `Direct` or `Mechanical` edits run directly.
+
 ## Procedure
 
-1. **Trace** — read the entry point and affected callers only.
-2. **Shape** — fix data shapes first (state machines over booleans, tables over branches, typed models over assumptions).
-3. **Checkpoint** — four lines: blocking step, parallel disjoint-file streams, shared mutable state split, minimal safe split (with single-worker reason).
-4. **Delegate** — concise brief to `implementer` (or `scout` for read-only lookup) with exact paths, shape, success criteria, and four-field report; never inline full files.
+1. **Trace** — read the plan or entry point first; use `scout` for multi-file or unknown call-chain lookup.
+2. **Shape** — fix data shapes and interfaces first (state machines over booleans, tables over branches, typed models over assumptions).
+3. **Checkpoint** — four lines: blocking step, parallel disjoint-file streams, shared mutable state split, and mode (dispatch vs direct).
+4. **Delegate** — for >= 2 disjoint-file units (parallel streams or a frozen `tasks/execution-order.yaml` phase via `ai-workflow plan dispatch`) or a heavy isolated unit, you must dispatch a fresh `implementer` per unit with exact paths, shape, criteria, checks, and four-field report; never inline full files. Run bounded single-unit or small serial `Planned` steps directly.
 5. **Verify** — run proving commands on affected surfaces; `INCONCLUSIVE` never counts as a pass.
 6. **Commit** — small ordered units leaving the repo usable.
 7. **Report** — what changed, why, and what remains unproved.
@@ -13,7 +17,7 @@
 ## Rules
 
 1. **Single owner** — one owner per exact write path; never overlap concurrent writes.
-2. **Fresh subagent** — dispatch a fresh `implementer` subagent per independent unit (use `scout` for read-only exploration).
+2. **Fresh subagent** — dispatch a fresh `implementer` subagent per parallel or heavy isolated unit (`scout` for broad read-only lookup); run bounded direct or small serial steps in-session.
 3. **Fix root cause** — reproduce, eliminate the root cause, and keep the proving test.
 
 ## Authority
