@@ -461,7 +461,10 @@ describe('execution events', () => {
 describe('execution history', () => {
   it('lists per-run history and returns an empty list for an empty project', async () => {
     const { root, planDirectory } = await startSplit();
-    await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE);
+    await execution('task', TASK_A, '--plan', planDirectory, '--commit', SHA_ONE);
+    await execution('task', TASK_B, '--plan', planDirectory, '--commit', SHA_TWO);
+    const completed = await execution('complete', '--plan', planDirectory, '--commit', SHA_THREE, '--validation', 'passed');
+    expect(completed.code, outputOf(completed)).toBe(0);
 
     const result = await execution('history', '--project', root);
     expect(result.code, outputOf(result)).toBe(0);
@@ -487,7 +490,7 @@ describe('execution analytics', () => {
     const planDirectory = await frozenPlan(root, false); // no frozen tasks
     const started = await execution('start', '--plan', planDirectory);
     expect(started.code, outputOf(started)).toBe(0);
-    const completed = await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE);
+    const completed = await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE, '--validation', 'passed');
     expect(completed.code, outputOf(completed)).toBe(0);
 
     const result = await execution('analytics', '--plan', planDirectory);
@@ -508,7 +511,9 @@ describe('execution analytics', () => {
 
   it('supports project scope', async () => {
     const { root, planDirectory } = await startSplit();
-    await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE);
+    await execution('task', TASK_A, '--plan', planDirectory, '--commit', SHA_ONE);
+    await execution('task', TASK_B, '--plan', planDirectory, '--commit', SHA_TWO);
+    await execution('complete', '--plan', planDirectory, '--commit', SHA_THREE, '--validation', 'passed');
 
     const result = await execution('analytics', '--project', root);
     expect(result.code, outputOf(result)).toBe(0);
@@ -523,7 +528,8 @@ describe('execution query commands are read-only and deterministic', () => {
   it('write no path and print byte-identical JSON on repeated calls', async () => {
     const { root, planDirectory } = await startSplit();
     await execution('task', TASK_A, '--plan', planDirectory, '--commit', SHA_ONE);
-    await execution('complete', '--plan', planDirectory, '--commit', SHA_TWO, '--validation', 'passed', '--review', 'PASS');
+    await execution('task', TASK_B, '--plan', planDirectory, '--commit', SHA_TWO);
+    await execution('complete', '--plan', planDirectory, '--commit', SHA_THREE, '--validation', 'passed', '--review', 'PASS');
 
     const queries: string[][] = [
       ['status', '--project', root],
@@ -697,7 +703,9 @@ describe('execution event', () => {
       if (transition === 'pause') {
         expect((await execution('pause', '--plan', planDirectory)).code).toBe(0);
       } else {
-        expect((await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE)).code).toBe(0);
+        expect((await execution('task', TASK_A, '--plan', planDirectory, '--commit', SHA_ONE)).code).toBe(0);
+        expect((await execution('task', TASK_B, '--plan', planDirectory, '--commit', SHA_TWO)).code).toBe(0);
+        expect((await execution('complete', '--plan', planDirectory, '--commit', SHA_THREE, '--validation', 'passed')).code).toBe(0);
       }
       const recordPath = join(planDirectory, 'implementation.yaml');
       const recordBefore = await readFile(recordPath, 'utf8');
@@ -861,8 +869,10 @@ describe('execution efficiency analytics fields (CLI)', () => {
   it('AC-009: reports N/A and zero for a legacy unsplit run with no boundary events', async () => {
     const root = await temporary('ai-workflow-exec-analytics-legacy-');
     const planDirectory = await frozenPlan(root, false);
-    const started = await execution('start', '--plan', planDirectory);
-    expect(started.code, outputOf(started)).toBe(0);
+    await writeFile(
+      join(planDirectory, 'implementation.yaml'),
+      `plan_id: 20260831-example\nstatus: completed\nstarted_at: 2026-11-27T08:00:00+08:00\ncompleted_at: 2026-11-27T08:05:00+08:00\ncommit: ${SHA_ONE}\n`,
+    );
     const completed = await execution('complete', '--plan', planDirectory, '--commit', SHA_ONE);
     expect(completed.code, outputOf(completed)).toBe(0);
 

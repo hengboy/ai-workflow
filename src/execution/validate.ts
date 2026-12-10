@@ -61,3 +61,27 @@ export function assertExecutionRecord(kind: ExecutionRecordKind, value: unknown,
   const result = validateExecutionRecord(kind, value);
   if (!result.valid) throw new Error(`Invalid ${kind} record at ${path}: ${result.errors.join('; ')}`);
 }
+
+/** Passing validation outcomes accepted by completion and workspace review gates. */
+export const PASSING_VALIDATION_RESULTS = new Set(['pass', 'passed', 'ok', 'success', 'verified']);
+
+/** Failing validation outcomes tracked by execution analytics. */
+export const FAILING_VALIDATION_RESULTS = new Set(['fail', 'failed', 'error', 'not verified']);
+
+/** Passing review outcomes accepted by completion gates. */
+export const PASSING_REVIEW_RESULTS = new Set(['pass', 'passed', 'ok', 'success', 'verified', 'approved']);
+
+/** Normalize a caller-supplied validation or review result for case-insensitive comparison. */
+export function normalizeOutcomeResult(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+/** True when a validation result represents a passing empirical outcome (never INCONCLUSIVE or assumed). */
+export function isPassingValidationResult(value: string): boolean {
+  return PASSING_VALIDATION_RESULTS.has(normalizeOutcomeResult(value));
+}
+
+/** True when a review result represents a passing verdict (never INCONCLUSIVE or NOT VERIFIED). */
+export function isPassingReviewResult(value: string): boolean {
+  return PASSING_REVIEW_RESULTS.has(normalizeOutcomeResult(value));
+}

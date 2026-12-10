@@ -32,7 +32,12 @@ import type {
   RunStatus,
 } from './types.js';
 import { FAILURE_CATEGORIES } from './types.js';
-import { assertExecutionRecord, validateExecutionRecord } from './validate.js';
+import {
+  assertExecutionRecord,
+  isPassingReviewResult,
+  isPassingValidationResult,
+  validateExecutionRecord,
+} from './validate.js';
 
 type TaskState = NonNullable<ExecutionRun['tasks']>[string];
 
@@ -448,16 +453,74 @@ async function appendCompletionEvidence(
   let lastEventId: string | undefined;
   if (input.validation !== undefined) {
     lastEventId = await appendEventSafe(paths, run, 'validation.completed', config, warnings, {
-      payload: { result: input.validation },
+      payload: { result: input.validation.trim() },
     });
   }
   if (input.review !== undefined) {
     const eventId = await appendEventSafe(paths, run, 'review.completed', config, warnings, {
-      payload: { result: input.review },
+      payload: { result: input.review.trim() },
     });
     if (eventId !== undefined) lastEventId = eventId;
   }
   return lastEventId;
+}
+
+/** Read recorded events belonging to one run, falling back to an empty stream when unreadable. */
+async function readRunEventsSafe(paths: ExecutionPaths, runId: string): Promise<ExecutionEvent[]> {
+  try {
+    return (await readEvents(paths)).events.filter((event) => event.run_id === runId);
+  } catch {
+    return [];
+  }
+}
+
+/** Return the newest string `payload.result` for one boundary event type, if present. */
+function latestBoundaryResult(events: ExecutionEvent[], type: 'validation.completed' | 'review.completed'): string | undefined {
+  for (let index = events.length - 1; index >= 0; index -= 1) {
+    const event = events[index];
+    if (event?.type !== type) continue;
+    const raw = event.payload?.['result'];
+    if (typeof raw === 'string') return raw;
+  }
+  return undefined;
+}
+
+/** Enforce empirical completion prerequisites: every declared task finished, passing validation, and no failing review. */
+async function assertCompletionEvidence(
+  paths: ExecutionPaths,
+  run: ExecutionRun,
+  input: CompleteRunInput,
+): Promise<void> {
+  const incompleteTasks = Object.entries(run.tasks ?? {})
+    .filter(([, state]) => state.status !== 'completed')
+    .map(([taskId]) => taskId);
+  if (incompleteTasks.length > 0) {
+    throw new Error(`Cannot complete run with incomplete tasks: ${incompleteTasks.join(', ')}`);
+  }
+
+  const runEvents =
+    input.validation === undefined || input.review === undefined
+      ? await readRunEventsSafe(paths, run.run_id)
+      : [];
+
+  const validation = input.validation ?? latestBoundaryResult(runEvents, 'validation.completed');
+  if (validation === undefined) {
+    throw new Error(
+      'Cannot complete run without passing empirical validation evidence (provide --validation or record a passing validation.completed event)',
+    );
+  }
+  if (!isPassingValidationResult(validation)) {
+    throw new Error(
+      `Cannot complete run with non-passing validation result "${validation.trim()}": expected pass, passed, ok, success, or verified (INCONCLUSIVE never counts as a pass)`,
+    );
+  }
+
+  const review = input.review ?? latestBoundaryResult(runEvents, 'review.completed');
+  if (review !== undefined && !isPassingReviewResult(review)) {
+    throw new Error(
+      `Cannot complete run with non-passing review result "${review.trim()}": expected pass, passed, ok, success, verified, or approved (INCONCLUSIVE never counts as a pass)`,
+    );
+  }
 }
 
 /**
@@ -519,6 +582,7 @@ export async function completeRun(input: CompleteRunInput): Promise<CompleteRunR
 
   if (!existing) throw new Error('No execution run to complete');
   if (existing.status !== 'RUNNING') throw new Error(`Cannot complete a ${existing.status} run`);
+  await assertCompletionEvidence(paths, existing, input);
 
   const nowIso = nowCst();
   const run: ExecutionRun = { ...existing, status: 'COMPLETED', updated_at: nowIso, completed_at: nowIso };

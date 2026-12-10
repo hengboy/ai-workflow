@@ -441,7 +441,11 @@ describe('resumeRun terminal refusals and scope resolution (REQ-010 / AC-018)', 
   for (const [status, reason] of [['COMPLETED', REASON.terminalCompleted], ['FAILED', REASON.terminalFailed], ['CANCELLED', REASON.terminalCancelled]] as const) {
     it(`refuses a terminal ${status} run without restarting it`, async () => {
       const fixture = await startedSplit();
-      if (status === 'COMPLETED') await completeRun({ planDirectory: fixture.planDirectory, commit: SHA_A });
+      if (status === 'COMPLETED') {
+        await recordTask({ planDirectory: fixture.planDirectory, taskId: T1, commit: SHA_A });
+        await recordTask({ planDirectory: fixture.planDirectory, taskId: T2, commit: SHA_B });
+        await completeRun({ planDirectory: fixture.planDirectory, commit: SHA_A, validation: 'passed' });
+      }
       if (status === 'FAILED') await failRun({ planDirectory: fixture.planDirectory, category: 'authentication' });
       if (status === 'CANCELLED') await cancelRun({ planDirectory: fixture.planDirectory });
       const before = await readRun(fixture.paths);

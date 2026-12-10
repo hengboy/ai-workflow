@@ -100,9 +100,9 @@ export interface CompleteExecutionInput {
 }
 
 /**
- * Complete a running run. Optional validation and review results are passed into the completion
- * transition so they are recorded only for a completion-eligible run and ahead of the canonical
- * completion event.
+ * Complete a running run after empirical verification. Validation is required unless a passing
+ * `validation.completed` event is already recorded; passing validation and review results are
+ * recorded ahead of the canonical completion event.
  */
 export async function completeExecutionCommand(input: CompleteExecutionInput): Promise<ExecutionCommandOutcome> {
   return await success(async () => {

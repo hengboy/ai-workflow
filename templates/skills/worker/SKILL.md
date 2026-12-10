@@ -15,7 +15,7 @@ In an adopted project, `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritati
 2. Decide reversible choices directly; stop only for deployment, data deletion, force-push, or external messages.
 3. Classify every change as `Direct`, `Planned`, or `Mechanical`.
 4. Load one playbook on demand per stage; never preload all references.
-5. Rely on repository CLI checks and tests for mechanical enforcement.
+5. Prove completion empirically by changed surface with CLI checks/tests; never finish by assumption or guessing.
 
 ## Route
 
@@ -30,4 +30,4 @@ In an adopted project, `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritati
 
 ## Report
 
-Return four fields only: `Status`, `Summary`, `Evidence`, `Open items`.
+Return four fields only: `Status`, `Summary`, `Evidence` (observed command/diff vs expected), `Open items` (unproved gaps block done).

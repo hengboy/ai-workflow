@@ -492,8 +492,8 @@ execution.command('event')
 execution.command('complete')
   .requiredOption('--plan <directory>')
   .requiredOption('--commit <sha>')
-  .option('--validation <result>', 'validation result recorded before completion')
-  .option('--review <result>', 'review result recorded before completion')
+  .option('--validation <result>', 'passing empirical validation result (required unless already recorded as a passing validation.completed event)')
+  .option('--review <result>', 'passing review verdict recorded before completion')
   .action(async ({ plan, commit, validation, review }: { plan: string; commit: string; validation?: string; review?: string }) => {
     const outcome = await completeExecutionCommand({
       plan,

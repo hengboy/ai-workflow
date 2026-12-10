@@ -421,8 +421,8 @@ describe('workspace checkpoint execution telemetry', () => {
     await startAll(fixture);
     await checkpointPhaseOne(fixture);
     await checkpointOk(fixture.planDirectory, 'app', taskEvent(TASK_APP_TWO, 'commit', SHA_APP_TWO));
-    await checkpointOk(fixture.planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW });
-    await checkpointOk(fixture.planDirectory, 'workspace', { event: 'reviewed', commit: SHA_REVIEW });
+    await checkpointOk(fixture.planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
+    await checkpointOk(fixture.planDirectory, 'workspace', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
 
     const libBeforeChild = await executionSnapshot(fixture.libPlan);
     const rootBeforeChild = await executionSnapshot(fixture.planDirectory);
@@ -438,7 +438,7 @@ describe('workspace checkpoint execution telemetry', () => {
     const appEvents = await readEvents(fixture.appPlan);
     expect(eventTypes(appEvents)).toEqual([
       'workflow.started', 'task.started', 'task.completed', 'task.completed', 'task.started',
-      'review.completed', 'delivery.completed', 'workflow.completed',
+      'validation.completed', 'review.completed', 'delivery.completed', 'workflow.completed',
     ]);
     expect(appEvents.at(-2)?.payload).toMatchObject({ commit: SHA_APP_DELIVERY });
     expect((await snapshotTree(fixture.appPlan)).has('execution/lock.json')).toBe(false);
@@ -455,7 +455,9 @@ describe('workspace checkpoint execution telemetry', () => {
     const rootRun = await readRun(fixture.planDirectory);
     expect(rootRun).toMatchObject({ status: 'RUNNING', repository: 'workspace' });
     const rootEvents = await readEvents(fixture.planDirectory);
-    expect(eventTypes(rootEvents)).toEqual(['workflow.started', 'task.started', 'task.completed', 'review.completed', 'delivery.completed']);
+    expect(eventTypes(rootEvents)).toEqual([
+      'workflow.started', 'task.started', 'task.completed', 'validation.completed', 'review.completed', 'delivery.completed',
+    ]);
     expect(rootEvents.at(-1)?.payload).toMatchObject({ commit: SHA_ROOT_DELIVERY });
     expect((await snapshotTree(fixture.planDirectory)).has('execution/lock.json')).toBe(false);
   }, TIMEOUT);
@@ -466,7 +468,7 @@ describe('workspace checkpoint execution telemetry', () => {
       await checkpointOk(fixture.planDirectory, repository, startEvent(fixture.root, repository));
       const taskId = repository === 'app' ? TASK_APP_ONE : TASK_LIB_ONE;
       await checkpointOk(fixture.planDirectory, repository, taskEvent(taskId, 'commit', commit === SHA_APP_DELIVERY ? SHA_APP_ONE : SHA_LIB_ONE));
-      await checkpointOk(fixture.planDirectory, repository, { event: 'reviewed', commit: SHA_REVIEW });
+      await checkpointOk(fixture.planDirectory, repository, { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
       await checkpointOk(fixture.planDirectory, repository, { event: 'delivered', commit });
     }
 
@@ -475,7 +477,7 @@ describe('workspace checkpoint execution telemetry', () => {
     expect(rootRun).toMatchObject({ status: 'RUNNING', repository: 'workspace', plan_id: PLAN_ID });
     const appBefore = await executionSnapshot(fixture.appPlan);
     const libBefore = await executionSnapshot(fixture.libPlan);
-    await checkpointOk(fixture.planDirectory, 'workspace', { event: 'reviewed', commit: SHA_REVIEW });
+    await checkpointOk(fixture.planDirectory, 'workspace', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
     const finalized = expectSuccess(await checkpoint(fixture.planDirectory, 'workspace', { event: 'finalized', commit: SHA_FINAL }));
     expect(finalized.repository).toBe('workspace');
     expect(finalized.status).toBe('completed');
@@ -484,7 +486,9 @@ describe('workspace checkpoint execution telemetry', () => {
     const completed = await readRun(fixture.planDirectory);
     expect(completed).toMatchObject({ status: 'COMPLETED', repository: 'workspace' });
     expect(completed.run_id).toBe(rootRun.run_id);
-    expect(eventTypes(await readEvents(fixture.planDirectory))).toEqual(['workflow.started', 'review.completed', 'delivery.completed', 'workflow.completed']);
+    expect(eventTypes(await readEvents(fixture.planDirectory))).toEqual([
+      'workflow.started', 'validation.completed', 'review.completed', 'delivery.completed', 'workflow.completed',
+    ]);
   }, TIMEOUT);
 
   it('warns on telemetry failure while keeping the authoritative record and exit code unchanged', async () => {
@@ -558,7 +562,7 @@ describe('workspace checkpoint execution telemetry', () => {
     expect(expectRefusal(wrongRepository).join('\n')).toContain('lib');
     const unauthorizedTask = await checkpoint(fixture.planDirectory, 'app', taskEvent(TASK_LIB_ONE, 'commit', SHA_OTHER));
     expect(expectRefusal(unauthorizedTask).join('\n')).toContain(TASK_LIB_ONE);
-    const earlyReview = await checkpoint(fixture.planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW });
+    const earlyReview = await checkpoint(fixture.planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
     expect(expectRefusal(earlyReview).join('\n')).toMatch(/task|review/i);
 
     expect(await readBytes(fixture.appRecord)).toBe(appRecordBytes);
@@ -639,7 +643,7 @@ describe('workspace execution completion record integrity', () => {
 
     await checkpointOk(planDirectory, 'workspace', start);
     await checkpointOk(planDirectory, 'workspace', taskEvent(LOSSLESS_ROOT_TASK, 'commit', head));
-    await checkpointOk(planDirectory, 'workspace', { event: 'reviewed', commit: head });
+    await checkpointOk(planDirectory, 'workspace', { event: 'reviewed', commit: head, validation: 'passed' });
     await checkpointOk(planDirectory, 'workspace', { event: 'delivered', commit: head });
 
     const recordPath = join(planDirectory, 'implementation.yaml');

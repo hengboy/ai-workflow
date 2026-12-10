@@ -7,6 +7,11 @@ import { executionPaths, isPlanDirectory, type ExecutionPaths } from './paths.js
 import type { CheckpointReadResult, EventReadResult } from './store.js';
 import { isProcessAlive, readEvents, readLatestCheckpoint, readLock, readRun } from './store.js';
 import type { ExecutionEvent, ExecutionRun, RunStatus } from './types.js';
+import {
+  FAILING_VALIDATION_RESULTS,
+  PASSING_VALIDATION_RESULTS,
+  normalizeOutcomeResult,
+} from './validate.js';
 
 const UNAVAILABLE = 'N/A' as const;
 const DEFAULT_EVENT_LIMIT = 200;
@@ -617,9 +622,6 @@ function phaseWallClock(
   return entries.length === 0 ? UNAVAILABLE : entries;
 }
 
-const PASSED_VALIDATION_RESULTS = new Set(['pass', 'passed', 'ok', 'success']);
-const FAILED_VALIDATION_RESULTS = new Set(['fail', 'failed', 'error']);
-
 function reviewDurationSeconds(events: ExecutionEvent[]): number | typeof UNAVAILABLE {
   let openStart: number | undefined;
   let total = 0;
@@ -650,9 +652,9 @@ function integrationFailureRate(events: ExecutionEvent[]): number | typeof UNAVA
     if (event.type !== 'validation.completed') continue;
     const raw = event.payload?.['result'];
     if (typeof raw !== 'string') continue;
-    const value = raw.trim().toLowerCase();
-    if (PASSED_VALIDATION_RESULTS.has(value)) passed += 1;
-    else if (FAILED_VALIDATION_RESULTS.has(value)) failed += 1;
+    const value = normalizeOutcomeResult(raw);
+    if (PASSING_VALIDATION_RESULTS.has(value)) passed += 1;
+    else if (FAILING_VALIDATION_RESULTS.has(value)) failed += 1;
   }
   const classified = passed + failed;
   return classified === 0 ? UNAVAILABLE : round(failed / classified, 4);

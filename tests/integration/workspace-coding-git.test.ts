@@ -263,7 +263,7 @@ describe('delivery batch preverification and final-tree pointers (REQ-008 / AC-0
       ] as const) {
         expect((await checkpointWorkspace(planDirectory, repository, start(repository, base))).valid, `${repository} start`).toBe(true);
         expect((await checkpointWorkspace(planDirectory, repository, task(id, sha))).valid, `${repository} task`).toBe(true);
-        expect((await checkpointWorkspace(planDirectory, repository, JSON.stringify({ event: 'reviewed', commit: sha }))).valid, `${repository} reviewed`).toBe(true);
+        expect((await checkpointWorkspace(planDirectory, repository, JSON.stringify({ event: 'reviewed', commit: sha, validation: 'passed' }))).valid, `${repository} reviewed`).toBe(true);
         expect((await checkpointWorkspace(planDirectory, repository, JSON.stringify({ event: 'delivered', commit: sha }))).valid, `${repository} delivered`).toBe(true);
       }
 
@@ -294,7 +294,7 @@ describe('delivery batch preverification and final-tree pointers (REQ-008 / AC-0
         worktree: join(root, '.worktrees', planId), branch: `ai-workflow/${planId}`, target_branch: 'main', base_commit: rootBase,
       });
       expect((await checkpointWorkspace(planDirectory, 'workspace', finalizationStart)).valid, 'finalization start').toBe(true);
-      expect((await checkpointWorkspace(planDirectory, 'workspace', JSON.stringify({ event: 'reviewed', commit: finalSha }))).valid, 'finalization reviewed').toBe(true);
+      expect((await checkpointWorkspace(planDirectory, 'workspace', JSON.stringify({ event: 'reviewed', commit: finalSha, validation: 'passed' }))).valid, 'finalization reviewed').toBe(true);
       expect((await checkpointWorkspace(planDirectory, 'workspace', JSON.stringify({ event: 'finalized', commit: finalSha }))).valid, 'finalization finalized').toBe(true);
     } finally {
       await git(['worktree', 'remove', '--force', worktree], root);

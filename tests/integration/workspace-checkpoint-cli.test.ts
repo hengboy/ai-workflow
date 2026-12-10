@@ -258,7 +258,7 @@ async function startedApp(): Promise<CheckpointFixture> {
 async function deliverChild(root: string, planDirectory: string, repository: string, taskId: string): Promise<void> {
   expect((await checkpoint(planDirectory, repository, startEvent(root, repository))).code).toBe(0);
   expect((await checkpoint(planDirectory, repository, taskEvent(taskId, 'commit', SHA_TASK))).code).toBe(0);
-  expect((await checkpoint(planDirectory, repository, { event: 'reviewed', commit: SHA_REVIEW })).code).toBe(0);
+  expect((await checkpoint(planDirectory, repository, { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' })).code).toBe(0);
   expect((await checkpoint(planDirectory, repository, { event: 'delivered', commit: SHA_DELIVERY })).code).toBe(0);
 }
 
@@ -285,7 +285,7 @@ describe('workspace checkpoint child lifecycle', () => {
     record = await readRecord(appRecord);
     expect(record.task_checkpoints).toMatchObject({ 'task-002-app': { kind: 'commit', commit: SHA_TASK } });
 
-    const reviewed = await checkpoint(planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW });
+    const reviewed = await checkpoint(planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' });
     expect(reviewed.code, outputOf(reviewed)).toBe(0);
     record = await readRecord(appRecord);
     expect(record.reviewed_commit).toBe(SHA_REVIEW);
@@ -352,7 +352,7 @@ describe('workspace checkpoint root lifecycle', () => {
 
     expect((await checkpoint(planDirectory, 'workspace', startEvent(root, 'workspace'))).code).toBe(0);
     expect((await checkpoint(planDirectory, 'workspace', taskEvent('task-001-root', 'commit', SHA_ROOT_TASK))).code).toBe(0);
-    const reviewed = await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_ROOT_REVIEW });
+    const reviewed = await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_ROOT_REVIEW, validation: 'passed' });
     expect(reviewed.code, outputOf(reviewed)).toBe(0);
     const delivered = await checkpoint(planDirectory, 'workspace', { event: 'delivered', commit: SHA_ROOT_DELIVERY });
     expect(delivered.code, outputOf(delivered)).toBe(0);
@@ -375,7 +375,7 @@ describe('workspace checkpoint root lifecycle', () => {
     expect(record.execution).toMatchObject({ purpose: 'finalization', base_commit: SHA_BASE });
     expect(record.reviewed_commit).toBeUndefined();
 
-    const finalizationReviewed = await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_FINAL_REVIEW });
+    const finalizationReviewed = await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_FINAL_REVIEW, validation: 'passed' });
     expect(finalizationReviewed.code, outputOf(finalizationReviewed)).toBe(0);
     const finalized = await checkpoint(planDirectory, 'workspace', { event: 'finalized', commit: SHA_FINAL });
     expect(finalized.code, outputOf(finalized)).toBe(0);
@@ -393,7 +393,7 @@ describe('workspace checkpoint root lifecycle', () => {
     await deliverChild(root, planDirectory, 'app', 'task-001-app');
 
     expect((await checkpoint(planDirectory, 'workspace', startEvent(root, 'workspace', { purpose: 'finalization' }))).code).toBe(0);
-    expect((await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_FINAL_REVIEW })).code).toBe(0);
+    expect((await checkpoint(planDirectory, 'workspace', { event: 'reviewed', commit: SHA_FINAL_REVIEW, validation: 'passed' })).code).toBe(0);
     const finalized = await checkpoint(planDirectory, 'workspace', { event: 'finalized', commit: SHA_FINAL });
 
     expect(finalized.code, outputOf(finalized)).toBe(0);
@@ -640,7 +640,7 @@ describe('workspace checkpoint repository delivery barrier', () => {
     const attempts: Record<string, unknown>[] = [
       startEvent(root, 'downstream'),
       taskEvent('task-002-downstream', 'commit', SHA_OTHER),
-      { event: 'reviewed', commit: SHA_REVIEW },
+      { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' },
       { event: 'delivered', commit: SHA_DELIVERY },
     ];
     for (const attempt of attempts) {
@@ -654,12 +654,12 @@ describe('workspace checkpoint repository delivery barrier', () => {
     }
 
     // Completing upstream's review and delivery releases the downstream repository.
-    expect((await checkpoint(planDirectory, 'upstream', { event: 'reviewed', commit: SHA_REVIEW })).code).toBe(0);
+    expect((await checkpoint(planDirectory, 'upstream', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' })).code).toBe(0);
     expect((await checkpoint(planDirectory, 'upstream', { event: 'delivered', commit: SHA_DELIVERY })).code).toBe(0);
 
     expect((await checkpoint(planDirectory, 'downstream', startEvent(root, 'downstream'))).code).toBe(0);
     expect((await checkpoint(planDirectory, 'downstream', taskEvent('task-002-downstream', 'commit', SHA_OTHER))).code).toBe(0);
-    expect((await checkpoint(planDirectory, 'downstream', { event: 'reviewed', commit: SHA_REVIEW })).code).toBe(0);
+    expect((await checkpoint(planDirectory, 'downstream', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' })).code).toBe(0);
     expect((await checkpoint(planDirectory, 'downstream', { event: 'delivered', commit: SHA_DELIVERY })).code).toBe(0);
   }, TIMEOUT);
 });
@@ -718,8 +718,35 @@ describe('workspace checkpoint implicit zero-task root delivery', () => {
     expect(await readBytes(downstreamRecord), 'the gated record stays absent').toBe('<absent>');
 
     // Delivering `app` releases `downstream`.
-    expect((await checkpoint(planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW })).code).toBe(0);
+    expect((await checkpoint(planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW, validation: 'passed' })).code).toBe(0);
     expect((await checkpoint(planDirectory, 'app', { event: 'delivered', commit: SHA_DELIVERY })).code).toBe(0);
     expect((await checkpoint(planDirectory, 'downstream', startEvent(root, 'downstream'))).code).toBe(0);
+  }, TIMEOUT);
+});
+
+describe('workspace checkpoint empirical validation enforcement', () => {
+  it('refuses reviewed without passing empirical validation and preserves bytes, then accepts VERIFIED', async () => {
+    const { root, planDirectory, appRecord } = await buildWorkspace(standardSpec());
+    expect((await checkpoint(planDirectory, 'app', startEvent(root, 'app'))).code).toBe(0);
+    expect((await checkpoint(planDirectory, 'app', taskEvent('task-002-app', 'commit', SHA_TASK))).code).toBe(0);
+    const before = await readFile(appRecord);
+
+    for (const payload of [
+      { event: 'reviewed', commit: SHA_REVIEW },
+      { event: 'reviewed', commit: SHA_REVIEW, validation: 'INCONCLUSIVE' },
+      { event: 'reviewed', commit: SHA_REVIEW, validation: 'NOT VERIFIED' },
+      { event: 'reviewed', commit: SHA_REVIEW, validation: 'failed' },
+      { event: 'reviewed', commit: SHA_REVIEW, validation: 'assumed' },
+    ]) {
+      const result = await checkpoint(planDirectory, 'app', payload);
+      expect(result.code, `expected refusal for ${JSON.stringify(payload)}`).toBe(1);
+      expect(refusalErrors(result)).toContain('validation');
+      expect(await readFile(appRecord)).toEqual(before);
+    }
+
+    const accepted = await checkpoint(planDirectory, 'app', { event: 'reviewed', commit: SHA_REVIEW, validation: 'VERIFIED' });
+    expect(accepted.code, outputOf(accepted)).toBe(0);
+    const record = await readRecord(appRecord);
+    expect(record.reviewed_commit).toBe(SHA_REVIEW);
   }, TIMEOUT);
 });

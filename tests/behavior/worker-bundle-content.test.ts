@@ -121,4 +121,33 @@ describe('worker skill bundle content', () => {
     expect(yaml).toContain('short_description:');
     expect(yaml).toContain('default_prompt:');
   });
+
+  it('requires empirical completion proof and forbids assumption-based completion across worker playbooks and implementer', async () => {
+    const skill = await readTemplate(SKILL_PATH);
+    const feature = await readTemplate(FEATURE_PATH);
+    const review = await readTemplate(REVIEW_PATH);
+    const finish = await readTemplate(FINISH_PATH);
+    const workspace = await readTemplate(WORKSPACE_PATH);
+    const implementer = await readTemplate('templates/agents/implementer.md');
+
+    expect(skill).toMatch(/empirically/i);
+    expect(skill).toMatch(/never finish by assumption or guessing/i);
+    expect(skill).toMatch(/unproved gaps block done/i);
+
+    expect(feature).toMatch(/prove affected surfaces empirically/i);
+    expect(feature).toMatch(/never assume or guess/i);
+    expect(feature).toMatch(/blocking completion/i);
+
+    expect(review).toMatch(/Every verdict.*VERIFIED.*requires/i);
+    expect(review).toMatch(/never assume/i);
+
+    expect(finish).toMatch(/failing, assumed, or `INCONCLUSIVE`/i);
+    expect(finish).toMatch(/empirical verification/i);
+
+    expect(workspace).toMatch(/`reviewed` with passing empirical `validation`/i);
+
+    expect(implementer).toMatch(/Prove the unit empirically before reporting `done`/i);
+    expect(implementer).toMatch(/Never report `done` by assumption/i);
+    expect(implementer).toMatch(/if verification cannot run or is `INCONCLUSIVE`, report `blocked`/i);
+  });
 });

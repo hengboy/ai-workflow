@@ -209,7 +209,9 @@ describe('execution resume CLI manual and refused paths (REQ-011 / AC-019)', () 
 
   it('exits 1 with a refused packet for a COMPLETED run', async () => {
     const fixture = await startSplit();
-    await expectOk(await execution('complete', '--plan', fixture.planDirectory, '--commit', SHA_A));
+    await expectOk(await execution('task', 'task-001-first', '--plan', fixture.planDirectory, '--commit', SHA_A));
+    await expectOk(await execution('task', 'task-002-second', '--plan', fixture.planDirectory, '--commit', SHA_B));
+    await expectOk(await execution('complete', '--plan', fixture.planDirectory, '--commit', SHA_A, '--validation', 'passed'));
     const body = await expectInvalid(await execution('resume', '--plan', fixture.planDirectory), 'refused', REASON.terminalCompleted);
     expect(body.run_id).toBe(fixture.runId);
   }, TIMEOUT);

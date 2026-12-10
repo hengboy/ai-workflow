@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { isPassingValidationResult } from '../execution/validate.js';
 import { parseMarkdown } from '../utils/frontmatter.js';
 import type { TaskDocument, TaskSchedule } from '../workflow/types.js';
 import { validateWorkspaceManifest } from '../workflow/workspace.js';
@@ -235,7 +236,7 @@ type TaskEvent =
   | { event: 'task'; task: string; kind: 'commit'; commit: string }
   | { event: 'task'; task: string; kind: 'no-change'; head: string };
 
-type ReviewedEvent = { event: 'reviewed'; commit: string; validation?: string; repair?: string };
+type ReviewedEvent = { event: 'reviewed'; commit: string; validation: string; repair?: string };
 
 type SimpleEvent = ReviewedEvent | { event: 'delivered' | 'finalized'; commit: string };
 
@@ -325,7 +326,12 @@ function validateEvent(raw: unknown): { ok: true; event: CheckpointEvent } | { o
 
   if (name === 'reviewed') {
     const commit = requireSha(raw, 'commit', errors);
-    const validation = optionalString(raw, 'validation', errors);
+    const validation = requireString(raw, 'validation', errors);
+    if (validation !== undefined && !isPassingValidationResult(validation)) {
+      errors.push(
+        'field "validation" must be a passing empirical result (pass, passed, ok, success, or verified); INCONCLUSIVE never counts as a pass',
+      );
+    }
     const repair = optionalString(raw, 'repair', errors);
     if (errors.length) return { ok: false, errors };
     return {
@@ -333,7 +339,7 @@ function validateEvent(raw: unknown): { ok: true; event: CheckpointEvent } | { o
       event: {
         event: 'reviewed',
         commit: commit as string,
-        ...(validation === undefined ? {} : { validation }),
+        validation: (validation as string).trim(),
         ...(repair === undefined ? {} : { repair }),
       },
     };
@@ -395,7 +401,7 @@ function telemetryEventOf(event: CheckpointEvent): WorkspaceTelemetryEvent {
       return {
         type: 'reviewed',
         commit: event.commit,
-        ...(event.validation === undefined ? {} : { validation: event.validation }),
+        validation: event.validation,
         ...(event.repair === undefined ? {} : { repair: event.repair }),
       };
     default:

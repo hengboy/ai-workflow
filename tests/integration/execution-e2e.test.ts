@@ -422,7 +422,10 @@ describe('execution end-to-end CLI evidence', () => {
   it('derives analytics only from stored events and reports N/A for unrecorded values', async () => {
     const root = await temporary('ai-workflow-e2e-analytics-');
     const unsplitPlan = await frozenPlan(root, false);
-    await expectOk(await execution('start', '--plan', unsplitPlan));
+    await writeFile(
+      join(unsplitPlan, 'implementation.yaml'),
+      `plan_id: 20260831-example\nstatus: completed\nstarted_at: 2026-11-27T08:00:00+08:00\ncompleted_at: 2026-11-27T08:05:00+08:00\ncommit: ${SHA_A}\n`,
+    );
     await expectOk(await execution('complete', '--plan', unsplitPlan, '--commit', SHA_A));
     const unsplit = (await expectOk(await execution('analytics', '--plan', unsplitPlan))).runs[0];
     for (const key of ['task_success_rate', 'average_task_duration_seconds', 'recovery_success_rate', 'token_usage', 'model_cost', 'validation_result', 'review_result']) {

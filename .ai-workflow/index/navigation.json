@@ -1317,7 +1317,43 @@
         },
         {
           "file": "src/execution/validate.ts",
+          "name": "FAILING_VALIDATION_RESULTS",
+          "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
+          "name": "PASSING_REVIEW_RESULTS",
+          "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
+          "name": "PASSING_VALIDATION_RESULTS",
+          "kind": "variable",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
           "name": "assertExecutionRecord",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
+          "name": "isPassingReviewResult",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
+          "name": "isPassingValidationResult",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/execution/validate.ts",
+          "name": "normalizeOutcomeResult",
           "kind": "function",
           "visibility": "public"
         },
@@ -1978,6 +2014,138 @@
         {
           "file": "src/notes/validate.ts",
           "name": "validateNotes",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
+          "name": "ContextBudgetFile",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
+          "name": "ContextBudgetGroup",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
+          "name": "ContextBudgetOptions",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
+          "name": "ContextBudgetReport",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/context-budget.ts",
+          "name": "computeContextBudget",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/doctor.ts",
+          "name": "DoctorOptions",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/doctor.ts",
+          "name": "DoctorReport",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/doctor.ts",
+          "name": "runDoctor",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "MemoryLintWarning",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/memory-lint.ts",
+          "name": "lintMemory",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintWarning",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "SkillLintWarningCode",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/skill-lint.ts",
+          "name": "lintSkills",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/test-affected.ts",
+          "name": "AffectedTestsResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/test-affected.ts",
+          "name": "formatAffectedTests",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/test-affected.ts",
+          "name": "suggestAffectedTests",
+          "kind": "function",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "CommandRunner",
+          "kind": "type",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "VerifyChangedResult",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "VerifyCommandOutcome",
+          "kind": "interface",
+          "visibility": "public"
+        },
+        {
+          "file": "src/ops/verify-changed.ts",
+          "name": "verifyChanged",
           "kind": "function",
           "visibility": "public"
         },

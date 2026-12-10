@@ -10,7 +10,7 @@ import { executionPaths } from '../../src/execution/paths.js';
 import { readEvents, readLatestCheckpoint, readLock, readRun, writeRun } from '../../src/execution/store.js';
 import type { ExecutionCheckpoint, ExecutionEvent, ExecutionRun } from '../../src/execution/types.js';
 import { readOrdinaryRecord, updateOrdinaryRecord, writeOrdinaryRecord } from '../../src/execution/record.js';
-import { cancelRun, completeRun, failRun, pauseRun, recordFailure, recordTask, startRun } from '../../src/execution/manager.js';
+import { cancelRun, completeRun, failRun, pauseRun, recordBoundaryEvent, recordFailure, recordTask, startRun } from '../../src/execution/manager.js';
 import * as executionManager from '../../src/execution/manager.js';
 import { changedPaths, frozenPlan, snapshotTree, temporary, workspacePlanFixture, writePlanTriplet } from '../helpers.js';
 import { renderFrozenMarkdown } from '../../src/workflow/digest.js';
@@ -371,7 +371,7 @@ describe('startRun', () => {
       `plan_id: 20260831-example\nstatus: in-progress\nstarted_at: ${started.started_at}\n`,
     );
 
-    await completeRun({ planDirectory, commit: sha('c') });
+    await completeRun({ planDirectory, commit: sha('c'), validation: 'passed' });
     const completed = parseYaml(await readFile(recordPath, 'utf8')) as Record<string, any>;
     expect(Object.keys(completed)).toEqual(['plan_id', 'status', 'started_at', 'completed_at', 'commit']);
     expect(await readFile(recordPath, 'utf8')).toBe(
@@ -478,7 +478,7 @@ describe('completion, pause and terminal transitions', () => {
     const started = await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
     const startedAt = (await readOrdinaryRecord(join(planDirectory, 'implementation.yaml'), '20260831-example'))?.started_at;
 
-    const done = await completeRun({ planDirectory, commit: sha('c') });
+    const done = await completeRun({ planDirectory, commit: sha('c'), validation: 'passed' });
     expect(done.recovered).toBe(false);
     expect(done.run.status).toBe('COMPLETED');
     expect(done.run.completed_at).toMatch(CST_TIMESTAMP);
@@ -489,12 +489,12 @@ describe('completion, pause and terminal transitions', () => {
     expect(record?.status).toBe('completed');
     expect(record?.commit).toBe(sha('c'));
     expect(record?.started_at).toBe(startedAt);
-    expect(await eventTypes(paths)).toEqual(['workflow.started', 'workflow.completed']);
+    expect(await eventTypes(paths)).toEqual(['workflow.started', 'validation.completed', 'workflow.completed']);
     expect(await readLock(paths)).toBeUndefined();
 
     const repeated = await completeRun({ planDirectory, commit: sha('c') });
     expect(repeated.run.status).toBe('COMPLETED');
-    expect(await eventTypes(paths)).toEqual(['workflow.started', 'workflow.completed']);
+    expect(await eventTypes(paths)).toEqual(['workflow.started', 'validation.completed', 'workflow.completed']);
     expect(started.run.status).toBe('RUNNING');
   });
 
@@ -516,7 +516,7 @@ describe('completion, pause and terminal transitions', () => {
       plan_id: '20260831-example',
     }));
 
-    const done = await completeRun({ planDirectory, commit: sha('f') });
+    const done = await completeRun({ planDirectory, commit: sha('f'), validation: 'passed' });
 
     expect(done.recovered).toBe(false);
     expect(done.run.status).toBe('COMPLETED');
@@ -554,7 +554,7 @@ describe('completion, pause and terminal transitions', () => {
     const root = await newRoot();
     const planDirectory = await frozenPlan(root, false);
     await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
-    await expect(completeRun({ planDirectory, commit: sha('c') })).resolves.toBeDefined();
+    await expect(completeRun({ planDirectory, commit: sha('c'), validation: 'passed' })).resolves.toBeDefined();
     await expect(completeRun({ planDirectory, commit: sha('d') })).rejects.toThrow();
 
     const pausedRoot = await newRoot();
@@ -705,7 +705,7 @@ describe('idempotent completion lock residue', () => {
     const planDirectory = await frozenPlan(root, false);
     const paths = executionPaths(planDirectory);
     await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
-    await completeRun({ planDirectory, commit: sha('c') });
+    await completeRun({ planDirectory, commit: sha('c'), validation: 'passed' });
     expect(await readLock(paths)).toBeUndefined();
 
     await writeFile(paths.lock, `${JSON.stringify({
@@ -927,5 +927,71 @@ describe('boundary event recorder', () => {
     expect(changed).not.toContain('implementation.yaml');
     expect(changed).not.toContain('execution/events.jsonl');
     expect(await readFile(fixture.recordPath, 'utf8')).toBe(fixture.recordBefore);
+  });
+});
+
+describe('empirical completion evidence enforcement', () => {
+  it('refuses completion without passing validation or with non-passing outcomes without mutating state', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const paths = executionPaths(planDirectory);
+    await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+    const recordPath = join(planDirectory, 'implementation.yaml');
+    const beforeRecord = await readFile(recordPath, 'utf8');
+
+    await expect(completeRun({ planDirectory, commit: sha('c') })).rejects.toThrow(/empirical validation evidence/i);
+    for (const invalid of ['', '   ', 'INCONCLUSIVE', 'NOT VERIFIED', 'failed', 'skipped', 'assumed']) {
+      await expect(
+        completeRun({ planDirectory, commit: sha('c'), validation: invalid }),
+        `validation="${invalid}" must be refused`,
+      ).rejects.toThrow(/non-passing validation result/i);
+    }
+    for (const invalidReview of ['', 'INCONCLUSIVE', 'NOT VERIFIED', 'changes_requested', 'failed']) {
+      await expect(
+        completeRun({ planDirectory, commit: sha('c'), validation: 'VERIFIED', review: invalidReview }),
+        `review="${invalidReview}" must be refused`,
+      ).rejects.toThrow(/non-passing review result/i);
+    }
+
+    expect(await readFile(recordPath, 'utf8')).toBe(beforeRecord);
+    expect((await readRun(paths)).status).toBe('RUNNING');
+  });
+
+  it('refuses completion while declared tasks remain incomplete', async () => {
+    const { planDirectory } = await splitFixture();
+    await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+    await recordTask({ planDirectory, taskId: T1, commit: sha('a') });
+
+    await expect(
+      completeRun({ planDirectory, commit: sha('c'), validation: 'VERIFIED' }),
+    ).rejects.toThrow(new RegExp(`incomplete tasks:.*${T2}.*${T3}`));
+  });
+
+  it('accepts a previously recorded passing validation.completed event and blocks on a newer non-passing review/validation', async () => {
+    const root = await newRoot();
+    const planDirectory = await frozenPlan(root, false);
+    const paths = executionPaths(planDirectory);
+    await startRun({ planDirectory, config: DEFAULT_EXECUTION_CONFIG });
+    // Simulate the CLI start process exiting so boundary event recording can acquire the lock.
+    await rm(paths.lock, { force: true });
+
+    expect((await recordBoundaryEvent({ planDirectory, type: 'validation.completed', result: 'failed' })).valid).toBe(true);
+    await expect(completeRun({ planDirectory, commit: sha('c') })).rejects.toThrow(/non-passing validation result/i);
+
+    expect((await recordBoundaryEvent({ planDirectory, type: 'validation.completed', result: 'VERIFIED' })).valid).toBe(true);
+    expect((await recordBoundaryEvent({ planDirectory, type: 'review.completed', result: 'INCONCLUSIVE' })).valid).toBe(true);
+    await expect(completeRun({ planDirectory, commit: sha('c') })).rejects.toThrow(/non-passing review result/i);
+
+    expect((await recordBoundaryEvent({ planDirectory, type: 'review.completed', result: 'approved' })).valid).toBe(true);
+    const done = await completeRun({ planDirectory, commit: sha('c') });
+    expect(done.run.status).toBe('COMPLETED');
+    expect(await eventTypes(paths)).toEqual([
+      'workflow.started',
+      'validation.completed',
+      'validation.completed',
+      'review.completed',
+      'review.completed',
+      'workflow.completed',
+    ]);
   });
 });

@@ -8,7 +8,7 @@
 
 ## Evidence
 
-Every finding requires: 1) exact command, 2) actual output, 3) expected output grounded in contract or invariant.
+Every verdict (`VERIFIED` or finding) requires: 1) exact command or inspected diff, 2) observed output, 3) expected contract/invariant; never assume.
 
 ## Authority
 
