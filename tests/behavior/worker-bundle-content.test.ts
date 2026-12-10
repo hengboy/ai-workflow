@@ -150,4 +150,20 @@ describe('worker skill bundle content', () => {
     expect(implementer).toMatch(/Never report `done` by assumption/i);
     expect(implementer).toMatch(/if verification cannot run or is `INCONCLUSIVE`, report `blocked`/i);
   });
+
+  it('enforces reachable subagent dispatch thresholds in SKILL.md and removes serial direct escape hatches in feature.md', async () => {
+    const skill = await readTemplate(SKILL_PATH);
+    const feature = await readTemplate(FEATURE_PATH);
+
+    expect(skill).toMatch(/For any `Planned` change.*load `references\/feature\.md` before editing and dispatch fresh `implementer`/i);
+    expect(skill).toContain('`scout`');
+    expect(skill).toContain('`reviewer`');
+    expect(skill).toMatch(/Feature.*Required before `Planned` or cross-module edits/i);
+    expect(skill).toMatch(/single-module bounded `Direct` or `Mechanical`/i);
+
+    expect(feature).toMatch(/Required before editing any `Planned` or cross-module change/i);
+    expect(feature).toMatch(/single-module bounded `Direct`/i);
+    expect(feature).toMatch(/never inline full files or bypass dispatch as serial/i);
+    expect(feature).not.toMatch(/small serial/i);
+  });
 });

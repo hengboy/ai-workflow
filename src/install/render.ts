@@ -46,10 +46,25 @@ function antigravityTools(tools: unknown[]): string[] {
 }
 
 function opencodePermissionRules(tools: string): string {
-  const rules = tools.split(',').map((tool) => tool.trim()).filter(Boolean).flatMap((tool) => opencodeActions[tool] ?? [tool])
-    .map((action) => `  - action: ${action}\n    resource: "*"\n    effect: allow`);
-  // Only the primary orchestrator dispatches, so subagents never launch nested subagents.
-  rules.push('  - action: subagent\n    resource: "*"\n    effect: deny');
+  const actions = tools.split(',').map((tool) => tool.trim()).filter(Boolean).flatMap((tool) => opencodeActions[tool] ?? [tool]);
+  // OpenCode V2 evaluates permissions last-match-wins on top of a global `* allow` base,
+  // so start with wildcard deny, allow only declared actions, restore `.env` read prompts,
+  // allow external worktree path traversal for declared tools, and deny nested subagents.
+  const rules: string[] = [
+    '  - action: "*"\n    resource: "*"\n    effect: deny',
+    ...actions.map((action) => `  - action: ${action}\n    resource: "*"\n    effect: allow`),
+  ];
+  if (actions.includes('read')) {
+    rules.push(
+      '  - action: read\n    resource: "*.env"\n    effect: ask',
+      '  - action: read\n    resource: "*.env.*"\n    effect: ask',
+      '  - action: read\n    resource: "*.env.example"\n    effect: allow',
+    );
+  }
+  rules.push(
+    '  - action: external_directory\n    resource: "*"\n    effect: allow',
+    '  - action: subagent\n    resource: "*"\n    effect: deny',
+  );
   return `mode: subagent\npermissions:\n${rules.join('\n')}`;
 }
 

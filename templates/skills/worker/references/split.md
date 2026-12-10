@@ -6,10 +6,10 @@ Load only when a plan requires concurrent execution across multiple independent 
 
 ## Procedure
 
-1. **Derive units** — turn each frozen plan unit into an independent task with exact `write_scope` paths derived strictly from the plan inventory (no directories, wildcards, or undeclared paths).
-2. **Order phases** — group tasks by dependency depth into `tasks/execution-order.yaml` so every dependency sits in an earlier phase and same-phase `write_scope` lists stay disjoint.
-3. **Cross-task verification** — when parallel implementation tasks share an integration boundary, add a strictly later `surface: test` task depending on them with test-only `write_scope`.
-4. **Validate** — in strict mode, run `ai-workflow plan validate --plan <dir>` before starting execution, then use `ai-workflow plan dispatch --plan <dir>` to feed parallel disjoint-file units to `implementer` via `feature.md`.
+1. **Derive units** — turn each frozen plan unit into a task with exact `write_scope` paths from the plan inventory (no directories, wildcards, or undeclared paths).
+2. **Order phases** — group tasks by dependency depth into `tasks/execution-order.yaml` with dependencies in earlier phases and disjoint same-phase `write_scope`.
+3. **Cross-task verification** — when parallel tasks share an integration boundary, add a later `surface: test` task depending on them with test-only `write_scope`.
+4. **Validate** — in strict mode, run `ai-workflow plan validate --plan <dir>`, then `ai-workflow plan dispatch --plan <dir>` to feed disjoint-file units to `implementer` via `feature.md`.
 
 ## Authority
 

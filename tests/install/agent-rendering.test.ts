@@ -75,24 +75,47 @@ describe('tiered subagent rendering across all four hosts', () => {
     expect(findFile(withoutProfile, 'scout.md')).not.toMatch(/^effort:/m);
   });
 
-  it('renders OpenCode v2 with model, variant, permissions, and subagent deny, and supports v1 permission format', async () => {
+  it('renders OpenCode v2 with model, variant, deny-by-default permissions, env protection, and subagent deny, and supports v1 permission format', async () => {
     const v2 = await renderHost('opencode', fullProfile, { opencodeVersion: 'v2' });
+    const wildcardDeny = '  - action: "*"\n    resource: "*"\n    effect: deny';
+    const readAllow = '  - action: read\n    resource: "*"\n    effect: allow';
+    const envAsk = '  - action: read\n    resource: "*.env"\n    effect: ask';
+    const envWildcardAsk = '  - action: read\n    resource: "*.env.*"\n    effect: ask';
+    const envExampleAllow = '  - action: read\n    resource: "*.env.example"\n    effect: allow';
+
     const scoutV2 = findFile(v2, 'scout.md');
     expect(scoutV2).toContain('model: "gateway/deepseek-v4.1-flash"');
     expect(scoutV2).toContain('variant: "high"');
     expect(scoutV2).not.toMatch(/^name:/m);
     expect(scoutV2).toContain('mode: subagent');
     expect(scoutV2).toContain('permissions:');
+    expect(scoutV2.indexOf(wildcardDeny)).toBeGreaterThan(-1);
+    expect(scoutV2.indexOf(wildcardDeny)).toBeLessThan(scoutV2.indexOf(readAllow));
+    expect(scoutV2.indexOf(readAllow)).toBeLessThan(scoutV2.indexOf(envAsk));
+    expect(scoutV2.indexOf(envAsk)).toBeLessThan(scoutV2.indexOf(envWildcardAsk));
+    expect(scoutV2.indexOf(envWildcardAsk)).toBeLessThan(scoutV2.indexOf(envExampleAllow));
     expect(scoutV2).toContain('- action: glob');
     expect(scoutV2).toContain('- action: grep');
     expect(scoutV2).toContain('- action: websearch');
+    expect(scoutV2).not.toContain('- action: edit');
+    expect(scoutV2).not.toContain('- action: shell');
     expect(scoutV2).toContain('- action: subagent\n    resource: "*"\n    effect: deny');
 
     const reviewerV2 = findFile(v2, 'reviewer.md');
     expect(reviewerV2).toContain('model: "gateway/glm-5.3-flash"');
     expect(reviewerV2).toContain('variant: "max"');
+    expect(reviewerV2).toContain(wildcardDeny);
     expect(reviewerV2).not.toContain('- action: edit');
     expect(reviewerV2).not.toContain('- action: shell');
+    expect(reviewerV2).not.toContain('- action: webfetch');
+    expect(reviewerV2).not.toContain('- action: websearch');
+
+    const implementerV2 = findFile(v2, 'implementer.md');
+    expect(implementerV2.indexOf(wildcardDeny)).toBeGreaterThan(-1);
+    expect(implementerV2.indexOf(wildcardDeny)).toBeLessThan(implementerV2.indexOf(readAllow));
+    expect(implementerV2).toContain('- action: edit\n    resource: "*"\n    effect: allow');
+    expect(implementerV2).toContain('- action: shell\n    resource: "*"\n    effect: allow');
+    expect(implementerV2).toContain('- action: subagent\n    resource: "*"\n    effect: deny');
 
     const v1 = await renderHost('opencode', fullProfile, { opencodeVersion: 'v1' });
     const implementerV1 = findFile(v1, 'implementer.md');
