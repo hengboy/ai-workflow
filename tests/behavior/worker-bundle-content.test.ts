@@ -52,13 +52,13 @@ describe('worker skill bundle content', () => {
     }
   });
 
-  it('declares SKILL.md frontmatter, authority deferral, resident rules, 6-playbook route table, report shape and no-gate rule', async () => {
+  it('declares SKILL.md frontmatter, authority deferral, resident rules, 6-routine route table, report shape and no-gate rule', async () => {
     const skill = await readTemplate(SKILL_PATH);
     expect(skill).toMatch(/^name:\s*worker$/m);
     expect(skill).toMatch(/^description:.*Use for \/worker/m);
     expect(skill).toContain('MEMORY.md');
-    for (const playbook of ['plan.md', 'split.md', 'feature.md', 'workspace.md', 'review.md', 'finish.md']) {
-      expect(skill).toContain(`references/${playbook}`);
+    for (const routine of ['plan.md', 'split.md', 'feature.md', 'workspace.md', 'review.md', 'finish.md']) {
+      expect(skill).toContain(`references/${routine}`);
     }
     expect(skill).toContain('Status');
     expect(skill).toContain('Summary');
@@ -122,7 +122,7 @@ describe('worker skill bundle content', () => {
     expect(yaml).toContain('default_prompt:');
   });
 
-  it('requires empirical completion proof and forbids assumption-based completion across worker playbooks and implementer', async () => {
+  it('requires empirical completion proof and forbids assumption-based completion across worker routines and implementer', async () => {
     const skill = await readTemplate(SKILL_PATH);
     const feature = await readTemplate(FEATURE_PATH);
     const review = await readTemplate(REVIEW_PATH);

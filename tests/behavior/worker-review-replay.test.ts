@@ -7,13 +7,13 @@ import { promisify } from 'node:util';
 const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 const FIXTURES_ROOT = join(ROOT, 'tests/fixtures/worker-review-replay');
-const REVIEW_PLAYBOOK_PATH = join(ROOT, 'templates/skills/worker/references/review.md');
+const REVIEW_ROUTINE_PATH = join(ROOT, 'templates/skills/worker/references/review.md');
 
 interface ReplayExpectation {
   case_id: string;
   commit: string;
   surface_category: string;
-  playbook_probe_pattern: string;
+  routine_probe_pattern: string;
   verdict: 'VERIFIED' | 'NOT VERIFIED' | 'INCONCLUSIVE';
   baseline_dual_axis_detected: boolean;
   finding_contains: string[];
@@ -57,14 +57,14 @@ async function runReplayCase(caseDir: string, expectation: ReplayExpectation): P
 
 describe('worker review adversarial replay suite (stage C)', () => {
   it('replays at least 10 historical defect fixtures and matches or exceeds the dual-axis baseline detection rate', async () => {
-    const playbook = await readFile(REVIEW_PLAYBOOK_PATH, 'utf8');
-    expect(playbook).toContain('Machine checklist');
-    expect(playbook).toContain('Adversarial pass');
-    expect(playbook).toContain('VERIFIED');
-    expect(playbook).toContain('NOT VERIFIED');
-    expect(playbook).toContain('INCONCLUSIVE');
-    expect(playbook).toContain('INCONCLUSIVE never counts as a pass');
-    expect(playbook).toContain('Adds no gate, role, review axis, artifact or status value');
+    const routine = await readFile(REVIEW_ROUTINE_PATH, 'utf8');
+    expect(routine).toContain('Machine checklist');
+    expect(routine).toContain('Adversarial pass');
+    expect(routine).toContain('VERIFIED');
+    expect(routine).toContain('NOT VERIFIED');
+    expect(routine).toContain('INCONCLUSIVE');
+    expect(routine).toContain('INCONCLUSIVE never counts as a pass');
+    expect(routine).toContain('Adds no gate, role, review axis, artifact or status value');
 
     const entries = (await readdir(FIXTURES_ROOT, { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
@@ -84,8 +84,8 @@ describe('worker review adversarial replay suite (stage C)', () => {
 
       expect(diff.trim().length, `${dirName}/change.diff must be non-empty`).toBeGreaterThan(0);
       expect(repro.trim().length, `${dirName}/repro.sh must be non-empty`).toBeGreaterThan(0);
-      expect(playbook, `${dirName} surface "${expectation.surface_category}" must be covered by review.md`).toMatch(
-        new RegExp(expectation.playbook_probe_pattern, 'i'),
+      expect(routine, `${dirName} surface "${expectation.surface_category}" must be covered by review.md`).toMatch(
+        new RegExp(expectation.routine_probe_pattern, 'i'),
       );
 
       if (expectation.baseline_dual_axis_detected) baselineDetected += 1;

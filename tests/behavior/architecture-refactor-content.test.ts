@@ -161,7 +161,7 @@ describe('architecture-refactor delivered skill boundaries', () => {
     expect(text).toContain('/worker');
     expect(text).toMatch(/done predicate/i);
     expect(text).toMatch(/worktree/i);
-    expect(text).toMatch(/finish.*playbook/i);
+    expect(text).toMatch(/finish.*routine/i);
     expect(text).toMatch(/exact authorized paths/i);
     expect(text).toMatch(/no[^.]{0,40}(?:new|additional)[^.]{0,40}role/i);
     expect(text).toMatch(/permission/i);

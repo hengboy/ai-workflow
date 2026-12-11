@@ -10,8 +10,8 @@ import { changedPaths, snapshotTree, temporary } from '../helpers.js';
  * Context budget public contract (v1.0):
  *
  * Groups: `resident` (contract, MEMORY.md), `primary` (contract, MEMORY.md, worker skill and
- * its core playbooks), `worker` (worker skill and its core playbooks), and `workspace`
- * (on-demand workspace playbook). Counts are Unicode code points, never UTF-16 units or bytes.
+ * its core routines), `worker` (worker skill and its core routines), and `workspace`
+ * (on-demand workspace routine). Counts are Unicode code points, never UTF-16 units or bytes.
  * Groups and files are sorted; `--json` prints this structure. A baseline is the same
  * structure. A missing or unreadable baseline throws
  * `Context budget baseline is not readable: <path>`; malformed JSON or shape throws

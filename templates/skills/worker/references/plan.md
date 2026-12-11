@@ -1,4 +1,4 @@
-# Worker Playbook: Plan
+# Worker Routine: Plan
 
 ## Default artifact
 

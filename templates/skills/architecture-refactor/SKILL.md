@@ -85,7 +85,7 @@ An increment that adds an adapter beside an old adapter still in use is open, no
 
 Every increment runs inside the mandatory project-local coding worktree at `<project>/.worktrees/<name>` and never edits the project-root tree directly.
 
-Record one logical increment per commit via the `/worker` `finish` playbook and `$git-message`, with the exact changed paths, the relevant checks and the increment's own rationale.
+Record one logical increment per commit via the `/worker` `finish` routine and `$git-message`, with the exact changed paths, the relevant checks and the increment's own rationale.
 
 Run the independent review that the change class of the increment requires under the project contract, and treat the runtime checks, not a static review verdict, as the delivery gate.
 
@@ -113,9 +113,9 @@ Classify every increment under the project contract and state its change class i
 - an increment that adds a new user-visible capability, a new public interface, a persistent-format or migration change, a cross-module behavior change or a compatibility change is a Planned change;
 - a typo, copy, comment, formatting or test-only adjustment with no observable behavior change is a Mechanical change.
 
-Route a Planned increment through the `/worker` `plan` playbook and its done predicate, and end that increment at the plan handoff before implementation. The Direct and Mechanical paths keep their existing implementation, check and commit rules unchanged.
+Route a Planned increment through the `/worker` `plan` routine and its done predicate, and end that increment at the plan handoff before implementation. The Direct and Mechanical paths keep their existing implementation, check and commit rules unchanged.
 
-Perform Git operations (inspection, worktree lifecycle, commits and integration) through the `/worker` `finish` playbook with exact authorized paths only, with no directory, wildcard or inferred path. This skill adds no new role, no new permission, no new contract rule, no new review axis, no new gate and no new command.
+Perform Git operations (inspection, worktree lifecycle, commits and integration) through the `/worker` `finish` routine with exact authorized paths only, with no directory, wildcard or inferred path. This skill adds no new role, no new permission, no new contract rule, no new review axis, no new gate and no new command.
 
 ## Autonomy and stops
 

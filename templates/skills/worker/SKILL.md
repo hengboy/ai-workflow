@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Lightweight workflow router. Use for /worker to load one on-demand stage playbook with minimal resident context.
+description: Lightweight workflow router. Use for /worker to load one on-demand stage routine with minimal resident context.
 ---
 
 # Worker
@@ -14,12 +14,12 @@ In an adopted project, `.ai-workflow/AGENTS.md` and `MEMORY.md` stay authoritati
 1. Stay inside authorized scope; never add gates or status values.
 2. Decide reversible choices directly; stop only for deployment, data deletion, force-push, or external messages.
 3. Classify every change as `Direct`, `Planned`, or `Mechanical`.
-4. For any `Planned` change (new capability, cross-module, interface/format, migration, or `>= 2` independent units), load `references/feature.md` before editing and dispatch fresh `implementer` (`scout` for multi-file lookup; `reviewer` via `references/review.md`); only single-module bounded `Direct` or `Mechanical` edits run directly. Load one playbook per stage; never preload all references.
+4. For any `Planned` change (new capability, cross-module, interface/format, migration, or `>= 2` independent units), load `references/feature.md` before editing and dispatch fresh `implementer` (`scout` for multi-file lookup; `reviewer` via `references/review.md`); only single-module bounded `Direct` or `Mechanical` edits run directly. Load one routine per stage; never preload all references.
 5. Prove completion empirically by changed surface with CLI checks/tests; never finish by assumption or guessing.
 
 ## Route
 
-| Stage | Playbook | Use for |
+| Stage | Routine | Use for |
 | --- | --- | --- |
 | Plan | `references/plan.md` | Scope a `Planned` change |
 | Split | `references/split.md` | Split parallel multi-unit/repo work |

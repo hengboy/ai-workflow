@@ -54,7 +54,7 @@ describe('global agent guidance (v1.0)', () => {
     expect(await readdir(packagePath('templates', 'contract'))).toEqual(['AGENTS.md']);
   });
 
-  it('keeps the v1.0 minimal project contract with constitution, routing, playbooks, and four-field report', async () => {
+  it('keeps the v1.0 minimal project contract with constitution, routing, routines, and four-field report', async () => {
     const contents = await projectContract();
 
     expect(contents).toContain('## Constitution');

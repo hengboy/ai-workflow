@@ -1,4 +1,4 @@
-# Worker Playbook: Split
+# Worker Routine: Split
 
 ## When to load
 

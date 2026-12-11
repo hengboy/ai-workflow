@@ -2,7 +2,7 @@
   "case_id": "10-workspace-shared-requirements-slice-finalization",
   "commit": "37066ec",
   "surface_category": "lifecycle",
-  "playbook_probe_pattern": "lifecycle boundaries",
+  "routine_probe_pattern": "lifecycle boundaries",
   "verdict": "NOT VERIFIED",
   "baseline_dual_axis_detected": true,
   "finding_contains": [

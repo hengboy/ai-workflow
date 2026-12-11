@@ -2,7 +2,7 @@
   "case_id": "04-install-opencode-variant-field",
   "commit": "c20259a",
   "surface_category": "schema-format",
-  "playbook_probe_pattern": "schema/format contracts",
+  "routine_probe_pattern": "schema/format contracts",
   "verdict": "NOT VERIFIED",
   "baseline_dual_axis_detected": true,
   "finding_contains": [

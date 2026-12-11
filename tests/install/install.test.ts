@@ -105,7 +105,7 @@ describe('host installation (v1.0)', () => {
     expect(marketplace.setting).toBe(true);
   });
 
-  it('installs each shipped skill with its metadata and nested reference playbooks', async () => {
+  it('installs each shipped skill with its metadata and nested reference routines', async () => {
     const home = await temporary('ai-workflow-skill-resources-');
 
     await install(['codex', 'claude', 'opencode'], { home });

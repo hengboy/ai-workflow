@@ -2,7 +2,7 @@
   "case_id": "05-execution-plan-created-at-utc",
   "commit": "eaada08",
   "surface_category": "schema-format",
-  "playbook_probe_pattern": "timestamp normalization",
+  "routine_probe_pattern": "timestamp normalization",
   "verdict": "NOT VERIFIED",
   "baseline_dual_axis_detected": true,
   "finding_contains": [

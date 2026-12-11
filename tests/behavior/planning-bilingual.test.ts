@@ -297,11 +297,11 @@ describe('current workflow documentation', () => {
 
   it('keeps strict-mode planning artifacts bilingual without a language preference (REQ-008 / AC-016)', async () => {
     const readme = (await readFile(packagePath('README.md'), 'utf8')).replace(/\s+/g, ' ');
-    const planPlaybook = await readFile(packagePath('templates/skills/worker/references/plan.md'), 'utf8');
+    const planRoutine = await readFile(packagePath('templates/skills/worker/references/plan.md'), 'utf8');
 
     expect(readme).toMatch(/bilingual/i);
-    expect(planPlaybook).toMatch(/\.zh\.md/);
-    expect(planPlaybook).toMatch(/\.i18n\.yaml/);
+    expect(planRoutine).toMatch(/\.zh\.md/);
+    expect(planRoutine).toMatch(/\.i18n\.yaml/);
     expect(readme, 'no language preference selects the artifact language').not.toMatch(/output_language/i);
   });
 });

@@ -2,7 +2,7 @@
 
 A self-contained macOS/Node.js 22 CLI for installing lightweight, machine-verified workflow skills across Codex, Claude Code, OpenCode, and Antigravity.
 
-Version 1.0 replaces the legacy nine-role / 44k-contract orchestration model with a single authoritative three-layer architecture — **minimal L1 resident contract + on-demand L2 `/worker` playbooks + L3 executable validators** — so anyone running the workflow gets the same machine-verified evidence without carrying tens of thousands of resident prompt tokens.
+Version 1.0 replaces the legacy nine-role / 44k-contract orchestration model with a single authoritative three-layer architecture — **minimal L1 resident contract + on-demand L2 `/worker` routines + L3 executable validators** — so anyone running the workflow gets the same machine-verified evidence without carrying tens of thousands of resident prompt tokens.
 
 The product does not execute, depend on, or provide compatibility for external workflow frameworks or provider APIs.
 
@@ -13,11 +13,11 @@ The product does not execute, depend on, or provide compatibility for external w
 - `.ai-workflow/AGENTS.md` (single-sourced from `templates/project/AGENTS.md`): behavior constitution, `Direct` / `Planned` / `Mechanical` change routing, and the four-field report contract (`Status`, `Summary`, `Evidence`, `Open items`).
 - `MEMORY.md`: project-owned current standards.
 
-### L2: On-demand `/worker` playbooks (one playbook per stage)
+### L2: On-demand `/worker` routines (one routine per stage)
 
 Ships under `templates/skills/worker/`:
 
-| Stage | Playbook | Purpose |
+| Stage | Routine | Purpose |
 | --- | --- | --- |
 | Plan | `references/plan.md` | Single-file plan default (`.ai-workflow/plans/<YYYYMMDD-slug>/plan.md`); opt-in strict bilingual six-file mode for `.gitmodules` workspaces, public-interface/format changes, or migrations |
 | Split | `references/split.md` | Concurrent unit derivation and `tasks/execution-order.yaml` phase ordering |

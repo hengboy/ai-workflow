@@ -2,7 +2,7 @@
   "case_id": "02-sync-gate-opencode2-arg-shape",
   "commit": "7ad6fcd",
   "surface_category": "old-shape caller",
-  "playbook_probe_pattern": "old-shape callers|drifted argument keys",
+  "routine_probe_pattern": "old-shape callers|drifted argument keys",
   "verdict": "NOT VERIFIED",
   "baseline_dual_axis_detected": true,
   "finding_contains": [

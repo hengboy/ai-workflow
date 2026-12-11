@@ -6629,7 +6629,7 @@
       "aliases": [
         "worker",
         "worker skill",
-        "worker playbooks"
+        "worker routines"
       ],
       "module_root": "templates",
       "entries": [
@@ -6657,7 +6657,7 @@
       "depends_on": [],
       "relations": [],
       "owner_role": "shared",
-      "responsibility": "v1.0 worker router skill and six on-demand playbooks (plan, split, feature, workspace, review, finish).",
+      "responsibility": "v1.0 worker router skill and six on-demand routines (plan, split, feature, workspace, review, finish).",
       "read_scope": [
         "MEMORY.md",
         "README.md",

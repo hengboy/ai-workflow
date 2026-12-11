@@ -1,4 +1,4 @@
 interface:
   display_name: "Worker"
   short_description: "Opt-in lightweight router for plan, feature, and review."
-  default_prompt: "Use $worker (/worker) to route this task to the minimal plan, feature, or review playbook with machine-verified evidence."
+  default_prompt: "Use $worker (/worker) to route this task to the minimal plan, feature, or review routine with machine-verified evidence."
