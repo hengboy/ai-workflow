@@ -23,7 +23,7 @@ Ships under `templates/skills/worker/`:
 | Split | `references/split.md` | Concurrent unit derivation and `tasks/execution-order.yaml` phase ordering |
 | Feature | `references/feature.md` | 7-step implementation loop (`Trace`, `Shape`, `Checkpoint`, `Delegate`, `Verify`, `Commit`, `Report`) |
 | Workspace | `references/workspace.md` | On-demand `.gitmodules` multi-repo protocol (`distribute`, `status`, `audit`, `checkpoint`, submodule pinning) |
-| Review | `references/review.md` | Fail-fast declared checks + adversarial evidence triplet (`VERIFIED` / `NOT VERIFIED` / `INCONCLUSIVE`; `INCONCLUSIVE` never counts as a pass) |
+| Review | `references/review.md` | Fail-fast declared checks, initial adversarial review, bounded blocking-only re-review (at most two repair/re-review cycles before re-shape/narrow/split), and evidence triplet (`VERIFIED` / `NOT VERIFIED` / `INCONCLUSIVE`; `INCONCLUSIVE` never counts as a pass) |
 | Finish | `references/finish.md` | Pre-commit validation, docs/navigation refresh, `$git-message` drafting, and scoped commit |
 
 ### L3: Executable verification layer

@@ -114,6 +114,34 @@ describe('worker skill bundle content', () => {
     expect(review).toContain('INCONCLUSIVE never counts as a pass');
   });
 
+  it('bounds review and repair cycles and routes repeated same-module failures to re-shape, narrowing, or follow-up', async () => {
+    const review = await readTemplate(REVIEW_PATH);
+    const feature = await readTemplate(FEATURE_PATH);
+    const plan = await readTemplate(PLAN_PATH);
+    const finish = await readTemplate(FINISH_PATH);
+    const reviewer = await readTemplate('templates/agents/reviewer.md');
+
+    expect(review).toContain('Bounded re-review');
+    expect(review).toContain('at most two automatic repair/re-review cycles');
+    expect(review).toContain('Blocking =');
+    expect(review).toContain('non-blocking');
+
+    expect(feature).toContain('Scope freeze');
+    expect(feature).toContain('Convergence');
+    expect(feature).toContain('two same-module repair/re-review cycles');
+
+    expect(plan).toContain('one falsifiable outcome for original repro');
+    expect(plan).toContain('table/property matrix');
+    expect(plan).toContain('follow-up/amendment destination');
+
+    expect(reviewer).toContain('blocking only when');
+    expect(reviewer).toContain('bounded re-review');
+    expect(reviewer).toContain('`changes_requested` only for unresolved blocking defects');
+    expect(reviewer).toContain('non-blocking suggestions');
+
+    expect(finish).toContain('Non-blocking residuals stay in `Open items`');
+  });
+
   it('declares required interface metadata in agents/openai.yaml', async () => {
     const yaml = await readTemplate(OPENAI_YAML_PATH);
     expect(yaml).toContain('interface:');

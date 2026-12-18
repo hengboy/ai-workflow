@@ -2,13 +2,15 @@
 
 ## Procedure
 
-1. **Machine checklist** — run declared checks for changed paths (tests, typecheck, lint, content checks) and log pass/fail only. Any failure stops immediately (`NOT VERIFIED`).
-2. **Adversarial pass** — dispatch an independent `reviewer` subagent for `Planned`, cross-module, interface/schema, migration, or security-boundary changes; single-module bounded `Direct` or `Mechanical` edits may run in-session. Probe invalid inputs and malformed shapes; partial writes or silent field drops; retries and unbounded timeouts; old-shape callers and drifted argument keys; schema/format contracts and timestamp normalization; path containment and lifecycle boundaries. Drop style or speculative concerns.
-3. **Verdict** — emit `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`. `INCONCLUSIVE never counts as a pass.`
+1. **Machine checklist** — run declared checks for changed paths; any failure stops (`NOT VERIFIED`).
+2. **Adversarial pass** — `reviewer` for `Planned`/cross-module/migration/security work; bounded `Direct`/`Mechanical` in-session. Probe invalid inputs and malformed shapes; partial writes or silent field drops; retries and unbounded timeouts; old-shape callers and drifted argument keys; schema/format contracts and timestamp normalization; path containment and lifecycle boundaries. Blocking = repro/done-predicate/contract/security-boundary violation or regression; rest stays in `Open items`.
+3. **Bounded re-review** — check only prior blockers, regression tests, and latest repair diff; don't reopen accepted areas or promote non-blocking findings.
+4. **Repair budget** — one initial review + at most two automatic repair/re-review cycles; same-module repeat blockers or repair-induced regression stop for re-shape, narrower scope, or split; exhausted blockers stop `blocked`.
+5. **Verdict** — emit `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`; `INCONCLUSIVE never counts as a pass.`
 
 ## Evidence
 
-Every verdict (`VERIFIED` or finding) requires: 1) exact command or inspected diff, 2) observed output, 3) expected contract/invariant; never assume.
+Every verdict (`VERIFIED` or finding) requires severity, command/diff, observed output, expected contract/invariant, and failure scenario; never assume.
 
 ## Authority
 
