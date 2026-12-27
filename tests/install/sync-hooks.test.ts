@@ -504,6 +504,11 @@ describe('opencode v2 plugin definition installation', () => {
     expect((v2.default?.id as string).length).toBeGreaterThan(0);
     expect(typeof v2.default?.setup, 'the V2 definition must carry a setup function').toBe('function');
 
+    const v2Source = await readFile(join(v2Home, opencodePluginRelative), 'utf8');
+    expect(v2Source, 'the V2 plugin must relocate a session whose worktree directory disappeared').toContain('mainWorktreeRoot');
+    expect(v2Source, 'the V2 plugin must detect commands that remove the current worktree').toContain('removesSessionWorktree');
+    expect(v2Source, 'the V2 plugin must exempt missing session directories').toContain('session_directory_missing');
+
     // Record every hook the V2 setup effect registers on the host context.
     const registrations = new Map<string, Function>();
     const fakeContext = {

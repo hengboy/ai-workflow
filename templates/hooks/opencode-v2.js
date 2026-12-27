@@ -19,6 +19,46 @@ async function adoptedRoot(directory) {
   }
 }
 
+async function directoryExists(path) {
+  try { return (await stat(path)).isDirectory(); } catch { return false; }
+}
+
+/** Main checkout root for a linked worktree, read from its `.git` file before the checkout disappears. */
+async function mainWorktreeRoot(directory) {
+  try {
+    const git = join(directory, '.git');
+    const info = await stat(git);
+    if (info.isDirectory()) return resolve(directory);
+    if (!info.isFile()) return undefined;
+    const text = await readFile(git, 'utf8');
+    const match = /^gitdir:\s*(.+)\s*$/m.exec(text);
+    if (!match) return undefined;
+    const gitdir = resolve(directory, match[1]);
+    const marker = '/.git/worktrees/';
+    const index = gitdir.lastIndexOf(marker);
+    if (index === -1) return undefined;
+    return gitdir.slice(0, index) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function moveSession(ctx, sessionID, directory) {
+  if (!(await directoryExists(directory))) return false;
+  try {
+    await ctx.session.move({ sessionID, directory, delivery: 'steer' });
+    return true;
+  } catch (error) {
+    console.error(`ai-workflow session move failed: ${error?.message ?? error}`);
+    return false;
+  }
+}
+
+function removesSessionWorktree(command, directory) {
+  if (typeof command !== 'string' || !directory) return false;
+  return /\bworktree\b[\s\S]*\bremove\b/.test(command) && command.includes(directory);
+}
+
 function invokeHook(input) {
   return new Promise((resolveResult, reject) => {
     const child = spawn(executable, [cli, 'sync-hook', '--host', 'opencode'], { cwd: input.cwd });
@@ -57,6 +97,7 @@ export default {
   async setup(ctx) {
     const results = new Map();
     const directories = new Map();
+    const mainRoots = new Map();
     const authorityDigests = new Map();
     const starts = new Map();
     const notices = new Map();
@@ -73,7 +114,28 @@ export default {
 
     async function synchronize(sessionID, event, toolName, toolInput) {
       const session = await lookup(sessionID);
-      const root = await adoptedRoot(session.directory);
+      let directory = session.directory;
+      if (await directoryExists(directory)) {
+        const mainRoot = await mainWorktreeRoot(directory);
+        if (mainRoot) mainRoots.set(sessionID, mainRoot);
+      } else {
+        const fallback = mainRoots.get(sessionID);
+        if (fallback && await directoryExists(fallback)) {
+          if (await moveSession(ctx, sessionID, fallback)) {
+            try { directory = (await lookup(sessionID)).directory; } catch { directory = fallback; }
+          } else {
+            directory = fallback;
+          }
+        } else {
+          return {
+            decision: 'allow',
+            project: '',
+            context: '',
+            exemption: { reason: 'session_directory_missing' },
+          };
+        }
+      }
+      const root = await adoptedRoot(directory);
       let owner = session;
       while (root && owner.parentID) {
         const parent = await lookup(owner.parentID);
@@ -83,14 +145,14 @@ export default {
       const shared = owner.id !== session.id;
       const hookEvent = shared ? 'PreToolUse' : event === 'UserPromptSubmit' ? event : starts.has(sessionID) || !results.has(sessionID) ? 'SessionStart' : event;
       const result = await invokeHook({
-        cwd: session.directory,
+        cwd: directory,
         session_id: owner.id,
         hook_event_name: hookEvent,
         ...(hookEvent === 'SessionStart' ? { source: starts.get(sessionID) ?? 'resume' } : {}),
         ...(toolName === undefined ? {} : { tool_name: toolName, tool_input: toolInput }),
       });
       const previous = results.get(sessionID);
-      directories.set(sessionID, session.directory);
+      directories.set(sessionID, directory);
       if (result.exemption !== undefined) return result;
       results.set(sessionID, result);
       starts.delete(sessionID);
@@ -150,6 +212,11 @@ export default {
       if (!cwd) {
         try { cwd = (await lookup(sessionID)).directory; } catch { return; }
       }
+      if (!(await directoryExists(cwd))) {
+        const fallback = mainRoots.get(sessionID);
+        if (!fallback || !(await directoryExists(fallback))) return;
+        cwd = fallback;
+      }
       directories.set(sessionID, cwd);
       const child = spawn(executable, [cli, 'execution', 'record', '--host', 'opencode'], { cwd });
       child.on('error', () => {});
@@ -162,6 +229,7 @@ export default {
         if (event.type === 'server.connected') {
           results.clear();
           directories.clear();
+          mainRoots.clear();
           authorityDigests.clear();
           starts.clear();
           notices.clear();
@@ -178,6 +246,7 @@ export default {
           void recordSession('session.deleted', event.data.sessionID).catch(() => {});
           results.delete(event.data.sessionID);
           directories.delete(event.data.sessionID);
+          mainRoots.delete(event.data.sessionID);
           authorityDigests.delete(event.data.sessionID);
           starts.delete(event.data.sessionID);
           notices.delete(event.data.sessionID);
@@ -206,9 +275,21 @@ export default {
       const result = await synchronize(event.sessionID, 'PreToolUse', event.tool, event.input);
       if (result.decision === 'deny') throw new Error(result.context);
       const reference = result.authority_ref;
-      if (reference === undefined || result.exemption !== undefined) return;
-      if (await authoritySatisfied(event.sessionID, result.project, reference)) return;
-      throw new Error(`${result.context}\nRead ${reference.path} before ordinary project work continues.`);
+      if (reference !== undefined && result.exemption === undefined && !(await authoritySatisfied(event.sessionID, result.project, reference))) {
+        throw new Error(`${result.context}\nRead ${reference.path} before ordinary project work continues.`);
+      }
+      const command = event.input?.command;
+      if (typeof command === 'string') {
+        const session = await lookup(event.sessionID).catch(() => undefined);
+        const current = session?.directory ?? directories.get(event.sessionID);
+        if (removesSessionWorktree(command, current)) {
+          const mainRoot = await mainWorktreeRoot(current);
+          if (mainRoot && await moveSession(ctx, event.sessionID, mainRoot)) {
+            directories.set(event.sessionID, mainRoot);
+            mainRoots.set(event.sessionID, mainRoot);
+          }
+        }
+      }
     });
 
     await ctx.tool.hook('execute.after', async (event) => {
