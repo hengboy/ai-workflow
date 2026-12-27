@@ -67,7 +67,7 @@ describe('worker skill bundle content', () => {
     expect(skill).toContain('adds no gate, role, review axis, artifact or status value');
   });
 
-  it('declares the single-file plan artifact, five required sections, and no legacy six-file mode in plan.md', async () => {
+  it('declares the single-file plan artifact, six required sections, and no legacy six-file mode in plan.md', async () => {
     const plan = await readTemplate(PLAN_PATH);
     expect(plan).toContain('Single-file plan');
     expect(plan).toContain('.ai-workflow/plans/<YYYYMMDD-slug>/plan.md');
@@ -76,6 +76,9 @@ describe('worker skill bundle content', () => {
     expect(plan).toContain('Units');
     expect(plan).toContain('Harness');
     expect(plan).toContain('Risks');
+    expect(plan).toContain('Spec traceability');
+    expect(plan).toContain('R/AC IDs');
+    expect(plan).toContain('R/AC → Unit → verification evidence');
     expect(plan).not.toMatch(/strict mode/i);
     expect(plan).not.toContain('spec.md');
     expect(plan).not.toContain('.zh.md');
@@ -107,6 +110,8 @@ describe('worker skill bundle content', () => {
     }
     expect(feature).toContain('`implementer`');
     expect(feature).toContain('`scout`');
+    expect(feature).toMatch(/requirement\/acceptance\/UI excerpts/);
+    expect(feature).toMatch(/mapped AC/);
     expect(feature).toMatch(/single owner|one owner/i);
     expect(feature).toMatch(/fresh subagent/i);
     expect(feature).toMatch(/root cause/i);
@@ -124,6 +129,8 @@ describe('worker skill bundle content', () => {
   it('declares machine checklist, adversarial evidence triplet, reviewer dispatch rule, and three verdicts in review.md', async () => {
     const review = await readTemplate(REVIEW_PATH);
     expect(review).toMatch(/Machine checklist/i);
+    expect(review).toMatch(/Spec conformance/i);
+    expect(review).toMatch(/R\/AC/);
     expect(review).toMatch(/Adversarial/i);
     expect(review).toContain('`reviewer`');
     expect(review).toContain('VERIFIED');
