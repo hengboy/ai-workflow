@@ -295,13 +295,12 @@ describe('current workflow documentation', () => {
     expect(readme, 'config.yaml is documented with its active_profile field').toMatch(/active_profile/);
   });
 
-  it('keeps strict-mode planning artifacts bilingual without a language preference (REQ-008 / AC-016)', async () => {
+  it('keeps worker plan and docs free of legacy strict-mode six-file references and language preference (REQ-008 / AC-016)', async () => {
     const readme = (await readFile(packagePath('README.md'), 'utf8')).replace(/\s+/g, ' ');
     const planRoutine = await readFile(packagePath('templates/skills/worker/references/plan.md'), 'utf8');
 
-    expect(readme).toMatch(/bilingual/i);
-    expect(planRoutine).toMatch(/\.zh\.md/);
-    expect(planRoutine).toMatch(/\.i18n\.yaml/);
+    expect(readme).not.toMatch(/six-file|strict bilingual/i);
+    expect(planRoutine).not.toMatch(/strict mode|spec\.md|\.zh\.md|\.i18n\.yaml|freeze only/i);
     expect(readme, 'no language preference selects the artifact language').not.toMatch(/output_language/i);
   });
 });

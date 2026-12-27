@@ -19,7 +19,7 @@ Ships under `templates/skills/worker/`:
 
 | Stage | Routine | Purpose |
 | --- | --- | --- |
-| Plan | `references/plan.md` | Single-file plan default (`.ai-workflow/plans/<YYYYMMDD-slug>/plan.md`); opt-in strict bilingual six-file mode for `.gitmodules` workspaces, public-interface/format changes, or migrations |
+| Plan | `references/plan.md` | Single-file plan at `.ai-workflow/plans/<YYYYMMDD-slug>/plan.md` |
 | Split | `references/split.md` | Concurrent unit derivation and `tasks/execution-order.yaml` phase ordering |
 | Feature | `references/feature.md` | 7-step implementation loop (`Trace`, `Shape`, `Checkpoint`, `Delegate`, `Verify`, `Commit`, `Report`) |
 | Workspace | `references/workspace.md` | On-demand `.gitmodules` multi-repo protocol (`distribute`, `status`, `audit`, `checkpoint`, submodule pinning) |

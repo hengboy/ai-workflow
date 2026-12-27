@@ -67,18 +67,36 @@ describe('worker skill bundle content', () => {
     expect(skill).toContain('adds no gate, role, review axis, artifact or status value');
   });
 
-  it('declares single-file plan default, five required sections and three strict-mode triggers in plan.md', async () => {
+  it('declares the single-file plan artifact, five required sections, and no legacy six-file mode in plan.md', async () => {
     const plan = await readTemplate(PLAN_PATH);
-    expect(plan).toMatch(/single-file/i);
+    expect(plan).toContain('Single-file plan');
     expect(plan).toContain('.ai-workflow/plans/<YYYYMMDD-slug>/plan.md');
     expect(plan).toContain('Done predicate');
     expect(plan).toContain('Scope / Non-goals');
     expect(plan).toContain('Units');
     expect(plan).toContain('Harness');
     expect(plan).toContain('Risks');
-    expect(plan).toContain('.gitmodules');
-    expect(plan).toMatch(/public interface|persistent format/i);
-    expect(plan).toMatch(/migration/i);
+    expect(plan).not.toMatch(/strict mode/i);
+    expect(plan).not.toContain('spec.md');
+    expect(plan).not.toContain('.zh.md');
+    expect(plan).not.toContain('.i18n.yaml');
+    expect(plan).not.toContain('freeze only');
+  });
+
+  it('keeps the shipped docs, project contract, split and feature routines free of legacy six-file mode references', async () => {
+    const files = [
+      'README.md',
+      'templates/project/AGENTS.md',
+      '.ai-workflow/AGENTS.md',
+      SPLIT_PATH,
+      FEATURE_PATH,
+    ];
+    for (const file of files) {
+      const content = await readTemplate(file);
+      expect(content, `${file} must not mention six-file/strict mode`).not.toMatch(/six-file|strict mode|strict bilingual/i);
+    }
+    expect(await readTemplate(SPLIT_PATH)).not.toContain('plan validate');
+    expect(await readTemplate(FEATURE_PATH)).not.toContain('plan dispatch');
   });
 
   it('declares seven implementation steps, tiered subagent boundaries, and three core rules in feature.md', async () => {
