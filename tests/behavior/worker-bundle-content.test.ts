@@ -90,7 +90,6 @@ describe('worker skill bundle content', () => {
     const files = [
       'README.md',
       'templates/project/AGENTS.md',
-      '.ai-workflow/AGENTS.md',
       SPLIT_PATH,
       FEATURE_PATH,
     ];

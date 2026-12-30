@@ -188,16 +188,18 @@ describe('suggestAffectedTests', () => {
   });
 
   it('exits 0 at the package-script boundary for a known indexed path', async () => {
-    const { stdout } = await execFileAsync('pnpm', ['run', '--silent', 'test:affected', '--', 'src/ops/doctor.ts'], { cwd: process.cwd(), timeout: 15_000 });
+    const root = await affectedFixture();
+    const { stdout } = await execFileAsync('pnpm', ['run', '--silent', 'test:affected', '--', '--project', root, 'src/alpha.ts'], { cwd: process.cwd(), timeout: 15_000 });
 
     expect(stdout.match(/vitest run/g)).toHaveLength(1);
-    expect(stdout).toMatch(/tests\/unit\/ops-doctor\.test\.ts/);
+    expect(stdout).toMatch(/tests\/unit\/alpha\.test\.ts/);
   });
 
   it('exits nonzero at the package-script boundary for an unknown path', async () => {
+    const root = await affectedFixture();
     let failure: ExecFailure | undefined;
     try {
-      await execFileAsync('pnpm', ['run', '--silent', 'test:affected', '--', 'src/not-an-indexed-path.ts'], { cwd: process.cwd(), timeout: 15_000 });
+      await execFileAsync('pnpm', ['run', '--silent', 'test:affected', '--', '--project', root, 'src/not-an-indexed-path.ts'], { cwd: process.cwd(), timeout: 15_000 });
     } catch (error) {
       failure = execFailure(error);
     }

@@ -59,47 +59,47 @@ describe('project CLI', () => {
     expect(output).toMatch(/update/i);
   });
 
-  it('ignores only .ai-workflow/plans on init', async () => {
+  it('ignores the whole .ai-workflow directory on init', async () => {
     const project = await temporary('ai-workflow-project-cli-ignore-');
 
     await exec('pnpm', ['exec', 'tsx', 'src/cli.ts', 'init', project]);
 
     const ignore = await readFile(join(project, '.gitignore'), 'utf8');
     const lines = ignore.split(/\r?\n/).map((line) => line.trim());
-    expect(lines).toContain('.ai-workflow/plans/');
+    expect(lines).toContain('.ai-workflow/');
     expect(lines).toContain('.worktrees/');
-    expect(lines).not.toContain('.ai-workflow/');
+    expect(lines).not.toContain('.ai-workflow/plans/');
     expect(lines).not.toContain('MEMORY.md');
     expect(lines).not.toContain('*.log');
   });
 
-  it('does not duplicate .ai-workflow/plans or .worktrees entries if already present in .gitignore', async () => {
+  it('does not duplicate .ai-workflow or .worktrees entries if already present in .gitignore', async () => {
     const project = await temporary('ai-workflow-project-cli-ignore-dup-');
     const { writeFile } = await import('node:fs/promises');
-    await writeFile(join(project, '.gitignore'), 'node_modules/\n.ai-workflow/plans/\n.worktrees/\n');
+    await writeFile(join(project, '.gitignore'), 'node_modules/\n.ai-workflow/\n.worktrees/\n');
 
     await exec('pnpm', ['exec', 'tsx', 'src/cli.ts', 'init', project]);
 
     const ignore = await readFile(join(project, '.gitignore'), 'utf8');
     const lines = ignore.split(/\r?\n/).map((line) => line.trim());
-    expect(lines.filter((line) => line === '.ai-workflow/plans' || line === '.ai-workflow/plans/')).toHaveLength(1);
+    expect(lines.filter((line) => line === '.ai-workflow' || line === '.ai-workflow/')).toHaveLength(1);
     expect(lines.filter((line) => line === '.worktrees' || line === '.worktrees/')).toHaveLength(1);
   });
 
-  it('migrates a legacy whole-tree .ai-workflow and MEMORY.md ignore to plans-only', async () => {
+  it('migrates a legacy plans-only ignore entry to whole-tree .ai-workflow/ without removing unrelated entries', async () => {
     const project = await temporary('ai-workflow-project-cli-ignore-legacy-');
     const { writeFile } = await import('node:fs/promises');
-    await writeFile(join(project, '.gitignore'), 'node_modules/\n.ai-workflow/\n*.log\nMEMORY.md\n');
+    await writeFile(join(project, '.gitignore'), 'node_modules/\n.ai-workflow/plans/\n*.log\nMEMORY.md\n');
 
     await exec('pnpm', ['exec', 'tsx', 'src/cli.ts', 'init', project]);
 
     const ignore = await readFile(join(project, '.gitignore'), 'utf8');
     const lines = ignore.split(/\r?\n/).map((line) => line.trim());
-    expect(lines).not.toContain('.ai-workflow');
-    expect(lines).not.toContain('.ai-workflow/');
-    expect(lines).not.toContain('MEMORY.md');
-    expect(lines).toContain('.ai-workflow/plans/');
+    expect(lines).not.toContain('.ai-workflow/plans');
+    expect(lines).not.toContain('.ai-workflow/plans/');
+    expect(lines).toContain('.ai-workflow/');
     expect(lines).toContain('.worktrees/');
+    expect(lines).toContain('MEMORY.md');
     expect(lines).toContain('node_modules/');
     expect(lines).toContain('*.log');
   });

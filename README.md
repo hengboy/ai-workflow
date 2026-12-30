@@ -39,12 +39,12 @@ pnpm check
 pnpm exec tsx src/cli.ts --help
 ```
 
-`pnpm check` runs `check:notes`, `memory:lint`, `skill:lint`, `types:generate`, `typecheck`, `lint`, `build`, and `test`. CI (`.github/workflows/ci.yml`) additionally verifies `git diff --exit-code -- src/generated` and validates the notes archive baseline against the event base commit.
+`pnpm check` runs `memory:lint`, `skill:lint`, `types:generate`, `typecheck`, `lint`, `build`, and `test`. CI (`.github/workflows/ci.yml`) additionally verifies `git diff --exit-code -- src/generated`. Adopted projects keep `.ai-workflow/` local and gitignored by default; run `ai-workflow init .` locally if you want to run `check:notes`, `verify:changed`, `test:affected`, or `context:budget` against this repository.
 
 - `pnpm skill:lint`: advisory check over `templates/skills/*/SKILL.md` for trigger clauses (`Use (for|when|at)\b`) and flat >200-line skills without `references/`.
-- `pnpm verify:changed -- <path>...`: read-only runner mapping changed paths via `.ai-workflow/index/navigation.json` to owning feature tests and reporting `command => exit <code>`.
-- `pnpm test:affected -- <path>...`: advisory test suggestion from `.ai-workflow/index/navigation.json`.
-- `pnpm -s context:budget [--json] [--baseline <report.json>]`: deterministic Unicode code-point budget across `resident`, `primary`, `worker`, and `workspace` groups.
+- `pnpm verify:changed -- <path>...`: read-only runner mapping changed paths via local `.ai-workflow/index/navigation.json` to owning feature tests and reporting `command => exit <code>`.
+- `pnpm test:affected -- [--project <dir>] <path>...`: advisory test suggestion from `.ai-workflow/index/navigation.json`.
+- `pnpm -s context:budget [--project <dir>] [--json] [--baseline <report.json>]`: deterministic Unicode code-point budget across `resident`, `primary`, `worker`, and `workspace` groups.
 
 ## CLI overview
 

@@ -137,7 +137,7 @@ async function adoptedProject(overrides: Record<string, string> = {}): Promise<s
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, contents);
   }
-  await writeFile(join(root, '.gitignore'), '.ai-workflow/plans/\n.worktrees/\n');
+  await writeFile(join(root, '.gitignore'), '.ai-workflow/\n.worktrees/\n');
   return root;
 }
 

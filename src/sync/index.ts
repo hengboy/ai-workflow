@@ -48,18 +48,18 @@ export function notesStructureDirectories(): string[] {
   return directories;
 }
 
-const legacyIgnoreLines = new Set(['.ai-workflow', '.ai-workflow/', 'MEMORY.md']);
+const legacyIgnoreLines = new Set(['.ai-workflow/plans', '.ai-workflow/plans/']);
 function missingIgnoreLines(original: string): string[] {
   const lines = original.split(/\r?\n/).map((line) => line.trim());
   const has = (candidates: string[]): boolean => lines.some((line) => candidates.includes(line));
   const additions: string[] = [];
-  if (!has(['.ai-workflow/plans', '.ai-workflow/plans/'])) additions.push('.ai-workflow/plans/');
+  if (!has(['.ai-workflow', '.ai-workflow/'])) additions.push('.ai-workflow/');
   if (!has(['.worktrees', '.worktrees/'])) additions.push('.worktrees/');
   return additions;
 }
 
-// Legacy versions ignored the whole `.ai-workflow/` tree and `MEMORY.md`. Migrate those entries
-// in place so only `.ai-workflow/plans/` stays ignored and the rest travels with Git.
+// Keep the entire `.ai-workflow/` tree local and gitignored by default; migrate legacy plans-only
+// entries in place while leaving project-owned files such as `MEMORY.md` untouched.
 export function reconcileIgnoreFile(original: string): string | undefined {
   const lines = original.split('\n');
   const retained = lines.filter((line) => !legacyIgnoreLines.has(line.trim()));

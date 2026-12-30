@@ -115,7 +115,7 @@ async function adoptedProject(): Promise<string> {
   await writeFile(join(root, '.ai-workflow/notes/archived/manifest.json'), manifestJson);
   await writeFile(join(root, '.ai-workflow/plans/20260101-custom/spec.md'), planSpecBytes);
   await writeFile(join(root, '.ai-workflow/notes/implemented/feature/2026-01-01-custom.md'), customNoteBytes);
-  await writeFile(join(root, '.gitignore'), '.ai-workflow/plans/\n.worktrees/\n');
+  await writeFile(join(root, '.gitignore'), '.ai-workflow/\n.worktrees/\n');
   return root;
 }
 

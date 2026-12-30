@@ -244,7 +244,26 @@ describe('computeContextBudget', () => {
     const scripts = await packageScripts();
     expect(scripts['context:budget']).toMatch(/context-budget/);
 
-    const { stdout } = await execFileAsync('pnpm', ['run', '--silent', 'context:budget', '--', '--json'], { cwd: process.cwd(), timeout: 15_000 });
+    const root = await temporary('ai-workflow-context-budget-script-');
+    temporaries.push(root);
+    const sources: ReadonlyArray<readonly [string, string]> = [
+      ['templates/project/AGENTS.md', CONTRACT],
+      [MEMORY, MEMORY],
+      [WORKER_SKILL, WORKER_SKILL],
+      [WORKER_PLAN, WORKER_PLAN],
+      [WORKER_SPLIT, WORKER_SPLIT],
+      [WORKER_FEATURE, WORKER_FEATURE],
+      [WORKER_WORKSPACE, WORKER_WORKSPACE],
+      [WORKER_REVIEW, WORKER_REVIEW],
+      [WORKER_FINISH, WORKER_FINISH],
+    ];
+    for (const [source, target] of sources) {
+      const absolute = join(root, target);
+      await mkdir(dirname(absolute), { recursive: true });
+      await writeFile(absolute, await readFile(join(process.cwd(), source), 'utf8'));
+    }
+
+    const { stdout } = await execFileAsync('pnpm', ['run', '--silent', 'context:budget', '--', '--project', root, '--json'], { cwd: process.cwd(), timeout: 15_000 });
     const parsed = JSON.parse(stdout) as { groups: Array<{ id: string; code_points: number; files: Array<{ path: string }> }> };
 
     expect(parsed.groups.map((group) => group.id)).toEqual(['primary', 'resident', 'worker', 'workspace']);
@@ -258,13 +277,14 @@ describe('computeContextBudget', () => {
   });
 
   it('prints an exact error and no deltas for a missing baseline at the package-script boundary', async () => {
+    const root = await budgetFixture();
     const baselineDirectory = await temporary('ai-workflow-context-baseline-');
     temporaries.push(baselineDirectory);
     const missing = join(baselineDirectory, 'missing.json');
 
     let failure: ExecFailure | undefined;
     try {
-      await execFileAsync('pnpm', ['run', '--silent', 'context:budget', '--', '--baseline', missing], { cwd: process.cwd(), timeout: 15_000 });
+      await execFileAsync('pnpm', ['run', '--silent', 'context:budget', '--', '--project', root, '--baseline', missing], { cwd: process.cwd(), timeout: 15_000 });
     } catch (error) {
       failure = execFailure(error);
     }

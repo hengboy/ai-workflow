@@ -1,15 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import { parse } from 'yaml';
+import { initializeProject } from '../../src/install/index.js';
 import { computeContextBudget } from '../../src/ops/context-budget.js';
 import { lintSkills } from '../../src/ops/skill-lint.js';
 import { lintMemory } from '../../src/ops/memory-lint.js';
 import { validateNotes } from '../../src/notes/validate.js';
 import { exists } from '../../src/utils/fs.js';
 import { packagePath } from '../../src/utils/schema.js';
+import { temporary } from '../helpers.js';
 
 const ROOT = process.cwd();
+const BUDGET_FILES: ReadonlyArray<readonly [string, string]> = [
+  ['templates/project/AGENTS.md', '.ai-workflow/AGENTS.md'],
+  ['MEMORY.md', 'MEMORY.md'],
+  ['templates/skills/worker/SKILL.md', 'templates/skills/worker/SKILL.md'],
+  ['templates/skills/worker/references/plan.md', 'templates/skills/worker/references/plan.md'],
+  ['templates/skills/worker/references/split.md', 'templates/skills/worker/references/split.md'],
+  ['templates/skills/worker/references/feature.md', 'templates/skills/worker/references/feature.md'],
+  ['templates/skills/worker/references/workspace.md', 'templates/skills/worker/references/workspace.md'],
+  ['templates/skills/worker/references/review.md', 'templates/skills/worker/references/review.md'],
+  ['templates/skills/worker/references/finish.md', 'templates/skills/worker/references/finish.md'],
+];
 const EXPECTED_SKILLS = [
   'agent-text-audit',
   'architecture-refactor',
@@ -23,20 +36,38 @@ const EXPECTED_SKILLS = [
 
 describe('v1.0 architecture invariants and machine validators', () => {
   it('enforces context budget targets: resident <= 2,000 and primary <= 10,000 code points', async () => {
-    const budget = await computeContextBudget(ROOT);
-    const resident = budget.groups.find((group) => group.id === 'resident');
-    const primary = budget.groups.find((group) => group.id === 'primary');
+    const temp = await temporary('ai-workflow-v1-budget-');
+    try {
+      for (const [source, target] of BUDGET_FILES) {
+        const destination = join(temp, target);
+        await mkdir(dirname(destination), { recursive: true });
+        await writeFile(destination, await readFile(join(ROOT, source), 'utf8'));
+      }
+      const budget = await computeContextBudget(temp);
+      const resident = budget.groups.find((group) => group.id === 'resident');
+      const primary = budget.groups.find((group) => group.id === 'primary');
 
-    expect(resident).toBeDefined();
-    expect(primary).toBeDefined();
-    expect(resident!.code_points).toBeLessThanOrEqual(2_000);
-    expect(primary!.code_points).toBeLessThanOrEqual(10_000);
+      expect(resident).toBeDefined();
+      expect(primary).toBeDefined();
+      expect(resident!.code_points).toBeLessThanOrEqual(2_000);
+      expect(primary!.code_points).toBeLessThanOrEqual(10_000);
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
   });
 
-  it('keeps templates/project/AGENTS.md and .ai-workflow/AGENTS.md byte-identical and ships only the three tiered subagent templates', async () => {
+  it('initializes .ai-workflow/AGENTS.md byte-identically from templates/project/AGENTS.md and ships only the three tiered subagent templates', async () => {
     const templateContract = await readFile(join(ROOT, 'templates/project/AGENTS.md'), 'utf8');
-    const mirrorContract = await readFile(join(ROOT, '.ai-workflow/AGENTS.md'), 'utf8');
-    expect(mirrorContract).toBe(templateContract);
+    const temp = await temporary('ai-workflow-v1-init-');
+    try {
+      await mkdir(join(temp, 'src'), { recursive: true });
+      await writeFile(join(temp, 'src/index.ts'), 'export const ready = true;\n');
+      await initializeProject(temp);
+      const initializedContract = await readFile(join(temp, '.ai-workflow/AGENTS.md'), 'utf8');
+      expect(initializedContract).toBe(templateContract);
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
 
     const agents = (await readdir(join(ROOT, 'templates/agents'))).sort();
     expect(agents).toEqual(['implementer.md', 'reviewer.md', 'scout.md']);
@@ -86,13 +117,21 @@ describe('v1.0 architecture invariants and machine validators', () => {
     }
   });
 
-  it('passes memory lint and notes validation on the repository', async () => {
+  it('passes memory lint on the repository and notes validation on a freshly initialized project', async () => {
     const memory = await lintMemory(ROOT);
     expect(memory.valid).toBe(true);
     expect(memory.warnings).toEqual([]);
 
-    const notes = await validateNotes(ROOT);
-    expect(notes.valid).toBe(true);
-    expect(notes.errors).toEqual([]);
+    const temp = await temporary('ai-workflow-v1-notes-');
+    try {
+      await mkdir(join(temp, 'src'), { recursive: true });
+      await writeFile(join(temp, 'src/index.ts'), 'export const ready = true;\n');
+      await initializeProject(temp);
+      const notes = await validateNotes(temp);
+      expect(notes.valid).toBe(true);
+      expect(notes.errors).toEqual([]);
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
   });
 });

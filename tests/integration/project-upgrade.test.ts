@@ -296,18 +296,19 @@ describe('project upgrade generated replacement and completion', () => {
     expect(await readFile(join(root, '.ai-workflow/index/navigation.json'), 'utf8')).toBe(navigationBefore);
   });
 
-  it('migrates legacy whole-tree .ai-workflow and MEMORY.md ignore entries on upgrade', async () => {
+  it('migrates legacy plans-only ignore entries to whole-tree .ai-workflow/ on upgrade', async () => {
     const root = await temporary('ai-workflow-upgrade-ignore-legacy-');
     await writeExistingProject(root);
+    await writeFile(join(root, '.gitignore'), '.ai-workflow/plans/\n*.log\nMEMORY.md\n');
 
     await upgrade(root);
 
     const lines = (await readFile(join(root, '.gitignore'), 'utf8')).split(/\r?\n/).map((line) => line.trim());
-    expect(lines).not.toContain('.ai-workflow');
-    expect(lines).not.toContain('.ai-workflow/');
-    expect(lines).not.toContain('MEMORY.md');
-    expect(lines).toContain('.ai-workflow/plans/');
+    expect(lines).not.toContain('.ai-workflow/plans');
+    expect(lines).not.toContain('.ai-workflow/plans/');
+    expect(lines).toContain('.ai-workflow/');
     expect(lines).toContain('.worktrees/');
+    expect(lines).toContain('MEMORY.md');
     expect(lines).toContain('*.log');
   });
 

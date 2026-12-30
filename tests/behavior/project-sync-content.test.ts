@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { install } from '../../src/install/index.js';
+import { initializeProject, install } from '../../src/install/index.js';
 import { packagePath } from '../../src/utils/schema.js';
 import { temporary } from '../helpers.js';
 
@@ -51,15 +51,26 @@ describe('project synchronization shipped instructions (v1.0)', () => {
     expect(metadata.interface?.default_prompt).toContain('$sync-ai-workflow');
   });
 
-  it.each([
-    'AGENTS.md',
-    'notes/README.md',
-    'notes/AGENTS.md',
-    'notes/implemented/AGENTS.md',
-    'notes/archived/AGENTS.md',
-  ])('keeps %s byte-identical between templates/project and .ai-workflow', async (relative) => {
-    const source = await readFile(packagePath('templates/project', relative), 'utf8');
-    const mirror = await readFile(packagePath('.ai-workflow', relative), 'utf8');
-    expect(mirror).toBe(source);
+  it('initializes the five generated .ai-workflow files byte-identically from templates/project', async () => {
+    const project = await temporary('ai-workflow-sync-project-');
+    try {
+      await mkdir(join(project, 'src'), { recursive: true });
+      await writeFile(join(project, 'src/index.ts'), 'export const ready = true;\n');
+      await initializeProject(project);
+
+      for (const relative of [
+        'AGENTS.md',
+        'notes/README.md',
+        'notes/AGENTS.md',
+        'notes/implemented/AGENTS.md',
+        'notes/archived/AGENTS.md',
+      ]) {
+        const source = await readFile(packagePath('templates/project', relative), 'utf8');
+        const generated = await readFile(join(project, '.ai-workflow', relative), 'utf8');
+        expect(generated, `${relative} must match templates/project/${relative}`).toBe(source);
+      }
+    } finally {
+      await rm(project, { recursive: true, force: true });
+    }
   });
 });

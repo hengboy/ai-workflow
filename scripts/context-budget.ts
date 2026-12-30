@@ -3,6 +3,7 @@ import { computeContextBudget, type ContextBudgetReport } from '../src/ops/conte
 interface Options {
   json: boolean;
   baseline?: string;
+  project?: string;
 }
 
 function parse(arguments_: string[]): Options {
@@ -18,6 +19,13 @@ function parse(arguments_: string[]): Options {
       const value = values[index + 1];
       if (value === undefined) throw new Error('--baseline requires a path');
       options.baseline = value;
+      index += 1;
+      continue;
+    }
+    if (argument === '--project') {
+      const value = values[index + 1];
+      if (value === undefined) throw new Error('--project requires a path');
+      options.project = value;
       index += 1;
       continue;
     }
@@ -41,7 +49,8 @@ function render(report: ContextBudgetReport): string {
 
 try {
   const options = parse(process.argv.slice(2));
-  const report = await computeContextBudget(process.cwd(), options.baseline === undefined ? {} : { baseline: options.baseline });
+  const project = options.project ?? process.cwd();
+  const report = await computeContextBudget(project, options.baseline === undefined ? {} : { baseline: options.baseline });
   process.stdout.write(options.json ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);
 } catch (error) {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

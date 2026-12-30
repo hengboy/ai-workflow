@@ -76,30 +76,10 @@ describe('GitHub Actions CI workflow content (REQ-005 / AC-008)', () => {
     expect(flat, 'the install is frozen to the lockfile').toMatch(/--frozen-lockfile/);
   });
 
-  it('runs pnpm check', async () => {
-    const { steps } = await loadWorkflow();
-    expect(stepText(steps), 'the workflow runs pnpm check, not only a narrower check script').toMatch(/\bpnpm check(?!:)/);
-  });
-
-  it('derives the event base SHA and conditionally runs note validation with a visible skip', async () => {
+  it('runs pnpm check without requiring tracked .ai-workflow notes baseline', async () => {
     const { text, steps } = await loadWorkflow();
-    const flat = flatten(text);
-    const runs = stepText(steps);
-
-    expect(flat, 'the pull-request base SHA is read').toContain('github.event.pull_request.base.sha');
-    expect(flat, 'the push before SHA is read').toContain('github.event.before');
-    expect(runs, 'the existing note validation command receives the computed base').toMatch(
-      /pnpm exec tsx src\/cli\.ts notes validate --project \. --base\s+"?\$\{?[A-Za-z_]/,
-    );
-    expect(flat, 'the command is guarded against an empty base').toMatch(
-      /(?:-n|-z)\s+["']?\$\{?(?:BASE|env\.BASE)\b|(?:BASE|env\.BASE)["']?\s*(?:=|!=)\s*["']{2}/,
-    );
-    expect(flat, 'the command is guarded against an all-zero base').toMatch(
-      /\^0\+\$|\^0\{40\}\$|0\{40\}|0{7,}|\$\{BASE\/\/0\}/,
-    );
-    expect(flat, 'an absent or zero base prints a visible skip').toMatch(
-      /(?:echo|printf)[^.]{0,240}\b(?:skip|skipping|skipped)\b|(?:skip|skipping|skipped)[^.]{0,240}(?:note|base)/i,
-    );
+    expect(stepText(steps), 'the workflow runs pnpm check, not only a narrower check script').toMatch(/\bpnpm check(?!:)/);
+    expect(text, 'CI must not require tracked .ai-workflow notes archive baseline').not.toMatch(/notes validate --project \. --base/);
   });
 
   it('regenerates types and fails on tracked src/generated drift', async () => {
@@ -147,18 +127,12 @@ describe('GitHub Actions CI workflow content (REQ-005 / AC-008)', () => {
     expect(buildIndex, 'pnpm build runs before pnpm test so dist/ is available to tests').toBeLessThan(testIndex);
   });
 
-  it('checks out full history before note validation so the baseline commit is readable', async () => {
+  it('checks out the repository before running pnpm check', async () => {
     const { steps } = await loadWorkflow();
     const checkoutIndex = steps.findIndex((step) => /^actions\/checkout@/.test(step.uses ?? ''));
-    const noteValidationIndex = steps.findIndex((step) => /notes validate --project \. --base/.test(step.run ?? ''));
+    const checkIndex = steps.findIndex((step) => /\bpnpm check(?!:)/.test(step.run ?? ''));
     expect(checkoutIndex, 'the workflow uses actions/checkout').toBeGreaterThanOrEqual(0);
-    expect(noteValidationIndex, 'the workflow runs note validation').toBeGreaterThanOrEqual(0);
-    expect(checkoutIndex, 'checkout runs before note validation').toBeLessThan(noteValidationIndex);
-    const checkout = steps[checkoutIndex];
-    const depth = checkout?.with?.['fetch-depth'];
-    expect(
-      depth === 0 || depth === '0',
-      'checkout must fetch full history (fetch-depth: 0) so notes validate --base can read the event base commit',
-    ).toBe(true);
+    expect(checkIndex, 'the workflow runs pnpm check').toBeGreaterThanOrEqual(0);
+    expect(checkoutIndex, 'checkout runs before pnpm check').toBeLessThan(checkIndex);
   });
 });

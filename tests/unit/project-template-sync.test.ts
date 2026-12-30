@@ -147,7 +147,7 @@ async function adoptedProject(overrides: Record<string, string | null> = {}): Pr
     '.ai-workflow/notes/archived/architecture/2026-04-01-sealed.md': SEALED_BYTES,
     '.ai-workflow/notes/archived/manifest.json': MANIFEST_BYTES,
     '.ai-workflow/plans/20260101-frozen/spec.md': FROZEN_PLAN_BYTES,
-    '.gitignore': '.ai-workflow/plans/\n.worktrees/\n',
+    '.gitignore': '.ai-workflow/\n.worktrees/\n',
   };
   // `.ai-workflow/notes/implemented/AGENTS.md` is intentionally absent: creation is covered.
   for (const [relative, contents] of Object.entries(overrides)) {
@@ -337,7 +337,7 @@ describe('project template target and prerequisite conflicts', () => {
     await writeFile(join(root, 'MEMORY.md'), MEMORY_BYTES);
     await writeFile(join(root, '.ai-workflow/index/navigation.json'), navigationJson);
     await writeFile(join(root, '.ai-workflow/index/navigation.md'), navigationMarkdown);
-    await writeFile(join(root, '.gitignore'), '.ai-workflow/plans/\n.worktrees/\n');
+    await writeFile(join(root, '.gitignore'), '.ai-workflow/\n.worktrees/\n');
     const before = await snapshotTree(root);
 
     const report = await synchronizeProject({ projectRoot: root, runGit: gitFor(SOURCE).runGit });

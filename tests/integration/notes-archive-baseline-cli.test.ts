@@ -89,11 +89,24 @@ async function commitAll(repoRoot: string, message: string): Promise<void> {
   await exec('git', ['commit', '-m', message], { cwd: repoRoot });
 }
 
+// Default initialization ignores `.ai-workflow/`; baseline-comparison tests opt into tracking
+// `.ai-workflow/notes/` so the archive manifest actually enters Git history.
+async function optIntoTrackingWorkflow(project: string): Promise<void> {
+  const ignorePath = join(project, '.gitignore');
+  const contents = await readFile(ignorePath, 'utf8');
+  const next = contents
+    .split('\n')
+    .filter((line) => line.trim() !== '.ai-workflow/' && line.trim() !== '.ai-workflow')
+    .join('\n');
+  await writeFile(ignorePath, next);
+}
+
 describe('notes archive baseline CLI', () => {
   it('rejects a tampered sealed archive against an older base with path and hash-changed meaning', async () => {
     const project = await temporary('ai-workflow-notes-baseline-tamper-');
     await gitInit(project);
     await initializeProject(project);
+    await optIntoTrackingWorkflow(project);
     await writeNoteTriplet(project, archivedNotePath, archivedNote);
     const sealResult = await runCli(project, ['notes', 'archive', '--project', project, '--seal']);
     expect(sealResult.code).toBe(0);
@@ -133,6 +146,7 @@ describe('notes archive baseline CLI', () => {
     const project = await temporary('ai-workflow-notes-baseline-delete-');
     await gitInit(project);
     await initializeProject(project);
+    await optIntoTrackingWorkflow(project);
     await writeNoteTriplet(project, archivedNotePath, archivedNote);
     const sealResult = await runCli(project, ['notes', 'archive', '--project', project, '--seal']);
     expect(sealResult.code).toBe(0);
@@ -247,6 +261,7 @@ describe('notes archive baseline CLI', () => {
     const project = join(repoRoot, 'nested', 'project');
     await mkdir(project, { recursive: true });
     await initializeProject(project);
+    await optIntoTrackingWorkflow(project);
     await writeNoteTriplet(project, archivedNotePath, archivedNote);
     const sealResult = await runCli(project, ['notes', 'archive', '--project', project, '--seal']);
     expect(sealResult.code).toBe(0);

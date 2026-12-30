@@ -123,7 +123,7 @@ async function writeAdoptionPrerequisites(root: string): Promise<void> {
   await writeFile(join(root, '.ai-workflow/index/navigation.md'), '# Navigation\n\nAdopted navigation.\n');
   await writeFile(join(root, '.ai-workflow/notes/archived/manifest.json'), '{\n  "version": 1,\n  "files": {}\n}\n');
   // Already-complete ignore entries, so ignore reconciliation is a no-op.
-  await writeFile(join(root, '.gitignore'), '.ai-workflow/plans/\n.worktrees/\n');
+  await writeFile(join(root, '.gitignore'), '.ai-workflow/\n.worktrees/\n');
 }
 
 /** A minimal valid adoption: every generated target present with an older markerless body. */

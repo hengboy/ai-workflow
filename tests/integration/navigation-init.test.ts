@@ -59,7 +59,7 @@ describe('generated project initialization', () => {
 
     expect(await exists(join(root, 'MEMORY.md'))).toBe(true);
     const ignoreLines = (await readText(root, '.gitignore')).split(/\r?\n/).map((line) => line.trim());
-    expect(ignoreLines).toContain('.ai-workflow/plans/');
+    expect(ignoreLines).toContain('.ai-workflow/');
     expect(ignoreLines).toContain('.worktrees/');
     expect(ignoreLines).not.toContain('MEMORY.md');
   });
