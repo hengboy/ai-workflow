@@ -1,7 +1,7 @@
 node_modules/
 dist/
 coverage/
-.ai-workflow/plans/
+.ai-workflow/
 .worktrees/
 *.log
 /.idea/

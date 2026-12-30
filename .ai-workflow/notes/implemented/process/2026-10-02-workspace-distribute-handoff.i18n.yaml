@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/process/2026-10-02-workspace-distribute-handoff.md
-2026-10-02-workspace-distribute-handoff.md: aba39f6cddd7bb78e3367c1c8650e2c4528892c7
-2026-10-02-workspace-distribute-handoff.zh.md: 84ebdd6c3d5f84a4a4e0e3dd5f3ba7b1fcb99058

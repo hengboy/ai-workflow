@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/architecture/2026-11-17-execution-observability-resilience.md
-2026-11-17-execution-observability-resilience.md: ba68f6dbc2a6beafb679028cecf58c2657b2744e
-2026-11-17-execution-observability-resilience.zh.md: 39e338e6bc23265f9214943ca90e29f7aa0d287b

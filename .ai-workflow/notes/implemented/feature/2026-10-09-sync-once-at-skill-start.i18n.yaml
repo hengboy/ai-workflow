@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (.ai-workflow/notes/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-# ai-workflow notes pairing --project <project-root> --write .ai-workflow/notes/implemented/feature/2026-10-09-sync-once-at-skill-start.md
-2026-10-09-sync-once-at-skill-start.md: b6ac9669760610f54874673f525d03720d115894
-2026-10-09-sync-once-at-skill-start.zh.md: aa1128a0c9678cc5f91fe54efd076db37954fb38
